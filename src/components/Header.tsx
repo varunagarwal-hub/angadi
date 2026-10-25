@@ -129,7 +129,7 @@ function RulesBadge() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-ctl text-sm font-medium whitespace-nowrap ${
-          ok ? "bg-[rgba(47,122,85,0.10)] text-approved" : "bg-[rgba(184,64,42,0.12)] text-declined"
+          ok ? "bg-[rgba(47,122,85,0.10)] text-[#24603F]" : "bg-[rgba(184,64,42,0.12)] text-declined"
         }`}
       >
         {!ok && <AlertTriangle size={15} aria-hidden="true" />}
