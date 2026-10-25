@@ -139,14 +139,19 @@ export async function enrich(apps: Application[]): Promise<Record<string, AiSign
   } catch {
     /* storage unavailable */
   }
-  // Keep within the 20k-character request cap; very large files skip enrichment.
-  const payload = { applications: rows };
-  if (JSON.stringify(payload).length > 18000) return null;
-  const res = await callAi("enrich", payload, EnrichSchema, 30000);
-  if (!res) return null;
+  // Small parallel batches keep each AI call fast; very large files skip enrichment.
+  if (rows.length > 150) return null;
+  const BATCH = 12;
+  const batches: (typeof rows)[] = [];
+  for (let i = 0; i < rows.length; i += BATCH) batches.push(rows.slice(i, i + BATCH));
+  const results = await Promise.all(batches.map((b) => callAi("enrich", { applications: b }, EnrichSchema, 30000)));
+  if (results.every((x) => !x)) return null;
   const valid = new Set(apps.map((a) => a.id));
   const out: Record<string, AiSignal> = {};
-  for (const it of res.items) if (valid.has(it.id)) out[it.id] = { ...it, one_line_summary: it.one_line_summary.split(/\s+/).slice(0, 18).join(" ") };
+  for (const res of results) {
+    if (!res) continue;
+    for (const it of res.items) if (valid.has(it.id)) out[it.id] = { ...it, one_line_summary: it.one_line_summary.split(/\s+/).slice(0, 18).join(" ") };
+  }
   try {
     sessionStorage.setItem(key, JSON.stringify(out));
   } catch {

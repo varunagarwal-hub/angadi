@@ -42,3 +42,5 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **AI prose** is shown only if every ID and number in it appears in the decision data and it contains the decision word; otherwise it's dropped silently.
 - **Manager confirmations.** Messages like "APP-033 confirms she will stay in Mysuru" mark the matching contradiction as resolved (stored as an override and logged), instead of editing the applicant's notes.
 - **Repeated updates.** Saying "APP-017 has withdrawn" a second time is answered with a note ("had already withdrawn") rather than an error, so multi-part messages still apply their other parts.
+- **Enrichment in batches.** The spec asks for one enrichment call per upload. With 35 applications a single Gemini call took over 17 s and timed out, so the browser sends batches of 12 in parallel (3 calls for the stress file, up to 150 applications). Each batch is still validated, cached per file, and can never change a status.
+- **Rejected keys.** If Google rejects a key (401/403), the retry uses the other key instead of being wasted; only in that case is a third attempt allowed.

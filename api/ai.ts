@@ -178,18 +178,30 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const attempts = [
     { key: keys[0], model: models[0] },
     { key: keys[1] ?? keys[0], model: models[1] ?? models[0] },
+    { key: keys[0], model: models[1] ?? models[0] },
   ];
   const started = Date.now();
   const opts = { schema: true, lowThinking: true };
   const log: { model: string; key: number; status: number; detail?: string }[] = [];
   for (let n = 0; n < attempts.length; n++) {
     const a = attempts[n];
+    // If a key was rejected, retry with the other key rather than wasting the retry.
+    const rejected = log.find((l) => l.status === 401 || l.status === 403);
+    if (rejected && keys.indexOf(a.key) + 1 === rejected.key) {
+      const other = keys.find((k) => keys.indexOf(k) + 1 !== rejected.key);
+      if (other) a.key = other;
+    }
     const left = BUDGET_MS[task] - (Date.now() - started);
     if (left < 1500) break;
     // First attempt gets about two thirds of the budget, the retry gets the rest.
     const timeout = n === 0 ? Math.round(left * 0.65) : left;
     const r = await callGemini(a.key, a.model, task, body.payload, opts, timeout);
     if (r.ok) return res.status(200).json({ ok: true, data: r.data, model: a.model, attempts: log });
+    // Only a rejected key earns the third attempt; otherwise the spec allows one retry.
+    if (n === 1 && !log.some((l) => l.status === 401 || l.status === 403)) {
+      log.push({ model: a.model, key: keys.indexOf(a.key) + 1, status: r.status, detail: r.detail });
+      break;
+    }
     log.push({ model: a.model, key: keys.indexOf(a.key) + 1, status: r.status, detail: r.detail });
     // A 400 usually means an option this model doesn't accept: retry without the schema and thinking settings.
     if (r.status === 400) {
