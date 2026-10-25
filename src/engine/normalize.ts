@@ -497,7 +497,7 @@ export function normalizeTerritories(sheet: RawSheet, map: ColumnMap<TerritoryCo
       issues.push({
         code: "TERRITORY_PIN_OTHER_CITY",
         severity: "info",
-        message: `Pin${pinsOutsideCity.length > 1 ? "s" : ""} ${pinsOutsideCity.join(", ")} ${pinsOutsideCity.length > 1 ? "don't" : "doesn't"} start with ${city}'s ${CITIES[city].prefix}.`,
+        message: `Pin${pinsOutsideCity.length > 1 ? "s" : ""} ${pinsOutsideCity.join(", ")} ${pinsOutsideCity.length > 1 ? "don't" : "doesn't"} start with ${city}'s ${CITIES[city!].prefix}.`,
         source: "rules",
       });
     }
