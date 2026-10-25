@@ -34,7 +34,7 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
         <SaveChip />
         <RulesBadge />
         <nav className="flex items-center gap-0.5" aria-label="Workspace">
-          <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="What the decisions mean" title="What the decisions mean, and where things are">
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="Guide: where things are and what decisions mean" title="Guide: where things are and what decisions mean">
             <HelpCircle size={17} aria-hidden="true" />
           </button>
           <button className="btn-ghost px-2 sm:px-2.5" onClick={onSettings} aria-label="Settings: how we decide" title="Settings: how we decide">

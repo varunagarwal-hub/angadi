@@ -77,7 +77,7 @@ export function Workspace(slots: WorkspaceSlots) {
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="How we decide" width="w-[min(100vw,640px)]">
         {slots.settings ?? <p className="p-5 text-sm text-ink-2">Settings are being prepared.</p>}
       </Sheet>
-      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="Guide: where things are, and what the decisions mean">
+      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="Guide">
         <StatusLegend
           onTour={() => {
             setHelpOpen(false);

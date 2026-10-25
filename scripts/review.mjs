@@ -28,7 +28,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await p.click('button[aria-label="Close answer"]');
   await p.click('button[aria-label^="History"]'); await p.waitForTimeout(300); await shot("13-history"); await p.keyboard.press("Escape");
   await p.click('button[aria-label^="Settings"]'); await p.waitForTimeout(300); await shot("14-settings"); await p.keyboard.press("Escape");
-  await p.click('button[aria-label="What the decisions mean"]'); await p.waitForTimeout(300); await shot("15-legend"); await p.keyboard.press("Escape");
+  await p.click('button[aria-label^="Guide"]'); await p.waitForTimeout(300); await shot("15-legend"); await p.keyboard.press("Escape");
   await p.goto(base + "w/AAAAAAAAAAAAAAAAAAAAA"); await p.waitForTimeout(2500); await shot("16-bad-link");
 }
 await b.close();
