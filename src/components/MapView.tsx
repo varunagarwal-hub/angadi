@@ -274,7 +274,7 @@ export function MapView() {
 function MapLegend() {
   const statuses: Status[] = ["Approved", "Conditional", "On hold", "Waitlisted", "Declined"];
   return (
-    <div className="absolute left-3 bottom-6 z-[500] panel px-3 py-2 text-xs space-y-1 shadow-sm">
+    <div className="hidden sm:block absolute left-3 bottom-6 z-[500] panel px-3 py-2 text-xs space-y-1 shadow-sm">
       <p className="flex items-center gap-2">
         <span className="w-3 h-3 rounded-[2px] bg-postal inline-block" aria-hidden="true" /> Existing store
       </p>
