@@ -244,10 +244,11 @@ export async function openFromUrl(): Promise<void> {
   }
   useStore.setState({
     phase: "error",
+    fileName: null,
     error:
       r.status === 404
         ? { title: "This workspace link doesn't exist", message: "It may have been deleted, or the link was copied incompletely. You can start again with the same file." }
-        : { title: "We couldn't open the saved copy right now", message: "The database didn't answer. Reload the page in a moment, or upload the file again; decisions are recalculated in your browser either way." },
+        : { title: "We couldn't open the saved copy right now", message: "The database didn't answer. Try again in a moment, or upload the file again; decisions are recalculated in your browser either way.", retry: true },
   });
 }
 

@@ -49,7 +49,12 @@ export function ErrorScreen({ error, fileName, onReset, onSample }: { error: App
         )}
 
         <div className="mt-8 flex flex-wrap gap-3">
-          <button className="btn-primary" onClick={onReset}>
+          {error.retry && (
+            <button className="btn-primary" onClick={() => location.reload()}>
+              <RotateCcw size={16} aria-hidden="true" /> Try again
+            </button>
+          )}
+          <button className={error.retry ? "btn-secondary" : "btn-primary"} onClick={onReset}>
             <RotateCcw size={16} aria-hidden="true" /> Try another file
           </button>
           <a className="btn-secondary" href="/Case1_Franchise_Test_Data_Format.xlsx" download>

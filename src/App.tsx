@@ -6,6 +6,8 @@ import { Banner, Workspace } from "./components/Workspace";
 import { useStore } from "./state/store";
 import { MapView } from "./components/MapView";
 import { CommandBar } from "./components/CommandBar";
+import { Settings } from "./components/Settings";
+import { downloadWorkbook } from "./export/exportXlsx";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
 import { openFromUrl, startSync } from "./persist/sync";
@@ -103,7 +105,11 @@ function WorkspaceScreen() {
       map={<MapView />}
       dossierTabs={{ plan: (d) => <PlanTab d={d} />, training: (d) => <TrainingTab d={d} />, message: (d) => <MessageTab d={d} /> }}
       commandBar={<CommandBar />}
-      onExport={() => alert("Export arrives in Phase 8.")}
+      onExport={() => {
+        const s = useStore.getState();
+        if (s.result) downloadWorkbook(s.result, s.history, s.fileName);
+      }}
+      settings={<Settings />}
       onUndo={() => undo()}
       banners={banners}
     />

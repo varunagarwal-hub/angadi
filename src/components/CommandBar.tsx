@@ -66,7 +66,8 @@ export function CommandBar() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open && document.activeElement === inputRef.current) setOpen(false);
+      // Esc closes the answer unless a sheet (settings, history, dossier) is open on top.
+      if (e.key === "Escape" && open && !document.querySelector('[aria-modal="true"]')) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -124,7 +125,8 @@ export function CommandBar() {
       <div className="px-4 lg:px-5 pb-2.5 -mt-0.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
         {aiStatus === "off" && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-ink-2 bg-[#1B2A4A0A] rounded-ctl px-2 h-6" title="Answers come from the rules engine. Messy phrasing may need rewording.">
-            AI assist offline — rules engine running
+            <span className="sm:hidden">Rules only</span>
+            <span className="hidden sm:inline">AI assist offline — rules engine running</span>
           </span>
         )}
         {chips.map((c) => (

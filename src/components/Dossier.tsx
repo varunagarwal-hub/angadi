@@ -3,7 +3,7 @@ import { ArrowRight, FlaskConical, Info, MapPin, ShieldAlert, Sparkles, UserChec
 import { simulationsFor } from "../engine/simulate";
 import { StatusChange } from "./StatusChange";
 import { useStore, type DossierTab } from "../state/store";
-import { fmtDate } from "../engine/dates";
+import { addDays, fmtDate } from "../engine/dates";
 import { PinBox } from "./PinBox";
 import { STATUS_META, StatusChip, StatusIcon } from "./StatusChip";
 import { Chip, SectionTitle, Tabs } from "./ui";
@@ -44,7 +44,7 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
   const pinColor = d.assignedPin ? STATUS_META[d.status].text : "var(--ink-2)";
 
   return (
-    <article className="h-full flex flex-col min-h-0" aria-label={`Decision for ${d.name}`}>
+    <article id="dossier" tabIndex={-1} className="h-full flex flex-col min-h-0 outline-none" aria-label={`Decision for ${d.name}`}>
       <div className="px-5 pt-4 pb-0 border-b border-rule bg-surface">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
@@ -52,7 +52,6 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
             <p className="text-sm text-ink-2 mt-0.5 flex flex-wrap gap-x-3">
               <span className="tabular">{d.appId}</span>
               <span>{a.city ?? a.cityRaw ?? "No city"}</span>
-              <span className="tabular">Score {d.score}</span>
             </p>
           </div>
           <div className="text-right shrink-0">
@@ -63,6 +62,7 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <StatusChip status={d.status} />
           {d.territoryId && <span className="text-sm text-ink-2">{d.territoryId}</span>}
+          <span className="text-sm text-ink-2 tabular">Score {d.score}</span>
           {d.rank && d.rankOf ? (
             <span className="text-sm text-ink-2 tabular">
               Rank {d.rank} of {d.rankOf}
@@ -362,6 +362,7 @@ function Simulations({ d }: { d: Decision }) {
 }
 
 function NextTab({ d }: { d: Decision }) {
+  const result = useStore((s) => s.result)!;
   const placed = d.status === "Approved" || d.status === "Conditional";
   if (!placed) {
     return (
@@ -387,9 +388,10 @@ function NextTab({ d }: { d: Decision }) {
           <SectionTitle aside={d.slotHeldUntil ? <span className="text-xs text-ink-2">Slot held until {fmtDate(d.slotHeldUntil)}</span> : null}>Conditions</SectionTitle>
           <ul className="space-y-2">
             {d.conditions.map((c) => (
-              <li key={c.code} className="flex gap-2 text-sm">
+              <li key={c.code} className="grid grid-cols-[18px_1fr_auto] gap-2 text-sm items-baseline">
                 <StatusIcon status="Conditional" size={15} />
-                <span>{c.text}</span>
+                <span>{c.text.replace(/ within \d+ days/, "")}</span>
+                <span className="text-xs text-ink-2 tabular whitespace-nowrap">by {fmtDate(addDays(result.today, c.deadlineDays), true)}</span>
               </li>
             ))}
           </ul>
@@ -398,7 +400,7 @@ function NextTab({ d }: { d: Decision }) {
       <section>
         <SectionTitle>Next steps</SectionTitle>
         <ol className="divide-y divide-[var(--rule)] border-y border-rule">
-          {d.nextSteps.map((s, i) => (
+          {d.nextSteps.filter((s) => !s.fromCondition).map((s, i) => (
             <li key={i} className="grid grid-cols-[64px_1fr_auto] gap-3 py-2.5 text-sm items-baseline">
               <span className={`text-xs font-medium ${s.owner === "Partner" ? "text-ink" : "text-ink-2"}`}>{s.owner}</span>
               <span>{s.text}</span>

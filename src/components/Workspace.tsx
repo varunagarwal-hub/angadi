@@ -101,6 +101,9 @@ export function Workspace(slots: WorkspaceSlots) {
 
   return (
     <div className="h-screen flex flex-col bg-paper">
+      <a href="#dossier" className="sr-only focus:not-sr-only focus:absolute focus:z-[3000] focus:top-2 focus:left-2 focus:bg-surface focus:px-3 focus:py-2 focus:rounded-ctl focus:border focus:border-ink">
+        Skip to the decision
+      </a>
       {header}
       {slots.banners}
       <div className={`flex-1 min-h-0 grid grid-rows-[minmax(0,1fr)] ${desktop ? "grid-cols-[360px_minmax(0,1fr)_460px]" : "grid-cols-[minmax(0,1fr)_420px]"}`}>

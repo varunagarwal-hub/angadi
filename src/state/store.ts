@@ -31,6 +31,8 @@ export interface AppError {
   missing?: string[];
   sheet?: string;
   technical?: string;
+  /** Show a "Try again" button that reloads the page. */
+  retry?: boolean;
 }
 
 interface State {

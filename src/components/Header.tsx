@@ -24,7 +24,7 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
           <Wordmark compact />
         </button>
         <div className="min-w-0 flex-1 flex items-baseline gap-2 text-sm">
-          <span className="truncate font-medium" title={fileName ?? ""}>
+          <span className="hidden sm:inline truncate font-medium" title={fileName ?? ""}>
             {fileName}
           </span>
           <span className="hidden md:inline text-ink-2 whitespace-nowrap">
@@ -152,8 +152,8 @@ function SaveChip() {
   const status = useSync((s) => s.status);
   if (status === "paused")
     return (
-      <span className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-ctl text-xs text-ink-2 bg-[#1B2A4A0A]" role="status" title="We'll keep retrying in the background.">
-        <CloudOff size={14} aria-hidden="true" /> Saving paused — your work is safe in this tab
+      <span className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-ctl text-xs text-ink-2 bg-[#1B2A4A0A] whitespace-nowrap" role="status" title="Saving paused — your work is safe in this tab. We'll keep retrying in the background.">
+        <CloudOff size={14} aria-hidden="true" /> Saving paused<span className="sr-only 2xl:not-sr-only"> — your work is safe in this tab</span>
       </span>
     );
   if (status === "saved" || status === "saving")

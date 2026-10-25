@@ -3,6 +3,27 @@ import { Search, X } from "lucide-react";
 import { filteredIds, useStore } from "../state/store";
 import { StatusIcon } from "./StatusChip";
 import { Chip } from "./ui";
+import type { Decision } from "../engine/types";
+
+/** One short line per decision for the queue (the dossier has the full explanation). */
+function queueLine(d: Decision): string {
+  switch (d.status) {
+    case "Approved":
+      return `${d.territoryId}, pin ${d.assignedPin}${d.manager ? ", decided by a manager" : ""}`;
+    case "Conditional":
+      return `${d.territoryId}, pin ${d.assignedPin}. ${d.conditions.length} condition${d.conditions.length === 1 ? "" : "s"} to meet${d.relocated ? ", needs a new space" : ""}`;
+    case "On hold":
+      return d.reasons[0]?.text ?? "Needs details before we can decide";
+    case "Waitlisted":
+      if (d.waitReason === "OUTSIDE_TERRITORY") return "Pin is outside our expansion areas";
+      if (d.waitReason === "NO_SLOTS") return `No open slots in ${d.territoryId}${d.nextInLine ? "; first in line" : ""}`;
+      if (d.waitReason === "SITE_BLOCKED") return "Space is on one of our stores' pins";
+      if (d.waitReason === "PIN_TAKEN") return "Their pin went to a higher-ranked applicant";
+      return d.nextInLine ? `Next in line for ${d.territoryId}` : `#${d.rank ?? "?"} of ${d.rankOf ?? "?"} for ${d.territoryId}`;
+    case "Declined":
+      return d.reasons[0]?.text ?? "Declined";
+  }
+}
 
 export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
   const result = useStore((s) => s.result)!;
@@ -74,16 +95,17 @@ export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
           </button>
         </div>
       ) : (
-        <ul ref={listRef} className="flex-1 min-h-0 overflow-y-auto" role="listbox" aria-label="Applications queue" onKeyDown={onKey}>
+        <ul ref={listRef} className="flex-1 min-h-0 overflow-y-auto" aria-label="Applications queue" onKeyDown={onKey}>
           {ids.map((id) => {
             const d = result.decisions[id];
             const a = result.applications[id];
             const sel = id === selectedId;
-            const line = d.aiSummary ?? d.reasons[0]?.text ?? "";
+            const line = d.aiSummary ?? queueLine(d);
             return (
-              <li key={id} role="option" aria-selected={sel}>
+              <li key={id}>
                 <button
                   data-id={id}
+                  aria-current={sel ? "true" : undefined}
                   tabIndex={sel || (!selectedId && id === ids[0]) ? 0 : -1}
                   onClick={() => {
                     select(id, { open: true });

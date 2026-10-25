@@ -107,23 +107,21 @@ export function Landing({
                 <span className="text-xs text-ink-2 pb-1">PIN</span>
                 <PinBox size="sm" color="var(--ink-2)" label="Empty pin code field" />
               </div>
-              <div className="absolute right-5 sm:right-7 bottom-6 hidden sm:block text-right text-xs text-ink-2 leading-5">
-                <div className="w-40 border-b border-rule mb-1.5" />
-                <div className="w-40 border-b border-rule mb-1.5" />
-                To the expansion desk
-              </div>
-              <input
+
+
+            </div>
+            <input
                 ref={inputRef}
                 type="file"
                 accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 className="sr-only"
+                aria-label="Choose an Excel workbook to upload"
                 tabIndex={-1}
                 onChange={(e) => {
                   handleFiles(e.target.files);
                   e.target.value = "";
                 }}
               />
-            </div>
             <div className="mt-4 flex flex-wrap gap-3">
               <button className="btn-primary" onClick={onSample} disabled={busy}>
                 <FileSpreadsheet size={16} aria-hidden="true" /> Load sample file
