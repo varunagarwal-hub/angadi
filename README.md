@@ -64,6 +64,8 @@ npm run build
 | `GEMINI_API_KEY_2` | Optional backup key |
 | `GEMINI_MODELS` | `gemini-3.8-flash,gemini-3.5-flash-lite` |
 | `DATABASE_URL` | Neon pooled connection string (server only) |
+| `BACKUP_AI_KEY` | Optional backup AI used only if Gemini fails: a Groq key (`gsk_…`, free) or an xAI Grok key (`xai-…`) |
+| `BACKUP_AI_MODEL` | Optional: pin the backup model (otherwise the first available current model is used) |
 
 Without them the app still works: AI shows "AI assist offline — rules engine running" and saving shows "Saving paused". `GET /api/health` reports `{ ai, db }`; `/api/health?keys=1` checks each Gemini key without revealing it.
 
