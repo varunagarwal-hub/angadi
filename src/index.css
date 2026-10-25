@@ -65,3 +65,12 @@ details > summary::-webkit-details-marker { display: none; }
 .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 8px 30px rgba(27, 42, 74, 0.14); }
 .leaflet-popup-content { margin: 12px 14px; }
 .leaflet-control-attribution { font-size: 10px; }
+
+/* Printing: only the committee summary is printed. */
+.print-only { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; }
+  body > #root { display: none !important; }
+  .print-only { display: block !important; }
+}

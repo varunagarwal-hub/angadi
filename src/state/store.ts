@@ -8,7 +8,7 @@ import { EMPTY_OVERRIDES, ParseError, type AiSignal, type EngineInput, type Engi
 import { applyUpdates, diffResults, type StatusChange, type Update } from "../engine/updates";
 
 export type Phase = "landing" | "processing" | "workspace" | "error";
-export type CenterTab = "map" | "territories" | "actions";
+export type CenterTab = "map" | "territories" | "actions" | "pipeline";
 export type DossierTab = "why" | "next" | "plan" | "training" | "message" | "data";
 
 export interface HistoryEntry {

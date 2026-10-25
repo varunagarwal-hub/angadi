@@ -76,3 +76,16 @@ describe("recruitment gaps and today's actions (SPEC §16.3–16.4)", () => {
     expect(acts.filter((a) => a.when === "Today")[0].kind).toBe("hold");
   });
 });
+
+import { pipeline } from "../pipeline";
+describe("pipeline view (SPEC §16.10)", () => {
+  it("adds up placed partners, capital and openings by month", () => {
+    const r = runEngine(toEngineInput(stress()), { today: "2026-10-25" });
+    const p = pipeline(r, DEFAULT_CONFIG);
+    const placed = Object.values(r.decisions).filter((d) => d.status === "Approved" || d.status === "Conditional");
+    expect(p.placed).toBe(placed.length);
+    expect(p.months.reduce((n, m) => n + m.count, 0)).toBe(placed.length);
+    expect(p.capitalLakh).toBe(placed.reduce((n, d) => n + (r.applications[d.appId].investmentLakh ?? 0), 0));
+    expect(p.territories.find((t) => t.id === "TER-09")).toMatchObject({ filled: 0, open: 0 });
+  });
+});

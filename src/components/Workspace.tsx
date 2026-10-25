@@ -14,6 +14,7 @@ import type { Decision } from "../engine/types";
 export interface WorkspaceSlots {
   map: ReactNode;
   actions?: ReactNode;
+  pipeline?: ReactNode;
   commandBar: ReactNode;
   dossierTabs?: Partial<Record<DossierTab, (d: Decision) => ReactNode>>;
   settings?: ReactNode;
@@ -56,8 +57,9 @@ export function Workspace(slots: WorkspaceSlots) {
     { id: "map", label: "Map" },
     { id: "territories", label: "Territories" },
     ...(slots.actions ? [{ id: "actions" as CenterTab, label: "Today's actions" }] : []),
+    ...(slots.pipeline ? [{ id: "pipeline" as CenterTab, label: "Pipeline" }] : []),
   ];
-  const center = (tab: CenterTab) => (tab === "map" ? slots.map : tab === "actions" ? slots.actions : <TerritoryBoard />);
+  const center = (tab: CenterTab) => (tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : <TerritoryBoard />);
 
   const header = <Header onSettings={() => setSettingsOpen(true)} onExport={slots.onExport} onHelp={() => setHelpOpen(true)} />;
   // First visit: start the tour once the processing moment is over.

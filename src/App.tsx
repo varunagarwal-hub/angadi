@@ -9,6 +9,7 @@ import { CommandBar } from "./components/CommandBar";
 import { Settings } from "./components/Settings";
 import { HealthPanel } from "./components/HealthPanel";
 import { ActionsTab } from "./components/ActionsTab";
+import { PipelineTab } from "./components/PipelineTab";
 import { PartnerView } from "./pages/PartnerView";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
@@ -152,6 +153,7 @@ function WorkspaceScreen() {
       }}
       settings={<Settings />}
       actions={<ActionsTab />}
+      pipeline={<PipelineTab />}
       onUndo={() => undo()}
       banners={banners}
     />

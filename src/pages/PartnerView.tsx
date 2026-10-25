@@ -119,7 +119,7 @@ export function PartnerView({ token }: { token: string }) {
                   <span className="absolute -left-[7px] top-1.5 w-3 h-3 rounded-full bg-surface border-2 border-ink" aria-hidden="true" />
                   <p className="font-medium">{STAGE_TEXT[s.key]?.[lang] ?? s.key}</p>
                   <p className="text-sm text-ink-2 tabular">
-                    {dateIn(addWeeks(view.plan!.kickoff, Number(s.start)), lang)} · {s.weeks} {t("weeks")}
+                    {dateIn(addWeeks(view.plan!.kickoff, Number(s.start)), lang)}, {s.weeks} {t("weeks")}
                   </p>
                 </li>
               ))}
