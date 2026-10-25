@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Copy, Check, MessageCircle, MapPin } from "lucide-react";
+import { Copy, Check, MessageCircle, MapPin, Link2 } from "lucide-react";
+import { buildPartnerView } from "../partner/view";
 import { useStore } from "../state/store";
 import { addWeeks, daysBetween, fmtDate } from "../engine/dates";
 import { deadlineSentence } from "../engine/plan";
@@ -193,6 +194,66 @@ function LangSwitch({ value, onChange }: { value: Lang; onChange: (l: Lang) => v
   );
 }
 
+function SharePartner({ d }: { d: Decision }) {
+  const result = useStore((s) => s.result)!;
+  const config = useStore((s) => s.config);
+  const workspaceId = useStore((s) => s.workspaceId);
+  const [state, setState] = useState<{ link?: string; error?: string; busy?: boolean }>({});
+  const [copied, setCopied] = useState(false);
+  useEffect(() => setState({}), [d.appId, d.status]);
+  async function create() {
+    if (!workspaceId) return setState({ error: "Partner links need saving to be on. Wait for “Saved” in the header and try again." });
+    setState({ busy: true });
+    try {
+      const view = buildPartnerView(d, result, config);
+      const r = await fetch("/api/partner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceId, appId: d.appId, view }) });
+      const j = await r.json().catch(() => null);
+      if (r.status === 201 && j?.token) setState({ link: `${location.origin}/p/${j.token}` });
+      else setState({ error: j?.error ?? "We couldn't create the link right now. Try again in a moment." });
+    } catch {
+      setState({ error: "We couldn't create the link right now. Try again in a moment." });
+    }
+  }
+  const text = state.link ? [partnerMessage(d, { result, config }, LANG_OF[result.applications[d.appId].language]), state.link].join("\n\n") : "";
+  return (
+    <div className="border-t border-rule pt-4">
+      <p className="text-sm font-semibold">Share with partner</p>
+      <p className="text-xs text-ink-2 mt-0.5">A private page in their language with this decision, the steps to opening, training and the checklist. No scores or other applicants.</p>
+      {!state.link ? (
+        <button className="btn-secondary btn-sm mt-2" onClick={create} disabled={state.busy}>
+          <Link2 size={14} aria-hidden="true" /> {state.busy ? "Creating…" : "Create partner link"}
+        </button>
+      ) : (
+        <div className="mt-2 space-y-2">
+          <a href={state.link} target="_blank" rel="noopener noreferrer" className="block text-sm underline break-all">
+            {state.link}
+          </a>
+          <div className="flex gap-2">
+            <button
+              className="btn-secondary btn-sm"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(state.link!);
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                } catch {
+                  /* blocked */
+                }
+              }}
+            >
+              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? "Copied" : "Copy link"}
+            </button>
+            <a className="btn-primary btn-sm" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={14} aria-hidden="true" /> Send with message
+            </a>
+          </div>
+        </div>
+      )}
+      {state.error && <p className="text-sm text-declined mt-2">{state.error}</p>}
+    </div>
+  );
+}
+
 export function MessageTab({ d }: { d: Decision }) {
   const result = useStore((s) => s.result)!;
   const config = useStore((s) => s.config);
@@ -228,6 +289,7 @@ export function MessageTab({ d }: { d: Decision }) {
         </a>
       </div>
       <p className="text-xs text-ink-2">Written from fixed templates, so it always matches the decision. Nothing is sent until you choose to.</p>
+      <SharePartner d={d} />
     </div>
   );
 }

@@ -529,3 +529,44 @@ export function recruitmentPost(
     v,
   );
 }
+
+/** Onboarding stage names for the partner page. */
+export const STAGE_TEXT: Record<string, T3> = {
+  welcome: { en: "Welcome call and documents", kn: "ಸ್ವಾಗತ ಕರೆ ಮತ್ತು ದಾಖಲೆಗಳು", hi: "स्वागत कॉल और दस्तावेज़" },
+  site_audit: { en: "Site audit visit", kn: "ಸ್ಥಳ ಪರಿಶೀಲನಾ ಭೇಟಿ", hi: "जगह का निरीक्षण" },
+  site_search: { en: "Site search with our checklist", kn: "ನಮ್ಮ ಪರಿಶೀಲನಾ ಪಟ್ಟಿಯೊಂದಿಗೆ ಸ್ಥಳ ಹುಡುಕಾಟ", hi: "हमारी चेकलिस्ट के साथ जगह की तलाश" },
+  agreement: { en: "Franchise agreement and fee", kn: "ಫ್ರಾಂಚೈಸಿ ಒಪ್ಪಂದ ಮತ್ತು ಶುಲ್ಕ", hi: "फ्रैंचाइज़ी अनुबंध और शुल्क" },
+  fitout: { en: "Store design and fit-out", kn: "ಅಂಗಡಿ ವಿನ್ಯಾಸ ಮತ್ತು ಒಳಾಂಗಣ ಕೆಲಸ", hi: "स्टोर डिज़ाइन और फिट-आउट" },
+  hiring: { en: "Hiring 2–3 staff", kn: "2–3 ಸಿಬ್ಬಂದಿ ನೇಮಕ", hi: "2–3 कर्मचारियों की भर्ती" },
+  training: { en: "Training", kn: "ತರಬೇತಿ", hi: "प्रशिक्षण" },
+  launch: { en: "Stock, billing setup and launch marketing", kn: "ದಾಸ್ತಾನು, ಬಿಲ್ಲಿಂಗ್ ಸಿದ್ಧತೆ ಮತ್ತು ಆರಂಭಿಕ ಪ್ರಚಾರ", hi: "स्टॉक, बिलिंग सेटअप और लॉन्च मार्केटिंग" },
+  opening: { en: "Opening day", kn: "ಉದ್ಘಾಟನಾ ದಿನ", hi: "उद्घाटन दिवस" },
+};
+
+/** Pre-opening go/no-go checklist (SPEC §16.11). */
+export const READINESS: { key: string; text: T3 }[] = [
+  { key: "agreement_signed", text: { en: "Franchise agreement signed", kn: "ಫ್ರಾಂಚೈಸಿ ಒಪ್ಪಂದಕ್ಕೆ ಸಹಿ", hi: "फ्रैंचाइज़ी अनुबंध पर हस्ताक्षर" } },
+  { key: "fitout_done", text: { en: "Fit-out complete", kn: "ಒಳಾಂಗಣ ಕೆಲಸ ಪೂರ್ಣ", hi: "फिट-आउट पूरा" } },
+  { key: "staff_hired", text: { en: "At least 2 staff hired", kn: "ಕನಿಷ್ಠ 2 ಸಿಬ್ಬಂದಿ ನೇಮಕ", hi: "कम से कम 2 कर्मचारी भर्ती" } },
+  { key: "training_passed", text: { en: "Training and checks passed", kn: "ತರಬೇತಿ ಮತ್ತು ಪರೀಕ್ಷೆಗಳಲ್ಲಿ ಉತ್ತೀರ್ಣ", hi: "प्रशिक्षण और जाँच पास" } },
+  { key: "pos_live", text: { en: "Billing system (POS) live", kn: "ಬಿಲ್ಲಿಂಗ್ ವ್ಯವಸ್ಥೆ (POS) ಸಿದ್ಧ", hi: "बिलिंग सिस्टम (POS) चालू" } },
+  { key: "stock_received", text: { en: "Opening stock received", kn: "ಆರಂಭಿಕ ದಾಸ್ತಾನು ಬಂದಿದೆ", hi: "शुरुआती स्टॉक मिल गया" } },
+  { key: "launch_planned", text: { en: "Local launch planned", kn: "ಸ್ಥಳೀಯ ಉದ್ಘಾಟನಾ ಪ್ರಚಾರ ಯೋಜಿತ", hi: "स्थानीय लॉन्च की योजना तैयार" } },
+];
+
+export const PARTNER_PAGE: Record<string, T3> = {
+  yourApplication: { en: "Your application", kn: "ನಿಮ್ಮ ಅರ್ಜಿ", hi: "आपका आवेदन" },
+  decision: { en: "Decision", kn: "ನಿರ್ಧಾರ", hi: "निर्णय" },
+  message: { en: "Our message to you", kn: "ನಿಮಗೆ ನಮ್ಮ ಸಂದೇಶ", hi: "आपके लिए हमारा संदेश" },
+  timeline: { en: "Your path to opening", kn: "ಅಂಗಡಿ ಉದ್ಘಾಟನೆಯವರೆಗಿನ ಹಂತಗಳು", hi: "स्टोर खुलने तक के कदम" },
+  opening: { en: "Expected opening", kn: "ನಿರೀಕ್ಷಿತ ಉದ್ಘಾಟನೆ", hi: "अनुमानित उद्घाटन" },
+  training: { en: "How we'll prepare you to run the store", kn: "ಅಂಗಡಿ ನಡೆಸಲು ನಾವು ನಿಮ್ಮನ್ನು ಹೇಗೆ ಸಿದ್ಧಪಡಿಸುತ್ತೇವೆ", hi: "स्टोर चलाने के लिए हम आपको कैसे तैयार करेंगे" },
+  checklist: { en: "Before opening day", kn: "ಉದ್ಘಾಟನಾ ದಿನದ ಮೊದಲು", hi: "उद्घाटन से पहले" },
+  privacy: {
+    en: "This page shows only your own application. Reply to our WhatsApp message with any questions.",
+    kn: "ಈ ಪುಟದಲ್ಲಿ ನಿಮ್ಮ ಅರ್ಜಿಯ ವಿವರಗಳು ಮಾತ್ರ ಇವೆ. ಯಾವುದೇ ಪ್ರಶ್ನೆಗಳಿದ್ದರೆ ನಮ್ಮ WhatsApp ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ.",
+    hi: "इस पेज पर सिर्फ़ आपके आवेदन की जानकारी है। कोई सवाल हो तो हमारे WhatsApp संदेश का जवाब दें।",
+  },
+  notFound: { en: "This link has expired or doesn't exist.", kn: "ಈ ಲಿಂಕ್ ಅವಧಿ ಮೀರಿದೆ ಅಥವಾ ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ.", hi: "यह लिंक समाप्त हो गया है या मौजूद नहीं है।" },
+  weeks: { en: "weeks", kn: "ವಾರಗಳು", hi: "हफ़्ते" },
+};

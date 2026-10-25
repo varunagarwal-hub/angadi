@@ -9,6 +9,7 @@ import { CommandBar } from "./components/CommandBar";
 import { Settings } from "./components/Settings";
 import { HealthPanel } from "./components/HealthPanel";
 import { ActionsTab } from "./components/ActionsTab";
+import { PartnerView } from "./pages/PartnerView";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
 import { openFromUrl, startSync } from "./persist/sync";
@@ -29,6 +30,13 @@ export default function App() {
 }
 
 function Main() {
+  // Partner pages (/p/{token}) are a separate, read-only view.
+  const partner = location.pathname.match(/^\/p\/([A-Za-z0-9_-]{21})\/?$/);
+  if (partner) return <PartnerView token={partner[1]} />;
+  return <DeskApp />;
+}
+
+function DeskApp() {
   const phase = useStore((s) => s.phase);
   const error = useStore((s) => s.error);
   const fileName = useStore((s) => s.fileName);
