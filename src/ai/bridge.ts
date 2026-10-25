@@ -142,7 +142,7 @@ export async function enrich(apps: Application[]): Promise<Record<string, AiSign
   // Keep within the 20k-character request cap; very large files skip enrichment.
   const payload = { applications: rows };
   if (JSON.stringify(payload).length > 18000) return null;
-  const res = await callAi("enrich", payload, EnrichSchema, 25000);
+  const res = await callAi("enrich", payload, EnrichSchema, 30000);
   if (!res) return null;
   const valid = new Set(apps.map((a) => a.id));
   const out: Record<string, AiSignal> = {};
