@@ -41,7 +41,7 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
             <Settings size={17} aria-hidden="true" />
             <span className="hidden xl:inline">Settings</span>
           </button>
-          <button className="btn-ghost px-2 sm:px-2.5 relative" onClick={() => setHistoryOpen(true)} aria-label={`History, ${history.length} changes`}>
+          <button className="btn-ghost px-2 sm:px-2.5 relative" onClick={() => setHistoryOpen(true)} aria-label={`History, ${history.length} change${history.length === 1 ? "" : "s"}`}>
             <History size={17} aria-hidden="true" />
             <span className="hidden xl:inline">History</span>
             {history.length > 0 && (
