@@ -2,6 +2,7 @@
 // Each attempt has a timeout; on 429/5xx/timeout we retry once with the next key/model, then return { ok: false }
 // so the browser falls back to the rules engine.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { backupProvider, callBackup } from "./_backup.js";
 
 type Task = "enrich" | "intent" | "prose" | "message";
 
@@ -160,7 +161,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Use POST." });
   const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].map((k) => (k ?? "").trim().replace(/^["']|["']$/g, "")).filter((k) => k.length > 0);
-  if (!keys.length) return res.status(200).json({ ok: false, error: "AI is not configured." });
+  const backup = backupProvider();
+  if (!keys.length && !backup) return res.status(200).json({ ok: false, error: "AI is not configured." });
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "unknown").split(",")[0].trim();
   if (rateLimited(ip)) return res.status(429).json({ ok: false, error: "Too many AI requests; the rules engine will answer instead." });
 
@@ -175,11 +177,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     .map((m) => m.trim())
     .filter(Boolean);
   // First attempt: key 1 + model 1. Retry once with the next key and the next model.
-  const attempts = [
-    { key: keys[0], model: models[0] },
-    { key: keys[1] ?? keys[0], model: models[1] ?? models[0] },
-    { key: keys[0], model: models[1] ?? models[0] },
-  ];
+  const attempts = keys.length
+    ? [
+        { key: keys[0], model: models[0] },
+        { key: keys[1] ?? keys[0], model: models[1] ?? models[0] },
+        { key: keys[0], model: models[1] ?? models[0] },
+      ]
+    : [];
   const started = Date.now();
   const opts = { schema: true, lowThinking: true };
   const log: { model: string; key: number; status: number; detail?: string }[] = [];
@@ -207,6 +211,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (r.status === 400) {
       opts.schema = false;
       opts.lowThinking = false;
+    }
+  }
+  // Gemini failed (or isn't set up): try the backup provider with whatever time is left.
+  if (backup) {
+    const left = BUDGET_MS[task] - (Date.now() - started);
+    if (left >= 1500) {
+      const r = await callBackup(backup, SYSTEM[task], body.payload, left);
+      if (r.ok) return res.status(200).json({ ok: true, data: r.data, model: `${backup.name}:${backup.model}`, attempts: log });
+      log.push({ model: `${backup.name}:${backup.model}`, key: 0, status: r.status, detail: r.detail });
     }
   }
   return res.status(200).json({ ok: false, error: "AI unavailable right now.", attempts: log });
