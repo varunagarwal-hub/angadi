@@ -2,7 +2,7 @@
 // The link stores only what that partner may see (their decision, plan, training, message), never the whole file.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ID_RE, body, db, guarded, newId, send, tooLarge, writeLimited } from "./_db";
+import { ID_RE, body, db, guarded, newId, send, tooLarge, writeLimited } from "./_db.js";
 
 const Create = z.object({
   workspaceId: z.string().regex(ID_RE),

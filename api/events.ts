@@ -1,7 +1,7 @@
 // POST append change-log events (batched by the browser) · GET list for a workspace.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ID_RE, body, db, guarded, send, tooLarge, writeLimited } from "./_db";
+import { ID_RE, body, db, guarded, send, tooLarge, writeLimited } from "./_db.js";
 
 const Event = z.object({
   kind: z.string().min(1).max(40),

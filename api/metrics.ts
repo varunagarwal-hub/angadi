@@ -1,6 +1,6 @@
 // Pilot metrics (SPEC §16.13): aggregate counts only, never names or IDs.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { db, guarded, send } from "./_db";
+import { db, guarded, send } from "./_db.js";
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== "GET") return send(res, 405, { ok: false, error: "Method not allowed." });

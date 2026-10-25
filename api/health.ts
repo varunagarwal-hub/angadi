@@ -1,7 +1,7 @@
 // Reports whether AI and the database are configured. Never exposes secrets.
 // /api/health?keys=1 also checks each Gemini key with a tiny request (cached for a minute to protect the quota).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { db } from "./_db";
+import { db } from "./_db.js";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
 let keyCheck: { at: number; result: { key: number; ok: boolean; status: number }[] } | null = null;

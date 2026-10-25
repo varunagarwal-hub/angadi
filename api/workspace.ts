@@ -2,7 +2,7 @@
 // There is deliberately no endpoint that lists workspaces.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
-import { ID_RE, body, db, guarded, newId, send, tooLarge, writeLimited } from "./_db";
+import { ID_RE, body, db, guarded, newId, send, tooLarge, writeLimited } from "./_db.js";
 
 const Input = z.object({
   applications: z.array(z.unknown()).max(5000),
