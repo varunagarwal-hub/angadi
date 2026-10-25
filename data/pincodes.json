@@ -1,0 +1,3452 @@
+{
+ "meta": {
+  "_readme": "Approximate pin-code centroids for the 7 allowed cities. Sources: github.com/mrparveensharma/All-India-Pincode-list-with-latitude-and-longitude (preferred) and github.com/bhumijgupta/indiaPincodeLocator (GeoNames-based fallback). quality=high/medium usable for distance; low = do not trust for distance, use territory-level logic instead. Coordinates are approximate.",
+  "city_centres": {
+   "Bengaluru": {
+    "lat": 12.9716,
+    "lng": 77.5946,
+    "prefix": "560"
+   },
+   "Mysuru": {
+    "lat": 12.2958,
+    "lng": 76.6394,
+    "prefix": "570"
+   },
+   "Tumakuru": {
+    "lat": 13.3409,
+    "lng": 77.101,
+    "prefix": "572"
+   },
+   "Mangaluru": {
+    "lat": 12.9141,
+    "lng": 74.856,
+    "prefix": "575"
+   },
+   "Davanagere": {
+    "lat": 14.4644,
+    "lng": 75.9218,
+    "prefix": "577"
+   },
+   "Hubballi-Dharwad": {
+    "lat": 15.4,
+    "lng": 75.07,
+    "prefix": "580"
+   },
+   "Belagavi": {
+    "lat": 15.8497,
+    "lng": 74.4977,
+    "prefix": "590"
+   }
+  }
+ },
+ "pins": {
+  "560001": {
+   "lat": 12.97607,
+   "lng": 77.60208,
+   "area": "Rajbhavan",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 1.0
+  },
+  "560002": {
+   "lat": 13.44055,
+   "lng": 77.42651,
+   "area": "Chamarajendrapeta",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 55.2
+  },
+  "560003": {
+   "lat": 13.00024,
+   "lng": 77.56525,
+   "area": "Extension",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 4.5
+  },
+  "560004": {
+   "lat": 12.93828,
+   "lng": 77.58006,
+   "area": "Lalbagh West",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 4.0
+  },
+  "560005": {
+   "lat": 13.0025,
+   "lng": 77.61787,
+   "area": "Fraser Town",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 4.3
+  },
+  "560006": {
+   "lat": 13.2029,
+   "lng": 76.9627,
+   "area": "J.C.Nagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 73.1
+  },
+  "560007": {
+   "lat": 12.96511,
+   "lng": 77.62903,
+   "area": "Agaram",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 3.8
+  },
+  "560008": {
+   "lat": 12.96175,
+   "lng": 77.64687,
+   "area": "Ulsoor Bazar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 5.8
+  },
+  "560009": {
+   "lat": 12.97965,
+   "lng": 77.57744,
+   "area": "N S Bureau",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 2.1
+  },
+  "560010": {
+   "lat": 12.994,
+   "lng": 77.55271,
+   "area": "Rajajinagar West",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 5.2
+  },
+  "560011": {
+   "lat": 15.8266,
+   "lng": 76.2752,
+   "area": "Jayangar III Block",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 347.8
+  },
+  "560012": {
+   "lat": 15.8266,
+   "lng": 76.2752,
+   "area": "Science Institute",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 347.8
+  },
+  "560013": {
+   "lat": 13.04214,
+   "lng": 77.56983,
+   "area": "Jalahalli",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 8.3
+  },
+  "560014": {
+   "lat": 13.0614,
+   "lng": 77.55138,
+   "area": "Jalahalli East",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 11.0
+  },
+  "560015": {
+   "lat": 13.06146,
+   "lng": 77.518,
+   "area": "Jalahalli West",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 13.0
+  },
+  "560016": {
+   "lat": 12.99605,
+   "lng": 77.65567,
+   "area": "Ramamurthynagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 7.2
+  },
+  "560017": {
+   "lat": 12.95593,
+   "lng": 77.65827,
+   "area": "Vimanapura",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 7.1
+  },
+  "560018": {
+   "lat": 13.00123,
+   "lng": 77.48132,
+   "area": "Chamrapet West",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 12.7
+  },
+  "560019": {
+   "lat": 15.8266,
+   "lng": 76.2752,
+   "area": "Gaviopuram Extension",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 347.8
+  },
+  "560020": {
+   "lat": 12.99006,
+   "lng": 77.57528,
+   "area": "Palace Guttahalli",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 2.9
+  },
+  "560021": {
+   "lat": 12.99596,
+   "lng": 77.55973,
+   "area": "Ramachandra Puram",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 4.6
+  },
+  "560022": {
+   "lat": 13.11,
+   "lng": 77.4484,
+   "area": "Yeshwanthpur Bazar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 22.1
+  },
+  "560023": {
+   "lat": 12.97544,
+   "lng": 77.57054,
+   "area": "Magadi Road",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 2.6
+  },
+  "560024": {
+   "lat": 13.04076,
+   "lng": 77.5984,
+   "area": "Extn Iistage",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 7.7
+  },
+  "560025": {
+   "lat": 12.96831,
+   "lng": 77.60717,
+   "area": "Langford Town",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 1.4
+  },
+  "560026": {
+   "lat": 12.95079,
+   "lng": 77.55382,
+   "area": "Deepanjal Nagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 5.0
+  },
+  "560027": {
+   "lat": 12.96066,
+   "lng": 77.59233,
+   "area": "Sampangiramnagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 1.2
+  },
+  "560029": {
+   "lat": 12.9291,
+   "lng": 77.60427,
+   "area": "S D S Sanitorim",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 4.8
+  },
+  "560030": {
+   "lat": 12.94186,
+   "lng": 77.60238,
+   "area": "Adugodi",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 3.4
+  },
+  "560032": {
+   "lat": 13.02529,
+   "lng": 77.59843,
+   "area": "P&T Colony",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 6.0
+  },
+  "560033": {
+   "lat": 12.938,
+   "lng": 77.6153,
+   "area": "Maruthi Sevanagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 4.4
+  },
+  "560034": {
+   "lat": 12.932,
+   "lng": 77.6227,
+   "area": "Koramangala",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 5.4
+  },
+  "560035": {
+   "lat": 12.90728,
+   "lng": 77.68211,
+   "area": "Carmelaram",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 11.9
+  },
+  "560036": {
+   "lat": 12.938,
+   "lng": 77.6153,
+   "area": "Krishnarajapuram",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 4.4
+  },
+  "560037": {
+   "lat": 12.94907,
+   "lng": 77.71493,
+   "area": "Ramesh Nagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 13.3
+  },
+  "560038": {
+   "lat": 12.97717,
+   "lng": 77.63929,
+   "area": "Indira Nagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 4.9
+  },
+  "560039": {
+   "lat": 12.938,
+   "lng": 77.6153,
+   "area": "Nayandahalli",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 4.4
+  },
+  "560040": {
+   "lat": 12.96947,
+   "lng": 77.53643,
+   "area": "Vijayanagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 6.3
+  },
+  "560041": {
+   "lat": 12.92438,
+   "lng": 77.59117,
+   "area": "Jayanagar T Block",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 5.3
+  },
+  "560042": {
+   "lat": 12.98021,
+   "lng": 77.61415,
+   "area": "K Kamraj Road",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 2.3
+  },
+  "560043": {
+   "lat": 13.0158,
+   "lng": 77.6487,
+   "area": "Banaswadi",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 7.6
+  },
+  "560045": {
+   "lat": 13.03444,
+   "lng": 77.62012,
+   "area": "Venkateshpura",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 7.5
+  },
+  "560046": {
+   "lat": 12.99724,
+   "lng": 77.60037,
+   "area": "Williams Towm",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 2.9
+  },
+  "560047": {
+   "lat": 12.95464,
+   "lng": 77.61932,
+   "area": "Ookadapalyam",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 3.3
+  },
+  "560048": {
+   "lat": 12.99311,
+   "lng": 77.70128,
+   "area": "Mahadevapura",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 11.8
+  },
+  "560049": {
+   "lat": 13.02866,
+   "lng": 77.71667,
+   "area": "Virgonagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 14.7
+  },
+  "560050": {
+   "lat": 12.94156,
+   "lng": 77.55363,
+   "area": "Dasarahalli",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 5.6
+  },
+  "560051": {
+   "lat": 12.98622,
+   "lng": 77.60052,
+   "area": "Old Cemetry Road",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 1.7
+  },
+  "560052": {
+   "lat": 12.99023,
+   "lng": 77.59596,
+   "area": "Vasantanagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 2.1
+  },
+  "560053": {
+   "lat": 13.0323,
+   "lng": 77.5609,
+   "area": "Chickpet",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 7.7
+  },
+  "560054": {
+   "lat": 13.0323,
+   "lng": 77.5609,
+   "area": "Mathikere",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 7.7
+  },
+  "560055": {
+   "lat": 13.0323,
+   "lng": 77.5609,
+   "area": "Malleswaram West",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 7.7
+  },
+  "560056": {
+   "lat": 13.0323,
+   "lng": 77.5609,
+   "area": "Bnagalore Viswavidalaya",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 7.7
+  },
+  "560057": {
+   "lat": 13.04224,
+   "lng": 77.52444,
+   "area": "Dasarahalli",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 10.9
+  },
+  "560058": {
+   "lat": 13.02754,
+   "lng": 77.51869,
+   "area": "Madivala",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 10.3
+  },
+  "560059": {
+   "lat": 12.92277,
+   "lng": 77.50183,
+   "area": "R V Niketan",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 11.4
+  },
+  "560060": {
+   "lat": 12.9121,
+   "lng": 77.481,
+   "area": "Kengeri",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 14.0
+  },
+  "560061": {
+   "lat": 12.769,
+   "lng": 77.7432,
+   "area": "Subramanyapura",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 27.7
+  },
+  "560062": {
+   "lat": 12.769,
+   "lng": 77.7432,
+   "area": "Doddakallasandra",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 27.7
+  },
+  "560063": {
+   "lat": 13.06094,
+   "lng": 77.61436,
+   "area": "Yelahanka",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 10.2
+  },
+  "560064": {
+   "lat": 13.09829,
+   "lng": 77.58964,
+   "area": "Yelabanka",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 14.1
+  },
+  "560065": {
+   "lat": 13.06742,
+   "lng": 77.58161,
+   "area": "Vigyana Kendra",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 10.7
+  },
+  "560066": {
+   "lat": 12.95977,
+   "lng": 77.74793,
+   "area": "White Field",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 16.7
+  },
+  "560067": {
+   "lat": 12.98958,
+   "lng": 77.71992,
+   "area": "Kadugodi",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 13.7
+  },
+  "560068": {
+   "lat": 12.8706,
+   "lng": 77.6279,
+   "area": "Begur",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 11.8
+  },
+  "560069": {
+   "lat": 12.91765,
+   "lng": 77.59548,
+   "area": "Jayanagar East",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 6.0
+  },
+  "560070": {
+   "lat": 12.9229,
+   "lng": 77.5798,
+   "area": "Tyagrajnagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 5.6
+  },
+  "560071": {
+   "lat": 12.9617,
+   "lng": 77.6391,
+   "area": "Domlur",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 4.9
+  },
+  "560072": {
+   "lat": 12.96421,
+   "lng": 77.52306,
+   "area": "Nagarbhavi",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 7.8
+  },
+  "560073": {
+   "lat": 13.0365,
+   "lng": 77.50221,
+   "area": "Nagasandra (Bangalore)",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 12.3
+  },
+  "560074": {
+   "lat": 12.9229,
+   "lng": 77.5798,
+   "area": "Kumbalagodu",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 5.6
+  },
+  "560075": {
+   "lat": 12.9229,
+   "lng": 77.5798,
+   "area": "Jeevanbhimanagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 5.6
+  },
+  "560076": {
+   "lat": 12.9106,
+   "lng": 77.6001,
+   "area": "Mico Layout",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 6.8
+  },
+  "560077": {
+   "lat": 12.9229,
+   "lng": 77.5798,
+   "area": "Kothanur",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 5.6
+  },
+  "560078": {
+   "lat": 12.90424,
+   "lng": 77.58643,
+   "area": "Jayaprakash Naryan Nagar",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 7.5
+  },
+  "560079": {
+   "lat": 12.98851,
+   "lng": 77.53465,
+   "area": "Agrahara Dasarahalli",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 6.8
+  },
+  "560080": {
+   "lat": 13.0001,
+   "lng": 77.58333,
+   "area": "Palace Orchards",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 3.4
+  },
+  "560081": {
+   "lat": 12.79564,
+   "lng": 77.70683,
+   "area": "Tavarekere",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 23.0
+  },
+  "560082": {
+   "lat": 12.89462,
+   "lng": 77.56189,
+   "area": "Yediyur",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 9.3
+  },
+  "560083": {
+   "lat": 12.8608,
+   "lng": 77.5896,
+   "area": "Gottigere",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 12.3
+  },
+  "560084": {
+   "lat": 13.00712,
+   "lng": 77.62511,
+   "area": "Lingarajapuram",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 5.2
+  },
+  "560085": {
+   "lat": 13.0611,
+   "lng": 77.593,
+   "area": "Byatarayanapura",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 10.0
+  },
+  "560086": {
+   "lat": 12.99917,
+   "lng": 77.54717,
+   "area": "Mahalakshmipuram Layout",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 6.0
+  },
+  "560087": {
+   "lat": 12.93329,
+   "lng": 77.73663,
+   "area": "Varthur",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 16.0
+  },
+  "560088": {
+   "lat": 12.9316,
+   "lng": 77.6041,
+   "area": "Hessarghatta",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 4.6
+  },
+  "560089": {
+   "lat": 12.9316,
+   "lng": 77.6041,
+   "area": "Shivakote",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 4.6
+  },
+  "560090": {
+   "lat": 13.0068,
+   "lng": 77.5971,
+   "area": "Silvepura",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 3.9
+  },
+  "560091": {
+   "lat": 13.0583,
+   "lng": 77.5732,
+   "area": "Kodigehalli",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 9.9
+  },
+  "560092": {
+   "lat": 13.0611,
+   "lng": 77.593,
+   "area": "Byatarayanapura",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 10.0
+  },
+  "560093": {
+   "lat": 13.0068,
+   "lng": 77.5971,
+   "area": "C.V.Raman Nagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 3.9
+  },
+  "560094": {
+   "lat": 13.0068,
+   "lng": 77.5971,
+   "area": "ISRO Anthariksha Bhavan",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 3.9
+  },
+  "560095": {
+   "lat": 13.0068,
+   "lng": 77.5971,
+   "area": "Koramangala VI Bk",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 3.9
+  },
+  "560096": {
+   "lat": 13.0134,
+   "lng": 77.5361,
+   "area": "Nandinilayout",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 7.9
+  },
+  "560097": {
+   "lat": 13.07572,
+   "lng": 77.56026,
+   "area": "Vidyaranyapura",
+   "city": "Bengaluru",
+   "quality": "high",
+   "km_from_centre": 12.2
+  },
+  "560098": {
+   "lat": 13.1195,
+   "lng": 77.5837,
+   "area": "Kenchanahalli",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 16.5
+  },
+  "560099": {
+   "lat": 12.8263,
+   "lng": 77.6809,
+   "area": "Hebbagodi",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 18.7
+  },
+  "560100": {
+   "lat": 12.8458,
+   "lng": 77.6727,
+   "area": "Electronics City",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 16.4
+  },
+  "560102": {
+   "lat": 13.1791,
+   "lng": 77.0942,
+   "area": "HSR Layout",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 58.9
+  },
+  "560103": {
+   "lat": 12.9255,
+   "lng": 77.6765,
+   "area": "Bellandur",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 10.2
+  },
+  "560104": {
+   "lat": 13.1791,
+   "lng": 77.0942,
+   "area": "Hampinagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 58.9
+  },
+  "560105": {
+   "lat": 12.7861,
+   "lng": 77.6385,
+   "area": "Jigani",
+   "city": "Bengaluru",
+   "quality": "medium",
+   "km_from_centre": 21.2
+  },
+  "560107": {
+   "lat": 13.1791,
+   "lng": 77.0942,
+   "area": "Achitnagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 58.9
+  },
+  "560108": {
+   "lat": 14.159,
+   "lng": 75.3889,
+   "area": "Anjanapura",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 272.5
+  },
+  "560109": {
+   "lat": 13.1791,
+   "lng": 77.0942,
+   "area": "Thalaghattapura",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 58.9
+  },
+  "560110": {
+   "lat": 13.1791,
+   "lng": 77.0942,
+   "area": "Ullalu Upanagar",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 58.9
+  },
+  "560300": {
+   "lat": 13.0967,
+   "lng": 77.4335,
+   "area": "Bangalore International Airport",
+   "city": "Bengaluru",
+   "quality": "low",
+   "km_from_centre": 22.3
+  },
+  "570001": {
+   "lat": 12.31453,
+   "lng": 76.64249,
+   "area": "K R Mohalla",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 2.1
+  },
+  "570002": {
+   "lat": 12.2941,
+   "lng": 76.6375,
+   "area": "Vani Vilas Mohalla",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 0.3
+  },
+  "570003": {
+   "lat": 12.3793,
+   "lng": 76.6528,
+   "area": "Naganahalli",
+   "city": "Mysuru",
+   "quality": "medium",
+   "km_from_centre": 9.4
+  },
+  "570004": {
+   "lat": 12.29589,
+   "lng": 76.64787,
+   "area": "Lakshmipuram",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 0.9
+  },
+  "570005": {
+   "lat": 12.2941,
+   "lng": 76.6375,
+   "area": "Mysore Law Courts",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 0.3
+  },
+  "570006": {
+   "lat": 12.3108,
+   "lng": 76.61978,
+   "area": "University Campus",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 2.7
+  },
+  "570007": {
+   "lat": 12.32179,
+   "lng": 76.65995,
+   "area": "Rajendranagar",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 3.7
+  },
+  "570008": {
+   "lat": 12.3761,
+   "lng": 76.78786,
+   "area": "Vidyaranya Puram",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 18.4
+  },
+  "570009": {
+   "lat": 12.30042,
+   "lng": 76.62659,
+   "area": "Jayanagar",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 1.5
+  },
+  "570010": {
+   "lat": 12.29527,
+   "lng": 76.69807,
+   "area": "Ittigegud",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 6.4
+  },
+  "570011": {
+   "lat": 12.30458,
+   "lng": 76.68792,
+   "area": "Administrative Trg Institute",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 5.4
+  },
+  "570012": {
+   "lat": 12.3714,
+   "lng": 76.8049,
+   "area": "Jayalakshmipuram (Mysore)",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 19.8
+  },
+  "570014": {
+   "lat": 12.40428,
+   "lng": 76.76109,
+   "area": "Jayanagar Extn",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 17.9
+  },
+  "570015": {
+   "lat": 12.3714,
+   "lng": 76.8049,
+   "area": "Shivaraathreeswar Nagar",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 19.8
+  },
+  "570016": {
+   "lat": 12.3714,
+   "lng": 76.8049,
+   "area": "Metagalli",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 19.8
+  },
+  "570017": {
+   "lat": 12.3714,
+   "lng": 76.8049,
+   "area": "Vijaynagar III Stage",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 19.8
+  },
+  "570018": {
+   "lat": 12.34583,
+   "lng": 76.58002,
+   "area": "Chaimundi Betta",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 8.5
+  },
+  "570019": {
+   "lat": 12.33082,
+   "lng": 76.67506,
+   "area": "Udayagiri Extn",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 5.5
+  },
+  "570020": {
+   "lat": 12.37136,
+   "lng": 76.69862,
+   "area": "Yadavagiri",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 10.6
+  },
+  "570022": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "Ramakrishna Nagar (Mysore)",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "570023": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "Kuvempunagar (Mysore)",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "570024": {
+   "lat": 12.29996,
+   "lng": 76.64474,
+   "area": "M.R.Mohalla",
+   "city": "Mysuru",
+   "quality": "high",
+   "km_from_centre": 0.7
+  },
+  "570025": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "G S Ashram",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "570026": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "Kyathanahalli",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "570027": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "Infosys Campus",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "570028": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "Harohalli",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "570029": {
+   "lat": 12.6808,
+   "lng": 77.4741,
+   "area": "Shakthinagar",
+   "city": "Mysuru",
+   "quality": "low",
+   "km_from_centre": 100.2
+  },
+  "572101": {
+   "lat": 13.33912,
+   "lng": 77.10461,
+   "area": "Extension Tumkur",
+   "city": "Tumakuru",
+   "quality": "high",
+   "km_from_centre": 0.4
+  },
+  "572102": {
+   "lat": 13.8165,
+   "lng": 76.9704,
+   "area": "Jayanagar Extn Tumkur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 54.7
+  },
+  "572103": {
+   "lat": 13.8165,
+   "lng": 76.9704,
+   "area": "R G Market Tumkur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 54.7
+  },
+  "572104": {
+   "lat": 13.3318,
+   "lng": 77.1411,
+   "area": "Devarayapatna",
+   "city": "Tumakuru",
+   "quality": "medium",
+   "km_from_centre": 4.5
+  },
+  "572105": {
+   "lat": 13.8165,
+   "lng": 76.9704,
+   "area": "Maralur SO",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 54.7
+  },
+  "572106": {
+   "lat": 14.4729,
+   "lng": 76.9256,
+   "area": "Obalapura",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 127.3
+  },
+  "572107": {
+   "lat": 13.4162,
+   "lng": 77.0183,
+   "area": "Bellavi",
+   "city": "Tumakuru",
+   "quality": "medium",
+   "km_from_centre": 12.3
+  },
+  "572111": {
+   "lat": 13.0057,
+   "lng": 75.5974,
+   "area": "Hosakere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 167.0
+  },
+  "572112": {
+   "lat": 13.67565,
+   "lng": 77.0667,
+   "area": "Badavanahalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 37.4
+  },
+  "572113": {
+   "lat": 13.9817,
+   "lng": 76.9223,
+   "area": "Hulikunte",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 73.8
+  },
+  "572114": {
+   "lat": 13.2835,
+   "lng": 76.5529,
+   "area": "Karadi",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 59.7
+  },
+  "572115": {
+   "lat": 13.6519,
+   "lng": 76.7481,
+   "area": "Bukkapatna",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 51.5
+  },
+  "572116": {
+   "lat": 14.05638,
+   "lng": 77.16254,
+   "area": "Channakesavapuda",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 79.8
+  },
+  "572117": {
+   "lat": 13.5299,
+   "lng": 76.8922,
+   "area": "Ankasandra",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 30.8
+  },
+  "572118": {
+   "lat": 13.292,
+   "lng": 77.0933,
+   "area": "Gulur",
+   "city": "Tumakuru",
+   "quality": "medium",
+   "km_from_centre": 5.5
+  },
+  "572119": {
+   "lat": 13.7701,
+   "lng": 76.8207,
+   "area": "Handanakere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 56.5
+  },
+  "572120": {
+   "lat": 13.1549,
+   "lng": 77.0332,
+   "area": "Hebbur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 21.9
+  },
+  "572121": {
+   "lat": 13.5295,
+   "lng": 77.3022,
+   "area": "Holavanahalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 30.2
+  },
+  "572122": {
+   "lat": 13.2109,
+   "lng": 77.1253,
+   "area": "Honnudike",
+   "city": "Tumakuru",
+   "quality": "medium",
+   "km_from_centre": 14.7
+  },
+  "572123": {
+   "lat": 13.1195,
+   "lng": 77.5837,
+   "area": "Kenchanahalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 57.8
+  },
+  "572124": {
+   "lat": 13.9712,
+   "lng": 77.1263,
+   "area": "Garani",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 70.1
+  },
+  "572125": {
+   "lat": 17.2896,
+   "lng": 78.6142,
+   "area": "Tarur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 468.1
+  },
+  "572126": {
+   "lat": 13.9712,
+   "lng": 77.1263,
+   "area": "Sondalagere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 70.1
+  },
+  "572127": {
+   "lat": 13.7215,
+   "lng": 77.3862,
+   "area": "Kodigenahalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 52.4
+  },
+  "572128": {
+   "lat": 13.9712,
+   "lng": 77.1263,
+   "area": "Haldodderi",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 70.1
+  },
+  "572129": {
+   "lat": 13.5219,
+   "lng": 77.2375,
+   "area": "Koratagere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 25.0
+  },
+  "572130": {
+   "lat": 13.02298,
+   "lng": 77.03,
+   "area": "K R S Agrahara Extn",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 36.2
+  },
+  "572132": {
+   "lat": 13.71603,
+   "lng": 77.23232,
+   "area": "Madhugiri",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 44.1
+  },
+  "572133": {
+   "lat": 14.6656,
+   "lng": 76.772,
+   "area": "Lakshmipura",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 151.5
+  },
+  "572134": {
+   "lat": 13.00416,
+   "lng": 76.95563,
+   "area": "Nagasandra (Tmr)",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 40.6
+  },
+  "572135": {
+   "lat": 13.88401,
+   "lng": 76.91891,
+   "area": "Pattanaikanahalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 63.5
+  },
+  "572136": {
+   "lat": 16.0118,
+   "lng": 77.8984,
+   "area": "Vallur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 309.1
+  },
+  "572137": {
+   "lat": 25.1825,
+   "lng": 75.8391,
+   "area": "Kotta",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 1323.3
+  },
+  "572138": {
+   "lat": 13.4748,
+   "lng": 77.0536,
+   "area": "Kempanadodderi",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 15.7
+  },
+  "572139": {
+   "lat": 13.77015,
+   "lng": 76.84094,
+   "area": "Tavarekere (Tmr)",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 55.4
+  },
+  "572140": {
+   "lat": 13.35714,
+   "lng": 77.27866,
+   "area": "Urdigere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 19.3
+  },
+  "572141": {
+   "lat": 14.20795,
+   "lng": 77.19067,
+   "area": "Y N Koskote",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 96.9
+  },
+  "572142": {
+   "lat": 12.98165,
+   "lng": 76.86694,
+   "area": "Yediyur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 47.3
+  },
+  "572161": {
+   "lat": 12.95315,
+   "lng": 77.5771,
+   "area": "Vanivilasapura",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 67.2
+  },
+  "572168": {
+   "lat": 14.0414,
+   "lng": 76.9393,
+   "area": "Hirehalli SO",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 79.8
+  },
+  "572175": {
+   "lat": 14.0414,
+   "lng": 76.9393,
+   "area": "Kodlapura",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 79.8
+  },
+  "572201": {
+   "lat": 13.25743,
+   "lng": 76.567,
+   "area": "Gandhi Nagar Tiptur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 58.5
+  },
+  "572202": {
+   "lat": 13.54293,
+   "lng": 76.73073,
+   "area": "K R Extn Tiptur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 45.9
+  },
+  "572211": {
+   "lat": 13.3275,
+   "lng": 76.7594,
+   "area": "Doddaguni",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 37.0
+  },
+  "572212": {
+   "lat": 13.2631,
+   "lng": 76.6567,
+   "area": "Banasandra",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 48.9
+  },
+  "572213": {
+   "lat": 13.1068,
+   "lng": 76.93149,
+   "area": "Chandrasekharapura",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 31.8
+  },
+  "572214": {
+   "lat": 13.5563,
+   "lng": 76.6743,
+   "area": "Jayachamarajapura",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 52.0
+  },
+  "572215": {
+   "lat": 13.19361,
+   "lng": 76.72397,
+   "area": "Dandinashivara",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 44.0
+  },
+  "572216": {
+   "lat": 13.3122,
+   "lng": 76.941,
+   "area": "Gubbi",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 17.6
+  },
+  "572217": {
+   "lat": 13.3329,
+   "lng": 76.3866,
+   "area": "Honnavalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 77.3
+  },
+  "572218": {
+   "lat": 13.6158,
+   "lng": 76.6731,
+   "area": "Bellara",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 55.5
+  },
+  "572219": {
+   "lat": 13.19754,
+   "lng": 76.92033,
+   "area": "Kabada (Tumkur)",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 25.2
+  },
+  "572220": {
+   "lat": 13.5403,
+   "lng": 76.9102,
+   "area": "Ajjenahalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 30.3
+  },
+  "572221": {
+   "lat": 13.0355,
+   "lng": 77.6738,
+   "area": "Kalkere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 70.7
+  },
+  "572222": {
+   "lat": 13.0057,
+   "lng": 75.5974,
+   "area": "Hosakere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 167.0
+  },
+  "572223": {
+   "lat": 13.5403,
+   "lng": 76.9102,
+   "area": "Bandihalli",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 30.3
+  },
+  "572224": {
+   "lat": 16.1406,
+   "lng": 77.9875,
+   "area": "Sugur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 325.6
+  },
+  "572225": {
+   "lat": 13.0005,
+   "lng": 77.5712,
+   "area": "Sampige",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 63.4
+  },
+  "572226": {
+   "lat": 13.4219,
+   "lng": 76.5345,
+   "area": "Kuppur",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 61.9
+  },
+  "572227": {
+   "lat": 13.0276,
+   "lng": 76.6317,
+   "area": "Benakanakere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 61.6
+  },
+  "572228": {
+   "lat": 13.527,
+   "lng": 76.619,
+   "area": "Kandikere",
+   "city": "Tumakuru",
+   "quality": "low",
+   "km_from_centre": 56.1
+  },
+  "575001": {
+   "lat": 12.86332,
+   "lng": 74.85744,
+   "area": "Car Street",
+   "city": "Mangaluru",
+   "quality": "high",
+   "km_from_centre": 5.6
+  },
+  "575002": {
+   "lat": 12.87566,
+   "lng": 74.8535,
+   "area": "Nagori",
+   "city": "Mangaluru",
+   "quality": "high",
+   "km_from_centre": 4.3
+  },
+  "575003": {
+   "lat": 12.88004,
+   "lng": 74.8415,
+   "area": "Gandhi Nagar",
+   "city": "Mangaluru",
+   "quality": "high",
+   "km_from_centre": 4.1
+  },
+  "575004": {
+   "lat": 12.88902,
+   "lng": 74.85259,
+   "area": "Kadrihills",
+   "city": "Mangaluru",
+   "quality": "high",
+   "km_from_centre": 2.8
+  },
+  "575005": {
+   "lat": 12.5964,
+   "lng": 76.824,
+   "area": "Kulshekar",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 216.3
+  },
+  "575006": {
+   "lat": 12.5964,
+   "lng": 76.824,
+   "area": "Ashoknagar(MR)",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 216.3
+  },
+  "575007": {
+   "lat": 12.86102,
+   "lng": 74.89016,
+   "area": "Padil",
+   "city": "Mangaluru",
+   "quality": "high",
+   "km_from_centre": 7.0
+  },
+  "575008": {
+   "lat": 12.5964,
+   "lng": 76.824,
+   "area": "Bondel",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 216.3
+  },
+  "575009": {
+   "lat": 12.8518,
+   "lng": 74.86511,
+   "area": "Adyar",
+   "city": "Mangaluru",
+   "quality": "high",
+   "km_from_centre": 7.0
+  },
+  "575010": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Panambur",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575011": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Baikampady",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575013": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Panjimogaru",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575014": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Krishnapura",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575015": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Kavur",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575016": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Shakthinagar (Dakshina Kannada)",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575017": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Munnur",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575018": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Mangalanthi",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575019": {
+   "lat": 16.1388,
+   "lng": 80.124,
+   "area": "Kulai Hosabettu",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 670.8
+  },
+  "575020": {
+   "lat": 12.8108,
+   "lng": 74.8629,
+   "area": "Ullal",
+   "city": "Mangaluru",
+   "quality": "medium",
+   "km_from_centre": 11.5
+  },
+  "575022": {
+   "lat": 16.9901,
+   "lng": 75.7602,
+   "area": "Kumpala",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 463.5
+  },
+  "575023": {
+   "lat": 16.9901,
+   "lng": 75.7602,
+   "area": "Kinya",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 463.5
+  },
+  "575025": {
+   "lat": 16.9901,
+   "lng": 75.7602,
+   "area": "Srinivasnagar",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 463.5
+  },
+  "575028": {
+   "lat": 16.9901,
+   "lng": 75.7602,
+   "area": "Moodushedde",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 463.5
+  },
+  "575029": {
+   "lat": 26.6166,
+   "lng": 74.2774,
+   "area": "Padu",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 1524.8
+  },
+  "575030": {
+   "lat": 32.9778,
+   "lng": 74.7514,
+   "area": "Bala",
+   "city": "Mangaluru",
+   "quality": "low",
+   "km_from_centre": 2231.0
+  },
+  "577001": {
+   "lat": 14.47011,
+   "lng": 75.92345,
+   "area": "Davangere",
+   "city": "Davanagere",
+   "quality": "high",
+   "km_from_centre": 0.7
+  },
+  "577002": {
+   "lat": 14.45581,
+   "lng": 75.92094,
+   "area": "Jayachamarajendra Extn",
+   "city": "Davanagere",
+   "quality": "high",
+   "km_from_centre": 1.0
+  },
+  "577003": {
+   "lat": 14.43725,
+   "lng": 75.95338,
+   "area": "Davangere Mills",
+   "city": "Davanagere",
+   "quality": "high",
+   "km_from_centre": 4.5
+  },
+  "577004": {
+   "lat": 14.45868,
+   "lng": 75.91248,
+   "area": "Davangere Southern Extn",
+   "city": "Davanagere",
+   "quality": "high",
+   "km_from_centre": 1.2
+  },
+  "577005": {
+   "lat": 13.8952,
+   "lng": 76.4966,
+   "area": "Bapuji Vidyanagara",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 88.6
+  },
+  "577006": {
+   "lat": 13.8952,
+   "lng": 76.4966,
+   "area": "Devaraj Urs Layout-Dvg",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 88.6
+  },
+  "577101": {
+   "lat": 13.3223,
+   "lng": 75.774,
+   "area": "Chikmagalur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 128.0
+  },
+  "577102": {
+   "lat": 13.3223,
+   "lng": 75.774,
+   "area": "Kuruvangi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 128.0
+  },
+  "577111": {
+   "lat": 13.2452,
+   "lng": 75.6538,
+   "area": "Aldur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 138.6
+  },
+  "577112": {
+   "lat": 12.3325,
+   "lng": 76.8618,
+   "area": "Bannur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 257.9
+  },
+  "577113": {
+   "lat": 14.6475,
+   "lng": 76.4664,
+   "area": "Hosahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 62.0
+  },
+  "577114": {
+   "lat": 13.4341,
+   "lng": 76.0838,
+   "area": "Kallugudde",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 115.9
+  },
+  "577115": {
+   "lat": 13.71773,
+   "lng": 75.63576,
+   "area": "B R Project",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 88.6
+  },
+  "577116": {
+   "lat": 13.5972,
+   "lng": 75.9717,
+   "area": "Birur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 96.6
+  },
+  "577117": {
+   "lat": 13.4341,
+   "lng": 76.0838,
+   "area": "C.R.Station",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 115.9
+  },
+  "577118": {
+   "lat": 13.4341,
+   "lng": 76.0838,
+   "area": "Durgadabetta",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 115.9
+  },
+  "577120": {
+   "lat": 15.391,
+   "lng": 76.2503,
+   "area": "Shanuvalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 108.9
+  },
+  "577121": {
+   "lat": 15.391,
+   "lng": 76.2503,
+   "area": "Sunkasale",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 108.9
+  },
+  "577122": {
+   "lat": 16.4114,
+   "lng": 75.5611,
+   "area": "Balur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 219.9
+  },
+  "577123": {
+   "lat": 13.40299,
+   "lng": 75.37414,
+   "area": "Jayapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 132.0
+  },
+  "577124": {
+   "lat": 13.2318,
+   "lng": 75.3571,
+   "area": "Kalasa",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 150.0
+  },
+  "577125": {
+   "lat": 15.391,
+   "lng": 76.2503,
+   "area": "Kammaradi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 108.9
+  },
+  "577126": {
+   "lat": 13.5304,
+   "lng": 75.3633,
+   "area": "Koppa",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 120.1
+  },
+  "577127": {
+   "lat": 15.0283,
+   "lng": 77.3844,
+   "area": "Kanur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 169.3
+  },
+  "577128": {
+   "lat": 15.391,
+   "lng": 76.2503,
+   "area": "Lakkavalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 108.9
+  },
+  "577129": {
+   "lat": 14.1895,
+   "lng": 77.0495,
+   "area": "Lingadahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 125.3
+  },
+  "577130": {
+   "lat": 12.6548,
+   "lng": 76.6844,
+   "area": "Jakkanahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 217.4
+  },
+  "577131": {
+   "lat": 13.4303,
+   "lng": 75.7412,
+   "area": "Attigundi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 116.6
+  },
+  "577132": {
+   "lat": 24.8284,
+   "lng": 78.4735,
+   "area": "Nandipura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 1182.9
+  },
+  "577133": {
+   "lat": 14.8811,
+   "lng": 76.7816,
+   "area": "Rampura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 103.4
+  },
+  "577134": {
+   "lat": 13.63828,
+   "lng": 75.5003,
+   "area": "Agrahara Narasimha Rajpur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 102.5
+  },
+  "577135": {
+   "lat": 13.43375,
+   "lng": 75.92007,
+   "area": "Sakrepatna",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 114.6
+  },
+  "577136": {
+   "lat": 14.4031,
+   "lng": 76.3071,
+   "area": "Sangameshwarapete",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 42.0
+  },
+  "577137": {
+   "lat": 13.5175,
+   "lng": 75.806,
+   "area": "Santaveri",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 106.0
+  },
+  "577138": {
+   "lat": 14.4031,
+   "lng": 76.3071,
+   "area": "Somanahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 42.0
+  },
+  "577139": {
+   "lat": 13.0814,
+   "lng": 77.5566,
+   "area": "Vidyaranyapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 234.1
+  },
+  "577140": {
+   "lat": 13.60682,
+   "lng": 76.13129,
+   "area": "Yadgati",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 98.0
+  },
+  "577142": {
+   "lat": 13.4472,
+   "lng": 76.0423,
+   "area": "Kudremukh",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 113.9
+  },
+  "577144": {
+   "lat": 13.4472,
+   "lng": 76.0423,
+   "area": "Baragenahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 113.9
+  },
+  "577145": {
+   "lat": 13.4472,
+   "lng": 76.0423,
+   "area": "Chikkanavangala",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 113.9
+  },
+  "577146": {
+   "lat": 13.2808,
+   "lng": 75.9351,
+   "area": "Kalasapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 131.6
+  },
+  "577160": {
+   "lat": 13.2757,
+   "lng": 75.48335,
+   "area": "Magundi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 140.4
+  },
+  "577168": {
+   "lat": 13.38939,
+   "lng": 75.95541,
+   "area": "Uddeboranahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 119.6
+  },
+  "577174": {
+   "lat": 13.26647,
+   "lng": 75.70844,
+   "area": "Vastara",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 135.2
+  },
+  "577175": {
+   "lat": 13.42705,
+   "lng": 76.09099,
+   "area": "Devanur (Kadur)",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 116.8
+  },
+  "577179": {
+   "lat": 15.2154,
+   "lng": 75.2289,
+   "area": "K.Kelagur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 111.9
+  },
+  "577180": {
+   "lat": 13.0355,
+   "lng": 77.6738,
+   "area": "Kalkere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 247.1
+  },
+  "577181": {
+   "lat": 12.9939,
+   "lng": 77.6005,
+   "area": "Horanadu",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 244.2
+  },
+  "577182": {
+   "lat": 12.9523,
+   "lng": 77.5272,
+   "area": "Gangenahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 241.5
+  },
+  "577201": {
+   "lat": 13.93862,
+   "lng": 75.57174,
+   "area": "Vinobanagar Shimoga",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.6
+  },
+  "577202": {
+   "lat": 13.92564,
+   "lng": 75.57419,
+   "area": "Rajendrapete",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 70.7
+  },
+  "577203": {
+   "lat": 17.371,
+   "lng": 75.2256,
+   "area": "Vidyanagar Shimoga",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 331.7
+  },
+  "577204": {
+   "lat": 17.371,
+   "lng": 75.2256,
+   "area": "Kote Gangur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 331.7
+  },
+  "577205": {
+   "lat": 17.371,
+   "lng": 75.2256,
+   "area": "Purudal",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 331.7
+  },
+  "577211": {
+   "lat": 14.1555,
+   "lng": 75.7175,
+   "area": "Ayanur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 40.8
+  },
+  "577213": {
+   "lat": 14.00526,
+   "lng": 75.94495,
+   "area": "Channageri Town",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 51.1
+  },
+  "577214": {
+   "lat": 18.5165,
+   "lng": 83.2051,
+   "area": "Salur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 897.6
+  },
+  "577215": {
+   "lat": 14.3048,
+   "lng": 76.5049,
+   "area": "Voddanahalu",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 65.3
+  },
+  "577216": {
+   "lat": 14.0377,
+   "lng": 75.6811,
+   "area": "Holalur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 54.1
+  },
+  "577217": {
+   "lat": 14.2398,
+   "lng": 75.6451,
+   "area": "Honnali",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 38.9
+  },
+  "577218": {
+   "lat": 14.3048,
+   "lng": 76.5049,
+   "area": "Rudrapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 65.3
+  },
+  "577219": {
+   "lat": 12.8645,
+   "lng": 75.9717,
+   "area": "Kundur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 178.0
+  },
+  "577220": {
+   "lat": 13.7422,
+   "lng": 75.4583,
+   "area": "Mandagadde",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 94.6
+  },
+  "577221": {
+   "lat": 14.10236,
+   "lng": 75.92155,
+   "area": "Nallur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 40.3
+  },
+  "577222": {
+   "lat": 13.8979,
+   "lng": 75.6409,
+   "area": "Bidare",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.9
+  },
+  "577223": {
+   "lat": 14.775,
+   "lng": 76.4347,
+   "area": "Belagutti",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 65.1
+  },
+  "577224": {
+   "lat": 14.6475,
+   "lng": 76.4664,
+   "area": "Hosahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 62.0
+  },
+  "577225": {
+   "lat": 22.4237,
+   "lng": 76.7952,
+   "area": "Joga",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 889.8
+  },
+  "577226": {
+   "lat": 14.775,
+   "lng": 76.4347,
+   "area": "Hanagere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 65.1
+  },
+  "577227": {
+   "lat": 14.775,
+   "lng": 76.4347,
+   "area": "Pillanagere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 65.1
+  },
+  "577228": {
+   "lat": 13.70508,
+   "lng": 75.84266,
+   "area": "Tarikere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 84.9
+  },
+  "577229": {
+   "lat": 14.775,
+   "lng": 76.4347,
+   "area": "Kawalgundi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 65.1
+  },
+  "577230": {
+   "lat": 14.1053,
+   "lng": 75.6854,
+   "area": "Chilur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 47.4
+  },
+  "577231": {
+   "lat": 13.554,
+   "lng": 76.8117,
+   "area": "Chirdoni",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 139.5
+  },
+  "577232": {
+   "lat": 13.0027,
+   "lng": 77.938,
+   "area": "Malur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 271.7
+  },
+  "577233": {
+   "lat": 13.554,
+   "lng": 76.8117,
+   "area": "Aralihalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 139.5
+  },
+  "577243": {
+   "lat": 14.7632,
+   "lng": 76.3535,
+   "area": "Arhatolalu",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 57.1
+  },
+  "577245": {
+   "lat": 14.7632,
+   "lng": 76.3535,
+   "area": "Mavinakere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 57.1
+  },
+  "577301": {
+   "lat": 13.84534,
+   "lng": 75.70432,
+   "area": "Jannapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 72.7
+  },
+  "577302": {
+   "lat": 13.9439,
+   "lng": 76.6155,
+   "area": "Hiriyur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 94.6
+  },
+  "577401": {
+   "lat": 14.17469,
+   "lng": 75.00238,
+   "area": "Gandhi Nagar Sagar",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 104.2
+  },
+  "577411": {
+   "lat": 13.50635,
+   "lng": 75.12785,
+   "area": "Agumbe",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 136.7
+  },
+  "577412": {
+   "lat": 13.9511,
+   "lng": 75.9574,
+   "area": "Ullur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 57.2
+  },
+  "577413": {
+   "lat": 14.5645,
+   "lng": 75.1523,
+   "area": "Anavatti",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 83.6
+  },
+  "577414": {
+   "lat": 13.9511,
+   "lng": 75.9574,
+   "area": "Guddekoppa",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 57.2
+  },
+  "577415": {
+   "lat": 13.64618,
+   "lng": 75.33774,
+   "area": "Devangi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 110.7
+  },
+  "577416": {
+   "lat": 14.0463,
+   "lng": 75.4598,
+   "area": "Harnahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 68.1
+  },
+  "577417": {
+   "lat": 13.9511,
+   "lng": 75.9574,
+   "area": "Hebbarige",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 57.2
+  },
+  "577418": {
+   "lat": 14.8739,
+   "lng": 78.1047,
+   "area": "Koduru",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 239.2
+  },
+  "577419": {
+   "lat": 14.57741,
+   "lng": 75.05431,
+   "area": "Jade",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 94.2
+  },
+  "577421": {
+   "lat": 14.1737,
+   "lng": 74.8383,
+   "area": "Linganamakki",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 121.1
+  },
+  "577422": {
+   "lat": 14.7167,
+   "lng": 75.4059,
+   "area": "Konandur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 62.2
+  },
+  "577423": {
+   "lat": 14.0546,
+   "lng": 75.3999,
+   "area": "Kumsi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 72.4
+  },
+  "577424": {
+   "lat": 19.0652,
+   "lng": 75.4275,
+   "area": "Sirur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 514.3
+  },
+  "577425": {
+   "lat": 13.8255,
+   "lng": 75.032,
+   "area": "Nagar",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 119.4
+  },
+  "577426": {
+   "lat": 13.9989,
+   "lng": 75.306,
+   "area": "Arasalu",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 84.2
+  },
+  "577427": {
+   "lat": 14.7167,
+   "lng": 75.4059,
+   "area": "Ambaragoppa",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 62.2
+  },
+  "577428": {
+   "lat": 15.8521,
+   "lng": 74.5045,
+   "area": "Belagavi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 216.7
+  },
+  "577429": {
+   "lat": 14.1704,
+   "lng": 76.0047,
+   "area": "Bennur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 33.9
+  },
+  "577430": {
+   "lat": 15.7827,
+   "lng": 75.4878,
+   "area": "Tadagalale",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 153.8
+  },
+  "577431": {
+   "lat": 21.8514,
+   "lng": 76.1605,
+   "area": "Barur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 821.8
+  },
+  "577432": {
+   "lat": 13.6884,
+   "lng": 75.2455,
+   "area": "Thirthahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 113.0
+  },
+  "577433": {
+   "lat": 13.729,
+   "lng": 75.3393,
+   "area": "Malur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 103.1
+  },
+  "577434": {
+   "lat": 14.29335,
+   "lng": 74.98691,
+   "area": "Ulabi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 102.5
+  },
+  "577435": {
+   "lat": 14.21965,
+   "lng": 74.79597,
+   "area": "S V P Colony",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 124.3
+  },
+  "577436": {
+   "lat": 13.8619,
+   "lng": 75.2061,
+   "area": "Humcha",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 102.2
+  },
+  "577448": {
+   "lat": 14.5763,
+   "lng": 75.5651,
+   "area": "Hulikal",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 40.4
+  },
+  "577451": {
+   "lat": 14.0783,
+   "lng": 75.0086,
+   "area": "KVV Shankaraghattta",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 107.4
+  },
+  "577452": {
+   "lat": 14.0783,
+   "lng": 75.0086,
+   "area": "Mathikai",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 107.4
+  },
+  "577453": {
+   "lat": 14.0783,
+   "lng": 75.0086,
+   "area": "Avinahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 107.4
+  },
+  "577501": {
+   "lat": 14.22676,
+   "lng": 76.40592,
+   "area": "Jayachanrajendra Extn",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 58.5
+  },
+  "577502": {
+   "lat": 14.2226,
+   "lng": 76.4004,
+   "area": "Madanayakanahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 58.1
+  },
+  "577511": {
+   "lat": 13.86265,
+   "lng": 76.71538,
+   "area": "Adivala",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 108.6
+  },
+  "577512": {
+   "lat": 15.5978,
+   "lng": 74.7887,
+   "area": "Kittur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 175.2
+  },
+  "577513": {
+   "lat": 16.6865,
+   "lng": 75.394,
+   "area": "Basavanakote",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 253.5
+  },
+  "577514": {
+   "lat": 22.9029,
+   "lng": 69.148,
+   "area": "Bada",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 1178.2
+  },
+  "577515": {
+   "lat": 13.93487,
+   "lng": 76.98045,
+   "area": "Bagur (Chitradurga)",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 128.4
+  },
+  "577516": {
+   "lat": 15.3049,
+   "lng": 76.4778,
+   "area": "Kamalapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 110.9
+  },
+  "577517": {
+   "lat": 14.4011,
+   "lng": 76.4382,
+   "area": "Turuvanur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 56.1
+  },
+  "577518": {
+   "lat": 12.0333,
+   "lng": 78.9833,
+   "area": "Adanur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 427.6
+  },
+  "577519": {
+   "lat": 16.6865,
+   "lng": 75.394,
+   "area": "Kalgere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 253.5
+  },
+  "577520": {
+   "lat": 14.8104,
+   "lng": 76.7905,
+   "area": "Siddapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 101.1
+  },
+  "577521": {
+   "lat": 13.9694,
+   "lng": 76.6201,
+   "area": "Bistuvalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 93.2
+  },
+  "577522": {
+   "lat": 14.29361,
+   "lng": 76.66472,
+   "area": "Challakere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 82.2
+  },
+  "577523": {
+   "lat": 13.5526,
+   "lng": 76.011,
+   "area": "Kadur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 101.8
+  },
+  "577524": {
+   "lat": 13.9694,
+   "lng": 76.6201,
+   "area": "Kurumaradikere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 93.2
+  },
+  "577525": {
+   "lat": 14.34114,
+   "lng": 75.8952,
+   "area": "Hadadi",
+   "city": "Davanagere",
+   "quality": "high",
+   "km_from_centre": 14.0
+  },
+  "577526": {
+   "lat": 14.0426,
+   "lng": 76.1842,
+   "area": "Holalkere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 54.8
+  },
+  "577527": {
+   "lat": 13.9115,
+   "lng": 76.3152,
+   "area": "Janakal",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 74.7
+  },
+  "577528": {
+   "lat": 14.54751,
+   "lng": 76.34291,
+   "area": "Jagalur Nehru Road",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 46.3
+  },
+  "577529": {
+   "lat": 13.9694,
+   "lng": 76.6201,
+   "area": "Hanumanthanahally",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 93.2
+  },
+  "577530": {
+   "lat": 14.3537,
+   "lng": 75.74,
+   "area": "Malebennur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 23.1
+  },
+  "577531": {
+   "lat": 13.0355,
+   "lng": 77.6738,
+   "area": "Kalkere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 247.1
+  },
+  "577532": {
+   "lat": 14.1337,
+   "lng": 76.5341,
+   "area": "Maradihalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 75.5
+  },
+  "577533": {
+   "lat": 14.1652,
+   "lng": 76.4316,
+   "area": "Kanchipura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 64.2
+  },
+  "577534": {
+   "lat": 14.2891,
+   "lng": 76.0827,
+   "area": "Mayakonda",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 26.1
+  },
+  "577535": {
+   "lat": 14.7646,
+   "lng": 75.1246,
+   "area": "Hangal",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 92.0
+  },
+  "577536": {
+   "lat": 14.1652,
+   "lng": 76.4316,
+   "area": "Nayakanahatti",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 64.2
+  },
+  "577537": {
+   "lat": 14.69124,
+   "lng": 76.77151,
+   "area": "Obala Pura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 94.9
+  },
+  "577538": {
+   "lat": 14.23354,
+   "lng": 76.88112,
+   "area": "Parqasurampura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 106.5
+  },
+  "577539": {
+   "lat": 13.9441,
+   "lng": 76.10056,
+   "area": "Ramagiri",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 61.0
+  },
+  "577540": {
+   "lat": 14.88328,
+   "lng": 76.78245,
+   "area": "Ramapura (Ctl)",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 103.6
+  },
+  "577541": {
+   "lat": 14.3573,
+   "lng": 76.1994,
+   "area": "Chikkabennur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 32.2
+  },
+  "577542": {
+   "lat": 26.8912,
+   "lng": 75.6678,
+   "area": "Srirampura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 1382.0
+  },
+  "577543": {
+   "lat": 14.44602,
+   "lng": 76.69785,
+   "area": "Tallak",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 83.6
+  },
+  "577544": {
+   "lat": 16.6761,
+   "lng": 76.8189,
+   "area": "Thyavanige",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 264.0
+  },
+  "577545": {
+   "lat": 16.6761,
+   "lng": 76.8189,
+   "area": "Hemadala",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 264.0
+  },
+  "577546": {
+   "lat": 23.0987,
+   "lng": 79.754,
+   "area": "Dharampura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 1041.2
+  },
+  "577547": {
+   "lat": 13.7307,
+   "lng": 76.07429,
+   "area": "Ajjampura Bazar",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 83.2
+  },
+  "577548": {
+   "lat": 13.50624,
+   "lng": 75.99416,
+   "area": "Kadur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 106.8
+  },
+  "577549": {
+   "lat": 13.8182,
+   "lng": 76.0319,
+   "area": "Sivane",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 72.8
+  },
+  "577550": {
+   "lat": 13.1315,
+   "lng": 75.6413,
+   "area": "Mudigere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 151.3
+  },
+  "577551": {
+   "lat": 14.0725,
+   "lng": 76.4214,
+   "area": "Basavapatna (Davangere)",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.3
+  },
+  "577552": {
+   "lat": 14.0725,
+   "lng": 76.4214,
+   "area": "Tanigere",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.3
+  },
+  "577553": {
+   "lat": 14.0725,
+   "lng": 76.4214,
+   "area": "Chaduragolla",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.3
+  },
+  "577554": {
+   "lat": 14.0725,
+   "lng": 76.4214,
+   "area": "Janthikolalu",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.3
+  },
+  "577555": {
+   "lat": 14.0725,
+   "lng": 76.4214,
+   "area": "Annehal",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.3
+  },
+  "577556": {
+   "lat": 13.0402,
+   "lng": 77.5888,
+   "area": "Hebbal",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 239.8
+  },
+  "577557": {
+   "lat": 14.0725,
+   "lng": 76.4214,
+   "area": "Amruthapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 69.3
+  },
+  "577558": {
+   "lat": 14.08124,
+   "lng": 76.5427,
+   "area": "Aimangala",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 79.3
+  },
+  "577566": {
+   "lat": 14.8213,
+   "lng": 76.4238,
+   "area": "Doddabathi",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 67.0
+  },
+  "577585": {
+   "lat": 14.03893,
+   "lng": 76.75165,
+   "area": "Abbinahole",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 101.2
+  },
+  "577589": {
+   "lat": 12.9257,
+   "lng": 77.5167,
+   "area": "Kenchenahalli",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 242.8
+  },
+  "577597": {
+   "lat": 13.6251,
+   "lng": 76.2903,
+   "area": "Belagur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 101.4
+  },
+  "577598": {
+   "lat": 13.9439,
+   "lng": 76.6155,
+   "area": "Hiriyur",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 94.6
+  },
+  "577599": {
+   "lat": 13.9033,
+   "lng": 76.4917,
+   "area": "Vanivilasapura",
+   "city": "Davanagere",
+   "quality": "low",
+   "km_from_centre": 87.6
+  },
+  "577601": {
+   "lat": 14.48576,
+   "lng": 75.79591,
+   "area": "Rajarama Colony",
+   "city": "Davanagere",
+   "quality": "high",
+   "km_from_centre": 13.8
+  },
+  "580001": {
+   "lat": 15.45692,
+   "lng": 75.00595,
+   "area": "Tejaswinagar",
+   "city": "Hubballi-Dharwad",
+   "quality": "high",
+   "km_from_centre": 9.3
+  },
+  "580002": {
+   "lat": 16.1388,
+   "lng": 77.9803,
+   "area": "Dharwad Saraswatpur",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 322.1
+  },
+  "580003": {
+   "lat": 16.1388,
+   "lng": 77.9803,
+   "area": "Dharwad K V V",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 322.1
+  },
+  "580004": {
+   "lat": 16.1388,
+   "lng": 77.9803,
+   "area": "Dharwad Vidyagiri",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 322.1
+  },
+  "580005": {
+   "lat": 16.1388,
+   "lng": 77.9803,
+   "area": "Narendra",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 322.1
+  },
+  "580006": {
+   "lat": 16.1388,
+   "lng": 77.9803,
+   "area": "Dharwad M J Nagar",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 322.1
+  },
+  "580007": {
+   "lat": 15.4426,
+   "lng": 74.9107,
+   "area": "Mugad",
+   "city": "Hubballi-Dharwad",
+   "quality": "medium",
+   "km_from_centre": 17.7
+  },
+  "580008": {
+   "lat": 15.46183,
+   "lng": 75.00117,
+   "area": "Mahatma",
+   "city": "Hubballi-Dharwad",
+   "quality": "high",
+   "km_from_centre": 10.1
+  },
+  "580009": {
+   "lat": 12.8448,
+   "lng": 80.2265,
+   "area": "Navalur",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 624.4
+  },
+  "580011": {
+   "lat": 17.1484,
+   "lng": 78.2873,
+   "area": "Kotur",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 394.6
+  },
+  "580020": {
+   "lat": 15.35146,
+   "lng": 75.14424,
+   "area": "Ganeshpet",
+   "city": "Hubballi-Dharwad",
+   "quality": "high",
+   "km_from_centre": 9.6
+  },
+  "580021": {
+   "lat": 15.6496,
+   "lng": 75.134,
+   "area": "Hubli Vidyanagar",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 28.6
+  },
+  "580023": {
+   "lat": 15.3988,
+   "lng": 75.2113,
+   "area": "Kusugal",
+   "city": "Hubballi-Dharwad",
+   "quality": "medium",
+   "km_from_centre": 15.1
+  },
+  "580024": {
+   "lat": 15.33515,
+   "lng": 75.1284,
+   "area": "Old Hubli",
+   "city": "Hubballi-Dharwad",
+   "quality": "high",
+   "km_from_centre": 9.6
+  },
+  "580025": {
+   "lat": 15.6496,
+   "lng": 75.134,
+   "area": "Amragol",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 28.6
+  },
+  "580026": {
+   "lat": 15.6496,
+   "lng": 75.134,
+   "area": "Hubli Tarihal Indl. Estate",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 28.6
+  },
+  "580028": {
+   "lat": 15.1208,
+   "lng": 75.2384,
+   "area": "Ingalgi",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 35.9
+  },
+  "580029": {
+   "lat": 15.6496,
+   "lng": 75.134,
+   "area": "Hubli Traffic Island",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 28.6
+  },
+  "580030": {
+   "lat": 15.953,
+   "lng": 76.4713,
+   "area": "Gokul",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 162.1
+  },
+  "580031": {
+   "lat": 15.953,
+   "lng": 76.4713,
+   "area": "Hubli Eng College",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 162.1
+  },
+  "580032": {
+   "lat": 15.953,
+   "lng": 76.4713,
+   "area": "Hubli Vijayanagar",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 162.1
+  },
+  "580112": {
+   "lat": 15.5857,
+   "lng": 75.1579,
+   "area": "Morab",
+   "city": "Hubballi-Dharwad",
+   "quality": "medium",
+   "km_from_centre": 22.7
+  },
+  "580114": {
+   "lat": 15.5857,
+   "lng": 75.1579,
+   "area": "G Basavanakoppa",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 22.7
+  },
+  "580118": {
+   "lat": 15.5857,
+   "lng": 75.1579,
+   "area": "Hulkoppa",
+   "city": "Hubballi-Dharwad",
+   "quality": "low",
+   "km_from_centre": 22.7
+  },
+  "590001": {
+   "lat": 15.8521,
+   "lng": 74.5045,
+   "area": "Belgaum",
+   "city": "Belagavi",
+   "quality": "medium",
+   "km_from_centre": 0.8
+  },
+  "590002": {
+   "lat": 15.85606,
+   "lng": 74.51124,
+   "area": "Kadolkargalli Corner",
+   "city": "Belagavi",
+   "quality": "high",
+   "km_from_centre": 1.6
+  },
+  "590003": {
+   "lat": 15.84094,
+   "lng": 74.52245,
+   "area": "Extn",
+   "city": "Belagavi",
+   "quality": "high",
+   "km_from_centre": 2.8
+  },
+  "590005": {
+   "lat": 15.82818,
+   "lng": 74.51955,
+   "area": "Madhavapur",
+   "city": "Belagavi",
+   "quality": "high",
+   "km_from_centre": 3.3
+  },
+  "590006": {
+   "lat": 15.92418,
+   "lng": 74.45789,
+   "area": "East H O",
+   "city": "Belagavi",
+   "quality": "high",
+   "km_from_centre": 9.3
+  },
+  "590008": {
+   "lat": 25.0437,
+   "lng": 72.5731,
+   "area": "Mandoli",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 1041.7
+  },
+  "590009": {
+   "lat": 20.4479,
+   "lng": 73.5388,
+   "area": "Belgaum Records MLI",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 521.2
+  },
+  "590010": {
+   "lat": 12.1264,
+   "lng": 78.3631,
+   "area": "Belgaum Nehru Nagar",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 587.6
+  },
+  "590011": {
+   "lat": 12.1264,
+   "lng": 78.3631,
+   "area": "Hindawadi",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 587.6
+  },
+  "590014": {
+   "lat": 12.4373,
+   "lng": 79.4814,
+   "area": "Desur",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 657.7
+  },
+  "590015": {
+   "lat": 12.1264,
+   "lng": 78.3631,
+   "area": "Kanabargi",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 587.6
+  },
+  "590016": {
+   "lat": 12.1264,
+   "lng": 78.3631,
+   "area": "Belgaum Bus Stand",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 587.6
+  },
+  "590017": {
+   "lat": 12.1264,
+   "lng": 78.3631,
+   "area": "Belgaum MalMaruti Extension",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 587.6
+  },
+  "590018": {
+   "lat": 11.8155,
+   "lng": 77.2447,
+   "area": "Bailur",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 537.7
+  },
+  "590019": {
+   "lat": 12.1264,
+   "lng": 78.3631,
+   "area": "Belgaum Doordarshan Nagar",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 587.6
+  },
+  "590020": {
+   "lat": 16.2871,
+   "lng": 75.9509,
+   "area": "Halga",
+   "city": "Belagavi",
+   "quality": "low",
+   "km_from_centre": 162.7
+  }
+ }
+}
