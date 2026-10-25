@@ -66,7 +66,7 @@ function TerritoryRow({ t }: { t: TerritoryResult }) {
                 const id = t.placed[i];
                 if (!id) {
                   return (
-                    <span key={i} className="inline-flex items-center h-9 px-3 rounded-ctl border border-dashed border-ink-2/50 text-xs text-ink-2">
+                    <span key={i} className="inline-flex items-center h-9 px-3 rounded-ctl border border-dashed border-[#A9B2C4] text-xs text-ink-2">
                       Open slot
                     </span>
                   );

@@ -155,7 +155,7 @@ function WhyTab({ d }: { d: Decision }) {
       )}
 
       {d.status !== "Approved" && d.unblock.length > 0 && (
-        <section className="rounded-panel border border-rule p-4 bg-paper/60">
+        <section className="rounded-panel border border-rule p-4 bg-[#F7F9F8]">
           <SectionTitle>What would change this</SectionTitle>
           <ul className="space-y-2">
             {d.unblock.map((u, i) => (

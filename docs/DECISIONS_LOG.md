@@ -28,3 +28,8 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 ## Map
 - **Basemap.** CARTO's free Positron tiles now return an "API key required" image (checked 25 Oct 2026), and since that is a valid image, a tile-error fallback can't catch it. The map uses Esri's free World Light Gray Canvas instead (a similar quiet, light basemap, no key), with attribution, and falls back to OpenStreetMap standard tiles if tiles fail to load.
 - **Pins without reliable coordinates** (quality "low" in `pincodes.json`) are drawn on a small ring around their city centre and labelled "Location approximate". They're never used for distance rules.
+
+## Partner messages and training
+- **Messages are built from facts, not translated sentences.** Each Kannada and Hindi message is assembled from the decision's codes, pins, amounts and dates, using templates written for each language. Free-text reasons from the engine (which are English) never appear inside a Kannada or Hindi message, so there's no half-translated text.
+- **Decision words in Kannada and Hindi messages** carry the English word in brackets, for example "ಅನುಮೋದನೆಗೊಂಡಿದೆ (Approved)", so a message can always be checked against the decision, and so AI-polished text can be validated (it must contain the application ID and the decision word).
+- **Dates in messages** use the partner's language (for example "ನವೆಂಬರ್ 8, 2026", "8 नवंबर 2026"); city names use the local script.

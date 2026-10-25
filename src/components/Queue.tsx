@@ -49,7 +49,7 @@ export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, ID, pin or territory"
-            className="w-full h-9 pl-8 pr-8 rounded-ctl border border-rule bg-surface text-sm placeholder:text-ink-2/70 focus:outline-none focus:border-ink"
+            className="w-full h-9 pl-8 pr-8 rounded-ctl border border-rule bg-surface text-sm placeholder:text-[#8A95AB] focus:outline-none focus:border-ink"
           />
           {search && (
             <button className="absolute right-1.5 top-1/2 -translate-y-1/2 p-1 text-ink-2" onClick={() => setSearch("")} aria-label="Clear search">

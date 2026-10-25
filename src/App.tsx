@@ -5,6 +5,7 @@ import { ErrorScreen } from "./components/ErrorScreen";
 import { Banner, Workspace } from "./components/Workspace";
 import { useStore } from "./state/store";
 import { MapView } from "./components/MapView";
+import { MessageTab, PlanTab, TrainingTab } from "./components/PlanTabs";
 
 export default function App() {
   return (
@@ -74,6 +75,7 @@ function WorkspaceScreen() {
   return (
     <Workspace
       map={<MapView />}
+      dossierTabs={{ plan: (d) => <PlanTab d={d} />, training: (d) => <TrainingTab d={d} />, message: (d) => <MessageTab d={d} /> }}
       commandBar={<CommandBarStub />}
       onExport={() => alert("Export arrives in Phase 8.")}
       onUndo={() => undo()}
