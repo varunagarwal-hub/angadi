@@ -513,3 +513,19 @@ export function partnerMessage(d: Decision, ctx: MessageContext, l: Lang): strin
 export function messageIsValid(text: string, d: Decision): boolean {
   return text.includes(d.appId) && text.includes(d.status);
 }
+
+/** Recruitment post for a territory with unfilled slots (SPEC §16.4). */
+export function recruitmentPost(
+  g: { territoryId: string; city: string | null; unfilled: number; freePins: { pin: string }[]; profile: { minLakh: number | null; recLakh: number | null; minSqft: number } },
+  l: "en" | "kn",
+): string {
+  const city = (g.city ? cityName(g.city as City, l) : "") || g.territoryId;
+  const pins = g.freePins.slice(0, 4).map((p) => p.pin).join(", ");
+  const v = { city, ter: g.territoryId, n: g.unfilled, pins, min: g.profile.minLakh ?? "", rec: g.profile.recLakh ?? "", sqft: g.profile.minSqft };
+  return fill(
+    l === "en"
+      ? "We're looking for franchise partners in {city} ({ter}): {n} new store slot(s) are open in pin codes {pins}.\n\nYou'll need ₹{min}–{rec} lakh to invest and a ground-floor or mall space of at least {sqft} sq ft (we'll help you find one). Two or more years of running a shop is a plus, and full training is provided in Kannada, English or Hindi.\n\nInterested? Reply to this message with your name, area and pin code."
+      : "{city} ({ter}) ನಲ್ಲಿ ಹೊಸ ಫ್ರಾಂಚೈಸಿ ಪಾಲುದಾರರನ್ನು ನಾವು ಹುಡುಕುತ್ತಿದ್ದೇವೆ: ಪಿನ್ ಕೋಡ್‌ಗಳು {pins} ನಲ್ಲಿ {n} ಹೊಸ ಅಂಗಡಿಗಳಿಗೆ ಅವಕಾಶವಿದೆ.\n\n₹{min}–{rec} ಲಕ್ಷ ಹೂಡಿಕೆ ಮತ್ತು ಕನಿಷ್ಠ {sqft} ಚದರ ಅಡಿಯ ನೆಲ ಮಹಡಿ ಅಥವಾ ಮಾಲ್ ಸ್ಥಳ ಬೇಕು (ಸ್ಥಳ ಹುಡುಕಲು ನಾವು ಸಹಾಯ ಮಾಡುತ್ತೇವೆ). ಅಂಗಡಿ ನಡೆಸಿದ ಎರಡು ಅಥವಾ ಹೆಚ್ಚು ವರ್ಷಗಳ ಅನುಭವ ಇದ್ದರೆ ಉತ್ತಮ. ಕನ್ನಡ, ಇಂಗ್ಲಿಷ್ ಅಥವಾ ಹಿಂದಿಯಲ್ಲಿ ಸಂಪೂರ್ಣ ತರಬೇತಿ ನೀಡಲಾಗುತ್ತದೆ.\n\nಆಸಕ್ತಿ ಇದೆಯೇ? ನಿಮ್ಮ ಹೆಸರು, ಪ್ರದೇಶ ಮತ್ತು ಪಿನ್ ಕೋಡ್‌ನೊಂದಿಗೆ ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ.",
+    v,
+  );
+}

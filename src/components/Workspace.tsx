@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { List, Map as MapIcon, LayoutGrid, X } from "lucide-react";
+import { List, Map as MapIcon, LayoutGrid, ListChecks, X } from "lucide-react";
 import { useStore, type CenterTab, type DossierTab } from "../state/store";
 import { Header } from "./Header";
 import { Queue } from "./Queue";
@@ -8,6 +8,7 @@ import { TerritoryBoard } from "./TerritoryBoard";
 import { HistoryDrawer } from "./HistoryDrawer";
 import { Sheet, Tabs, useMediaQuery } from "./ui";
 import { StatusLegend } from "./StatusLegend";
+import { Tour, tourSeen, useTour } from "./Tour";
 import type { Decision } from "../engine/types";
 
 export interface WorkspaceSlots {
@@ -32,6 +33,12 @@ export function Workspace(slots: WorkspaceSlots) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"queue" | CenterTab>("queue");
+  const mobileTabs: ["queue" | CenterTab, string, typeof List][] = [
+    ["queue", "Queue", List],
+    ["map", "Map", MapIcon],
+    ["territories", "Territories", LayoutGrid],
+    ...(slots.actions ? ([["actions", "Actions", ListChecks]] as ["queue" | CenterTab, string, typeof List][]) : []),
+  ];
 
   // Global shortcuts: Ctrl/⌘K focuses the command bar.
   useEffect(() => {
@@ -53,14 +60,27 @@ export function Workspace(slots: WorkspaceSlots) {
   const center = (tab: CenterTab) => (tab === "map" ? slots.map : tab === "actions" ? slots.actions : <TerritoryBoard />);
 
   const header = <Header onSettings={() => setSettingsOpen(true)} onExport={slots.onExport} onHelp={() => setHelpOpen(true)} />;
+  // First visit: start the tour once the processing moment is over.
+  useEffect(() => {
+    if (tourSeen()) return;
+    const t = setTimeout(() => useTour.getState().start(), 600);
+    return () => clearTimeout(t);
+  }, []);
+
   const overlays = (
     <>
+      <Tour />
       <HistoryDrawer onUndo={slots.onUndo} />
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="How we decide" width="w-[min(100vw,640px)]">
         {slots.settings ?? <p className="p-5 text-sm text-ink-2">Settings are being prepared.</p>}
       </Sheet>
       <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="What the decisions mean">
-        <StatusLegend />
+        <StatusLegend
+          onTour={() => {
+            setHelpOpen(false);
+            setTimeout(() => useTour.getState().start(), 50);
+          }}
+        />
       </Sheet>
     </>
   );
@@ -70,16 +90,10 @@ export function Workspace(slots: WorkspaceSlots) {
       <div className="h-[100dvh] flex flex-col bg-paper">
         {header}
         {slots.banners}
-        <main className="flex-1 min-h-0 bg-surface">{mobileTab === "queue" ? <Queue /> : center(mobileTab)}</main>
-        <div className="border-t border-rule bg-surface">{slots.commandBar}</div>
-        <nav className="grid grid-cols-3 border-t border-rule bg-surface" aria-label="Views">
-          {(
-            [
-              ["queue", "Queue", List],
-              ["map", "Map", MapIcon],
-              ["territories", "Territories", LayoutGrid],
-            ] as const
-          ).map(([id, label, Icon]) => (
+        <main className="flex-1 min-h-0 bg-surface" data-tour="center">{mobileTab === "queue" ? <Queue /> : center(mobileTab)}</main>
+        <div className="border-t border-rule bg-surface" data-tour="command">{slots.commandBar}</div>
+        <nav className={`grid ${mobileTabs.length === 4 ? "grid-cols-4" : "grid-cols-3"} border-t border-rule bg-surface`} aria-label="Views">
+          {mobileTabs.map(([id, label, Icon]) => (
             <button
               key={id}
               onClick={() => setMobileTab(id)}
@@ -112,7 +126,7 @@ export function Workspace(slots: WorkspaceSlots) {
             <Queue />
           </aside>
         )}
-        <section className="min-h-0 flex flex-col" aria-label="Map and territories">
+        <section className="min-h-0 flex flex-col" aria-label="Map and territories" data-tour="center">
           <div className="flex items-center gap-2 px-3 border-b border-rule bg-surface">
             {!desktop && (
               <button className="btn-ghost px-2.5" onClick={() => setQueueOpen(true)} aria-label="Open the applications queue">
@@ -123,11 +137,11 @@ export function Workspace(slots: WorkspaceSlots) {
           </div>
           <div className="flex-1 min-h-0">{center(centerTab)}</div>
         </section>
-        <aside className="min-h-0 border-l border-rule">
+        <aside className="min-h-0 border-l border-rule" data-tour="dossier">
           <Dossier extraTabs={slots.dossierTabs} />
         </aside>
       </div>
-      <div className="border-t border-rule bg-surface">{slots.commandBar}</div>
+      <div className="border-t border-rule bg-surface" data-tour="command">{slots.commandBar}</div>
       {!desktop && (
         <Sheet open={queueOpen} onClose={() => setQueueOpen(false)} title="Applications" side="left" width="w-[min(100vw,380px)]">
           <Queue onOpen={() => setQueueOpen(false)} />

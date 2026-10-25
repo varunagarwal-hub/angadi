@@ -60,7 +60,7 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
           </button>
         </nav>
       </div>
-      <div className="px-4 lg:px-5 pb-3">
+      <div className="px-4 lg:px-5 pb-3" data-tour="decisions">
         <DecisionBar />
       </div>
     </header>

@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { DEFAULT_CONFIG, type EngineConfig } from "../engine/config";
 import { todayIST } from "../engine/dates";
 import { runEngine, toEngineInput } from "../engine/run";
+import { computeStability } from "../engine/sensitivity";
 import { EMPTY_OVERRIDES, ParseError, type AiSignal, type EngineInput, type EngineResult, type Overrides, type SkippedRow, type Status } from "../engine/types";
 import { applyUpdates, diffResults, type StatusChange, type Update } from "../engine/updates";
 
@@ -54,6 +55,13 @@ interface State {
   dossierOpen: boolean;
   search: string;
   statusFilter: Status[];
+  /** Queue filter set from the file health report: a label and the matching application IDs. */
+  idFilter: { label: string; ids: string[] } | null;
+  healthDismissed: boolean;
+  /** Today's actions ticked off (by action ID). */
+  actionsDone: Record<string, boolean>;
+  /** A message another part of the UI wants the command bar to send (e.g. Compare). */
+  pendingAsk: string | null;
   highlight: { ids: string[]; at: number } | null;
   historyOpen: boolean;
   exampleBannerDismissed: boolean;
@@ -74,6 +82,10 @@ interface State {
   setSearch: (s: string) => void;
   toggleStatus: (s: Status) => void;
   clearFilters: () => void;
+  setIdFilter: (f: { label: string; ids: string[] } | null) => void;
+  dismissHealth: () => void;
+  toggleAction: (id: string) => void;
+  ask: (message: string | null) => void;
   setHistoryOpen: (v: boolean) => void;
   dismissExampleBanner: () => void;
   apply: (updates: Update[], message: string, kind?: string) => { diff: StatusChange[]; result: EngineResult } | null;
@@ -85,8 +97,17 @@ interface State {
   loadSaved: (w: { id: string; fileName: string | null; input: EngineInput; config: EngineConfig; overrides: Overrides; history: HistoryEntry[] }) => void;
 }
 
-function compute(input: EngineInput, overrides: Overrides, config: EngineConfig, today: string, ai: Record<string, AiSignal>): EngineResult {
-  return runEngine(input, { today, config, overrides, ai });
+function compute(input: EngineInput, overrides: Overrides, config: EngineConfig, today: string, ai: Record<string, AiSignal>, stability = true): EngineResult {
+  const opts = { today, config, overrides, ai };
+  const result = runEngine(input, opts);
+  if (stability) {
+    try {
+      result.stability = computeStability(input, opts, result);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  return result;
 }
 
 function crashError(e: unknown): AppError {
@@ -121,6 +142,10 @@ export const useStore = create<State>()(
       dossierOpen: false,
       search: "",
       statusFilter: [],
+      idFilter: null,
+      healthDismissed: false,
+      actionsDone: {},
+      pendingAsk: null,
       highlight: null,
       historyOpen: false,
       exampleBannerDismissed: false,
@@ -158,6 +183,9 @@ export const useStore = create<State>()(
             search: "",
             statusFilter: [],
             exampleBannerDismissed: false,
+            healthDismissed: false,
+            idFilter: null,
+            actionsDone: {},
             workspaceId: null,
             uploadedAt: Date.now(),
           });
@@ -211,7 +239,11 @@ export const useStore = create<State>()(
       setSearch: (s) => set({ search: s }),
       toggleStatus: (st) =>
         set((s) => ({ statusFilter: s.statusFilter.includes(st) ? s.statusFilter.filter((x) => x !== st) : [...s.statusFilter, st] })),
-      clearFilters: () => set({ search: "", statusFilter: [] }),
+      clearFilters: () => set({ search: "", statusFilter: [], idFilter: null }),
+      setIdFilter: (f) => set({ idFilter: f, statusFilter: [], search: "" }),
+      dismissHealth: () => set({ healthDismissed: true }),
+      toggleAction: (id) => set((s) => ({ actionsDone: { ...s.actionsDone, [id]: !s.actionsDone[id] } })),
+      ask: (message) => set({ pendingAsk: message }),
       setHistoryOpen: (v) => set({ historyOpen: v }),
       dismissExampleBanner: () => set({ exampleBannerDismissed: true }),
 
@@ -245,7 +277,7 @@ export const useStore = create<State>()(
         if (!s.input || !s.result) return null;
         try {
           const after = applyUpdates(s.overrides, updates);
-          const result = compute(s.input, after, s.config, s.today, s.ai);
+          const result = compute(s.input, after, s.config, s.today, s.ai, false);
           return { diff: diffResults(s.result, result), result };
         } catch (e) {
           console.error(e);
@@ -353,6 +385,8 @@ export const useStore = create<State>()(
         selectedId: s.selectedId,
         centerTab: s.centerTab,
         exampleBannerDismissed: s.exampleBannerDismissed,
+        healthDismissed: s.healthDismissed,
+        actionsDone: s.actionsDone,
         workspaceId: s.workspaceId,
       }),
       onRehydrateStorage: () => (state) => {
@@ -375,9 +409,11 @@ export const useStore = create<State>()(
 );
 
 /** Applications in the queue after search and status filters, in file order. */
-export function filteredIds(result: EngineResult, search: string, statusFilter: Status[]): string[] {
+export function filteredIds(result: EngineResult, search: string, statusFilter: Status[], idFilter: { ids: string[] } | null = null): string[] {
   const q = search.trim().toLowerCase();
+  const only = idFilter ? new Set(idFilter.ids) : null;
   return result.appOrder.filter((id) => {
+    if (only && !only.has(id)) return false;
     const d = result.decisions[id];
     if (statusFilter.length && !statusFilter.includes(d.status)) return false;
     if (!q) return true;

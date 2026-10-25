@@ -7,6 +7,8 @@ import { useStore } from "./state/store";
 import { lazy, Suspense } from "react";
 import { CommandBar } from "./components/CommandBar";
 import { Settings } from "./components/Settings";
+import { HealthPanel } from "./components/HealthPanel";
+import { ActionsTab } from "./components/ActionsTab";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
 import { openFromUrl, startSync } from "./persist/sync";
@@ -100,7 +102,7 @@ function WorkspaceScreen() {
     };
   }, [input, setAi]);
 
-  const banners =
+  const exampleBanner =
     ex && !dismissed ? (
       <Banner onClose={dismiss}>
         {overrides.includeExample ? (
@@ -120,6 +122,12 @@ function WorkspaceScreen() {
         )}
       </Banner>
     ) : null;
+  const banners = (
+    <>
+      {exampleBanner}
+      <HealthPanel />
+    </>
+  );
 
   return (
     <Workspace
@@ -135,6 +143,7 @@ function WorkspaceScreen() {
         if (s.result) void import("./export/exportXlsx").then((m) => m.downloadWorkbook(s.result!, s.history, s.fileName));
       }}
       settings={<Settings />}
+      actions={<ActionsTab />}
       onUndo={() => undo()}
       banners={banners}
     />

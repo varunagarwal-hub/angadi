@@ -64,6 +64,15 @@ export function CommandBar() {
     }
   }
 
+  // Other parts of the UI (e.g. Compare in the competition table) can ask a question here.
+  const pendingAsk = useStore((s) => s.pendingAsk);
+  useEffect(() => {
+    if (!pendingAsk) return;
+    useStore.getState().ask(null);
+    void send(pendingAsk);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingAsk]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // Esc closes the answer unless a sheet (settings, history, dossier) is open on top.

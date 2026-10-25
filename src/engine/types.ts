@@ -336,4 +336,14 @@ export interface EngineResult {
   applications: Record<string, Application>;
   territoryById: Record<string, Territory>;
   refusedOverrides: { appId: string; reason: string }[];
+  /** Close calls and stability (SPEC §16.2); filled in by sensitivity.ts, not by runEngine. */
+  stability?: Record<string, StabilityInfo>;
+}
+
+export interface StabilityInfo {
+  margin: number | null;
+  against: string | null;
+  closeCall: boolean;
+  stable: boolean;
+  flips: { assumption: string; status: Status }[];
 }

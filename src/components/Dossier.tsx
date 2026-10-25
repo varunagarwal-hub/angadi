@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import { ArrowRight, FlaskConical, Info, MapPin, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
 import { simulationsFor } from "../engine/simulate";
+import { ChangeDecision } from "./ChangeDecision";
+import { stabilityLine } from "../engine/sensitivity";
 import { StatusChange } from "./StatusChange";
 import { useStore, type DossierTab } from "../state/store";
 import { addDays, fmtDate } from "../engine/dates";
@@ -156,6 +158,12 @@ function WhyTab({ d }: { d: Decision }) {
         </section>
       )}
 
+      {result.stability?.[d.appId] && stabilityLine(result.stability[d.appId], d.name.split(" ")[0]) && (
+        <p className={`text-sm border-l-2 pl-3 ${result.stability[d.appId].closeCall || !result.stability[d.appId].stable ? "border-conditional" : "border-rule text-ink-2"}`}>
+          {stabilityLine(result.stability[d.appId], d.name.split(" ")[0])}
+        </p>
+      )}
+
       {d.status !== "Approved" && d.unblock.length > 0 && (
         <section className="rounded-panel border border-rule p-4 bg-[#F7F9F8]">
           <SectionTitle>What would change this</SectionTitle>
@@ -224,6 +232,9 @@ function WhyTab({ d }: { d: Decision }) {
                         <span className="font-medium">{c.name}</span> <span className="text-ink-2 tabular text-xs">{c.appId}</span>
                       </button>
                       {c.samePin && <span className="ml-1.5 text-xs text-postal">same pin</span>}
+                      <button className="ml-2 text-xs text-ink-2 underline hover:text-ink" onClick={() => useStore.getState().ask(`Compare ${d.appId} and ${c.appId}`)} aria-label={`Compare ${d.appId} with ${c.appId}`}>
+                        Compare
+                      </button>
                     </td>
                     <td className="py-2 px-1 text-right tabular">{c.score}</td>
                     <td className="py-2 px-1">
@@ -280,6 +291,8 @@ function WhyTab({ d }: { d: Decision }) {
           </ul>
         </section>
       )}
+
+      <ChangeDecision key={d.appId + (d.manager?.reason ?? "")} d={d} />
 
       <section>
         <button className="text-xs text-ink-2 underline" onClick={() => setShowCodes((v) => !v)} aria-expanded={showCodes}>

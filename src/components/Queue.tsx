@@ -30,11 +30,12 @@ export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
   const search = useStore((s) => s.search);
   const setSearch = useStore((s) => s.setSearch);
   const statusFilter = useStore((s) => s.statusFilter);
+  const idFilter = useStore((s) => s.idFilter);
   const clearFilters = useStore((s) => s.clearFilters);
   const selectedId = useStore((s) => s.selectedId);
   const select = useStore((s) => s.select);
   const highlight = useStore((s) => s.highlight);
-  const ids = useMemo(() => filteredIds(result, search, statusFilter), [result, search, statusFilter]);
+  const ids = useMemo(() => filteredIds(result, search, statusFilter, idFilter), [result, search, statusFilter, idFilter]);
   const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -80,7 +81,8 @@ export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
         </label>
         <p className="text-xs text-ink-2">
           {ids.length} of {result.appOrder.length} shown{statusFilter.length ? `, filtered to ${statusFilter.join(", ").toLowerCase()}` : ""}
-          {(statusFilter.length > 0 || search) && (
+          {idFilter ? `, showing ${idFilter.label.toLowerCase()}` : ""}
+          {(statusFilter.length > 0 || search || idFilter) && (
             <button className="ml-2 underline text-ink" onClick={clearFilters}>
               Clear filters
             </button>
@@ -125,9 +127,11 @@ export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
                       <span className="text-xs text-ink-2 tabular shrink-0">{id}</span>
                     </span>
                     <span className="block text-xs text-ink-2 mt-0.5 line-clamp-2">{line}</span>
-                    {d.manager && (
-                      <span className="mt-1 inline-block">
-                        <Chip>Decided by manager</Chip>
+                    {(d.manager || result.stability?.[id]?.closeCall || result.stability?.[id]?.stable === false) && (
+                      <span className="mt-1 flex flex-wrap gap-1">
+                        {d.manager && <Chip>Decided by manager</Chip>}
+                        {result.stability?.[id]?.closeCall && <Chip tone="warn">Close call</Chip>}
+                        {result.stability?.[id]?.stable === false && <Chip tone="warn">Sensitive</Chip>}
                       </span>
                     )}
                   </span>

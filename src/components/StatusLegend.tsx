@@ -9,7 +9,7 @@ const MEANING: Record<Status, string> = {
   Declined: "The application doesn't meet a basic requirement, such as the minimum investment for the city's tier. We say what would make a new application work.",
 };
 
-export function StatusLegend() {
+export function StatusLegend({ onTour }: { onTour?: () => void }) {
   return (
     <div className="p-5 space-y-5">
       {(Object.keys(MEANING) as Status[]).map((s) => (
@@ -24,6 +24,11 @@ export function StatusLegend() {
           complete, but someone else got the slot.
         </p>
         <p>Every decision comes from fixed rules, so the same file always gives the same result. AI only helps read free text and write messages.</p>
+        {onTour && (
+          <button className="btn-secondary btn-sm mt-2" onClick={onTour}>
+            Take the 4-step tour again
+          </button>
+        )}
       </div>
     </div>
   );
