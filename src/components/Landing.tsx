@@ -1,11 +1,15 @@
-import { useMemo, useRef, useState } from "react";
-import { Download, FileSpreadsheet, Upload, Loader2, Cpu, Store, ShieldCheck, ArrowRight } from "lucide-react";
+import { useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { ArrowRight, Check, Download, FileSpreadsheet, Loader2, Rocket, ShieldCheck, Upload } from "lucide-react";
 import { PinBox } from "./PinBox";
 import { Wordmark } from "./Wordmark";
 import { LangSwitch } from "./LangSwitch";
 import { Ticker } from "./Ticker";
-import { gsap, useGsap } from "../motion/gsap";
+import { OnboardingBoard } from "./Onboarding";
+import { Sheet } from "./ui";
+import { gsap, reducedMotion, useGsap } from "../motion/gsap";
 import { UI, useT, useUiLang } from "../i18n/ui";
+import { progress, useDesk } from "../desk/desk";
+import { todayIST } from "../engine/dates";
 
 export function Landing({
   onFile,
@@ -20,11 +24,15 @@ export function Landing({
   const lang = useUiLang((s) => s.lang);
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
+  const [trackerOpen, setTrackerOpen] = useState(false);
 
-  // Entrance: the hero lines rise in, then the upload card, then the flow beam starts.
-  const hero = useGsap<HTMLDivElement>((_, q) => {
-    gsap.from(q("[data-rise]"), { y: 18, autoAlpha: 0, duration: 0.7, ease: "power3.out", stagger: 0.08 });
-    gsap.from(q("[data-card]"), { y: 24, autoAlpha: 0, scale: 0.98, duration: 0.8, ease: "power3.out", delay: 0.25 });
+  // Entrance: the hero lines rise in, then the upload card; the aurora drifts slowly behind everything.
+  const root = useGsap<HTMLDivElement>((_, q) => {
+    gsap.from(q("[data-rise]"), { y: 20, autoAlpha: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 });
+    gsap.from(q("[data-card]"), { y: 28, autoAlpha: 0, duration: 0.9, ease: "power3.out", delay: 0.2 });
+    q(".aurora-blob").forEach((el, i) => {
+      gsap.to(el, { xPercent: i % 2 ? -18 : 22, yPercent: i % 2 ? 14 : -12, scale: 1.12, duration: 9 + i * 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    });
   });
 
   async function handleFiles(files: FileList | null) {
@@ -33,11 +41,6 @@ export function Landing({
     onFile(await f.arrayBuffer(), f.name);
   }
 
-  const steps = [
-    [UI.step1[lang], UI.step1Body[lang]],
-    [UI.step2[lang], UI.step2Body[lang]],
-    [UI.step3[lang], UI.step3Body[lang]],
-  ];
   const rules = [
     [t("rule1"), t("rule1Body")],
     [t("rule2"), t("rule2Body")],
@@ -45,37 +48,43 @@ export function Landing({
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-paper">
-      <div className="relative overflow-hidden bg-[#0F1A30] text-white" ref={hero}>
-        <PinField />
-        <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(60%_80%_at_80%_20%,rgba(47,122,85,0.28),transparent_60%),radial-gradient(50%_60%_at_10%_90%,rgba(106,95,176,0.22),transparent_60%)]" aria-hidden="true" />
+    <div ref={root} className="min-h-screen flex flex-col bg-[#F6F8F6] overflow-x-hidden">
+      {/* Hero */}
+      <div className="relative isolate">
+        <Aurora />
         <header className="relative">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
-            <Wordmark tone="light" />
-            <LangSwitch tone="light" />
+            <Wordmark />
+            <div className="flex items-center gap-2">
+              <DeskPill onOpen={() => setTrackerOpen(true)} />
+              <LangSwitch />
+            </div>
           </div>
         </header>
 
-        <main className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8 pt-8 pb-14 lg:pt-14 lg:pb-20">
-          <div className="grid lg:grid-cols-[1fr_500px] gap-10 lg:gap-14 items-center">
+        <main className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8 pt-8 pb-14 lg:pt-16 lg:pb-24">
+          <div className="grid lg:grid-cols-[1fr_480px] gap-10 lg:gap-16 items-center">
             <section>
-              <p data-rise className="inline-flex items-center gap-2 h-7 px-3 rounded-full border border-white/15 bg-white/5 text-xs text-[#DDE5E1]">
-                <span className="relative flex w-2 h-2" aria-hidden="true">
-                  <span className="absolute inset-0 rounded-full bg-[#4FBF85] animate-ping opacity-60" />
-                  <span className="relative w-2 h-2 rounded-full bg-[#4FBF85]" />
-                </span>
+              <p data-rise className="inline-flex items-center gap-2 min-h-8 py-1 pl-1.5 pr-3 rounded-[16px] border border-rule bg-surface/80 backdrop-blur text-xs text-ink-2 shadow-[0_1px_2px_rgba(27,42,74,0.06)]">
+                <span className="inline-flex items-center justify-center h-5 px-2 rounded-full bg-ink text-white text-[11px] font-semibold">Karnataka</span>
                 {t("pill")}
               </p>
-              <h1 data-rise className="mt-5 text-[34px] leading-[38px] sm:text-[48px] sm:leading-[52px] font-bold max-w-[18ch] text-white">
-                {t("heroTitle")}
+              <h1 data-rise className="mt-6 text-[36px] leading-[40px] sm:text-[54px] sm:leading-[58px] font-bold tracking-[-0.03em] text-ink max-w-[16ch]">
+                {t("heroA")} <span className="hero-gradient">{t("heroB")}</span>
               </h1>
-              <p data-rise className="mt-5 text-[#C9D5CF] text-base max-w-[52ch]">
+              <p data-rise className="mt-5 text-ink-2 text-[17px] leading-relaxed max-w-[50ch]">
                 {t("heroBody")}
               </p>
-              <div data-rise>
-                <FlowBeam />
+              <div data-rise className="mt-7 flex flex-wrap gap-3">
+                <button className="btn-primary h-12 px-5 text-[15px] rounded-full group/btn shadow-[0_10px_30px_-12px_rgba(27,42,74,0.7)]" onClick={onSample} disabled={busy}>
+                  {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <FileSpreadsheet size={17} aria-hidden="true" />} {t("loadSample")}
+                  <ArrowRight size={16} className="transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
+                </button>
+                <a className="btn-secondary h-12 px-5 text-[15px] rounded-full bg-surface/80 backdrop-blur" href="/Case1_Franchise_Test_Data_Format.xlsx" download>
+                  <Download size={16} aria-hidden="true" /> {t("downloadTemplate")}
+                </a>
               </div>
-              <dl data-rise className="mt-8 grid grid-cols-3 gap-4 max-w-[520px]">
+              <dl data-rise className="mt-10 grid grid-cols-3 gap-6 max-w-[480px]">
                 <Stat value={500} suffix="+" label={t("statDecided")} />
                 <Stat value={0} label={t("statRules")} />
                 <Stat value={3} label={t("statLangs")} />
@@ -83,69 +92,71 @@ export function Landing({
             </section>
 
             <section aria-label={t("drop")} data-card>
-              <div className="beam-border rounded-[14px] p-[1.5px]">
-                <div className="rounded-[13px] bg-surface p-4 sm:p-5 text-ink shadow-[0_30px_80px_-20px_rgba(0,0,0,0.55)]">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-label={`${t("drop")}. ${t("orChoose")}`}
-                    onClick={() => !busy && inputRef.current?.click()}
-                    onKeyDown={(e) => {
-                      if ((e.key === "Enter" || e.key === " ") && !busy) {
-                        e.preventDefault();
-                        inputRef.current?.click();
-                      }
-                    }}
-                    onDragOver={(e) => {
-                      e.preventDefault();
-                      setDrag(true);
-                    }}
-                    onDragLeave={() => setDrag(false)}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      setDrag(false);
-                      if (!busy) handleFiles(e.dataTransfer.files);
-                    }}
-                    className={`group relative block w-full h-[270px] sm:h-auto sm:aspect-[1.55/1] sm:min-h-[230px] rounded-panel border bg-paper cursor-pointer overflow-hidden transition-all duration-300 ${
-                      drag ? "border-ink border-2 scale-[1.01]" : "border-rule hover:border-ink-2 hover:shadow-[0_8px_30px_-12px_rgba(27,42,74,0.35)]"
-                    }`}
-                  >
-                    <EnvelopeFlap />
-                    <Stamp />
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pt-14 pb-12">
-                      <span className="w-11 h-11 rounded-full bg-ink text-white flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1">
-                        {busy ? <Loader2 className="animate-spin" size={20} aria-hidden="true" /> : <Upload size={20} aria-hidden="true" />}
+              <div className="relative">
+                <div className="absolute -inset-6 rounded-[32px] bg-[radial-gradient(closest-side,rgba(79,191,133,0.22),transparent)] blur-2xl" aria-hidden="true" />
+                <div className="beam-border-light relative rounded-[22px] p-[1.5px] shadow-[0_40px_80px_-30px_rgba(27,42,74,0.35)]">
+                  <div className="rounded-[21px] bg-surface p-4 sm:p-5">
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="flex gap-1.5" aria-hidden="true">
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#E5484D]/70" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#E0A936]/70" />
+                        <span className="w-2.5 h-2.5 rounded-full bg-[#4FBF85]/70" />
                       </span>
-                      <p className="mt-2.5 font-display text-lg font-semibold">{drag ? t("dropNow") : t("drop")}</p>
-                      <p className="text-sm text-ink-2">{t("orChoose")}</p>
+                      <span className="text-[11px] text-ink-2">applications.xlsx</span>
                     </div>
-                    <div className="absolute left-5 sm:left-6 bottom-4 sm:bottom-5 flex items-end gap-3">
-                      <span className="text-xs text-ink-2 pb-1">PIN</span>
-                      <PinBox size="sm" color="var(--ink-2)" label="Empty pin code field" />
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`${t("drop")}. ${t("orChoose")}`}
+                      onClick={() => !busy && inputRef.current?.click()}
+                      onKeyDown={(e) => {
+                        if ((e.key === "Enter" || e.key === " ") && !busy) {
+                          e.preventDefault();
+                          inputRef.current?.click();
+                        }
+                      }}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setDrag(true);
+                      }}
+                      onDragLeave={() => setDrag(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setDrag(false);
+                        if (!busy) handleFiles(e.dataTransfer.files);
+                      }}
+                      className={`group relative block w-full h-[270px] sm:h-[300px] rounded-[14px] border-2 border-dashed cursor-pointer overflow-hidden transition-all duration-300 ${
+                        drag ? "border-approved bg-[rgba(47,122,85,0.06)] scale-[1.01]" : "border-rule bg-paper hover:border-ink-2"
+                      }`}
+                    >
+                      <EnvelopeFlap />
+                      <Stamp />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 pt-12 pb-14">
+                        <span className="w-12 h-12 rounded-2xl bg-ink text-white flex items-center justify-center transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-[-4deg] shadow-[0_10px_24px_-10px_rgba(27,42,74,0.8)]">
+                          {busy ? <Loader2 className="animate-spin" size={20} aria-hidden="true" /> : <Upload size={20} aria-hidden="true" />}
+                        </span>
+                        <p className="mt-3 font-display text-lg font-semibold">{drag ? t("dropNow") : t("drop")}</p>
+                        <p className="text-sm text-ink-2">{t("orChoose")}</p>
+                      </div>
+                      <div className="absolute left-5 bottom-4 flex items-end gap-3">
+                        <span className="text-xs text-ink-2 pb-1">PIN</span>
+                        <TypingPin />
+                      </div>
                     </div>
+                    <input
+                      ref={inputRef}
+                      type="file"
+                      accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                      className="sr-only"
+                      aria-label={t("orChoose")}
+                      tabIndex={-1}
+                      onChange={(e) => {
+                        handleFiles(e.target.files);
+                        e.target.value = "";
+                      }}
+                    />
+                    <p className="mt-3.5 text-xs text-ink-2 leading-relaxed">{t("privacy")}</p>
                   </div>
-                  <input
-                    ref={inputRef}
-                    type="file"
-                    accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    className="sr-only"
-                    aria-label={t("orChoose")}
-                    tabIndex={-1}
-                    onChange={(e) => {
-                      handleFiles(e.target.files);
-                      e.target.value = "";
-                    }}
-                  />
-                  <div className="mt-4 grid sm:grid-cols-2 gap-2.5">
-                    <button className="btn-primary h-11 group/btn" onClick={onSample} disabled={busy}>
-                      <FileSpreadsheet size={16} aria-hidden="true" /> {t("loadSample")}
-                      <ArrowRight size={15} className="transition-transform group-hover/btn:translate-x-0.5" aria-hidden="true" />
-                    </button>
-                    <a className="btn-secondary h-11" href="/Case1_Franchise_Test_Data_Format.xlsx" download>
-                      <Download size={16} aria-hidden="true" /> {t("downloadTemplate")}
-                    </a>
-                  </div>
-                  <p className="mt-3.5 text-xs text-ink-2">{t("privacy")}</p>
                 </div>
               </div>
             </section>
@@ -153,127 +164,239 @@ export function Landing({
         </main>
       </div>
 
-      <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-8 py-12 lg:py-16 grid lg:grid-cols-2 gap-12">
-        <section aria-label={t("step1")}>
-          <ol className="relative space-y-7">
-            <span className="absolute left-[17px] top-9 bottom-9 w-px bg-rule" aria-hidden="true" />
-            {steps.map(([title, text], i) => (
-              <li key={i} className="relative grid grid-cols-[36px_1fr] gap-4">
-                <span className="font-display tabular text-base font-semibold w-9 h-9 rounded-full bg-ink text-white flex items-center justify-center ring-4 ring-paper">{i + 1}</span>
-                <div>
-                  <h2 className="font-sans text-base font-semibold tracking-normal">{title}</h2>
-                  <p className="text-ink-2 mt-0.5">{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+      {/* Bento: how it works */}
+      <section className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8 pb-12" aria-labelledby="bento-h">
+        <h2 id="bento-h" className="text-xl font-bold tracking-[-0.02em]">
+          {t("bentoTitle")}
+        </h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-6">
+          <BentoCard className="md:col-span-3" step={1} title={t("b1")} body={t("b1Body")}>
+            <SheetDemo />
+          </BentoCard>
+          <BentoCard className="md:col-span-3" step={2} title={t("b2")} body={t("b2Body")}>
+            <RulesDemo />
+          </BentoCard>
+          <BentoCard className="md:col-span-2" step={3} title={t("b3")} body={t("b3Body")}>
+            <PinGridDemo />
+          </BentoCard>
+          <BentoCard className="md:col-span-4" step={4} title={t("b4")} body={t("b4Body")}>
+            <TrackerDemo />
+          </BentoCard>
+        </div>
+      </section>
 
-        <section aria-labelledby="rules-h" className="panel p-6">
-          <h2 id="rules-h" className="text-lg font-semibold inline-flex items-center gap-2">
-            <ShieldCheck size={20} className="text-approved" aria-hidden="true" /> {t("rulesTitle")}
-          </h2>
-          <ul className="mt-5 space-y-4">
+      {/* Rules */}
+      <section className="mx-auto w-full max-w-[1200px] px-4 sm:px-8 pb-16" aria-labelledby="rules-h">
+        <div className="rounded-[20px] bg-ink text-white p-6 sm:p-8 grid lg:grid-cols-[1fr_1.4fr] gap-8 relative overflow-hidden">
+          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(79,191,133,0.35),transparent)]" aria-hidden="true" />
+          <div className="relative">
+            <h2 id="rules-h" className="text-xl font-bold inline-flex items-center gap-2 text-white">
+              <ShieldCheck size={22} className="text-[#7FD3A6]" aria-hidden="true" /> {t("rulesTitle")}
+            </h2>
+            <p className="mt-3 text-sm text-[#C9D5CF] leading-relaxed">{t("rulesNote")}</p>
+          </div>
+          <ul className="relative grid sm:grid-cols-3 gap-4">
             {rules.map(([title, text]) => (
-              <li key={title} className="flex gap-3">
-                <span className="mt-1.5 w-2.5 h-2.5 shrink-0 rounded-[2px] bg-postal" aria-hidden="true" />
-                <div>
-                  <p className="font-semibold">{title}</p>
-                  <p className="text-sm text-ink-2 mt-0.5">{text}</p>
-                </div>
+              <li key={title} className="rounded-[14px] bg-white/[0.06] border border-white/10 p-4">
+                <span className="w-7 h-7 rounded-lg bg-[#C62828] flex items-center justify-center" aria-hidden="true">
+                  <Check size={15} strokeWidth={3} />
+                </span>
+                <p className="mt-3 font-semibold text-white">{title}</p>
+                <p className="text-sm text-[#C9D5CF] mt-1">{text}</p>
               </li>
             ))}
           </ul>
-          <p className="mt-6 pt-4 border-t border-rule text-sm text-ink-2">{t("rulesNote")}</p>
-        </section>
-      </div>
+        </div>
+      </section>
+
+      <Sheet open={trackerOpen} onClose={() => setTrackerOpen(false)} title={UI.onboarding[lang]} side="full">
+        <OnboardingBoard />
+      </Sheet>
     </div>
+  );
+}
+
+/** Soft, slowly drifting colour behind the hero, over a fine grid that fades out. */
+function Aurora() {
+  return (
+    <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
+      <div className="absolute inset-0 hero-grid" />
+      <div className="aurora-blob absolute -top-40 right-[-10%] w-[620px] h-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(79,191,133,0.30),transparent)] blur-2xl" />
+      <div className="aurora-blob absolute top-24 left-[-12%] w-[560px] h-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(156,147,224,0.26),transparent)] blur-2xl" />
+      <div className="aurora-blob absolute bottom-[-30%] left-[35%] w-[520px] h-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(224,169,54,0.20),transparent)] blur-2xl" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#F6F8F6]" />
+    </div>
+  );
+}
+
+function DeskPill({ onOpen }: { onOpen: () => void }) {
+  const partners = useDesk((s) => s.partners);
+  const t = useT();
+  if (!partners.length) return null;
+  const today = todayIST();
+  const overdue = partners.filter((p) => progress(p, today).overdue.length > 0).length;
+  return (
+    <button onClick={onOpen} className="hidden sm:inline-flex items-center gap-2 h-8 px-3 rounded-full border border-rule bg-surface/80 backdrop-blur text-xs font-medium hover:border-ink-2 transition-colors">
+      <Rocket size={14} className="text-approved" aria-hidden="true" />
+      <span className="tabular">{partners.length}</span> {t("deskPill")}
+      {overdue > 0 && (
+        <span className="inline-flex items-center h-5 px-1.5 rounded-full bg-[#C628281A] text-[#A12020] tabular">
+          {overdue} {t("overdueShort")}
+        </span>
+      )}
+    </button>
   );
 }
 
 function Stat({ value, suffix, label }: { value: number; suffix?: string; label: string }) {
   return (
-    <div className="border-l border-white/15 pl-3">
-      <dd className="font-display text-[28px] leading-8 font-bold text-white">
+    <div>
+      <dd className="font-display text-[30px] leading-8 font-bold text-ink">
         <Ticker value={value} />
         {suffix}
       </dd>
-      <dt className="text-xs text-[#AFC0B8] mt-1">{label}</dt>
+      <dt className="text-xs text-ink-2 mt-1.5 leading-snug">{label}</dt>
     </div>
   );
 }
 
-/** Excel → rules engine → stores, with a light travelling along the wire. */
-function FlowBeam() {
-  const t = useT();
-  const ref = useGsap<HTMLDivElement>((_, q) => {
-    gsap.fromTo(q(".beam-dash"), { strokeDashoffset: 240 }, { strokeDashoffset: 0, duration: 2.2, ease: "none", repeat: -1, stagger: 0.7 });
-    gsap.from(q("[data-node]"), { scale: 0.85, autoAlpha: 0, duration: 0.5, stagger: 0.15, ease: "back.out(2)", delay: 0.4 });
-  });
-  const nodes = [
-    { icon: FileSpreadsheet, label: t("flowExcel"), tint: "#4FBF85" },
-    { icon: Cpu, label: t("flowRules"), tint: "#9C93E0" },
-    { icon: Store, label: t("flowStores"), tint: "#F2B8AE" },
+/** A card with a soft spotlight that follows the cursor. */
+function BentoCard({ className = "", step, title, body, children }: { className?: string; step: number; title: string; body: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onMove = (e: MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    el.style.setProperty("--my", `${e.clientY - r.top}px`);
+  };
+  return (
+    <div ref={ref} onMouseMove={onMove} className={`spotlight-card group relative rounded-[18px] border border-rule bg-surface p-5 overflow-hidden transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_50px_-28px_rgba(27,42,74,0.45)] ${className}`}>
+      <div className="h-[132px] rounded-[12px] bg-paper border border-rule overflow-hidden relative" aria-hidden="true">
+        {children}
+      </div>
+      <p className="mt-4 text-xs font-semibold text-ink-2 tabular">0{step}</p>
+      <h3 className="mt-1 font-sans text-base font-semibold tracking-normal">{title}</h3>
+      <p className="mt-1 text-sm text-ink-2">{body}</p>
+    </div>
+  );
+}
+
+function SheetDemo() {
+  const rows = [
+    ["APP-007", "8,00,000", "Bengaluru"],
+    ["APP-012", "₹12 lakh", "Mysore"],
+    ["APP-019", "10L", "Hubli"],
+  ];
+  const clean = ["₹8 lakh", "₹12 lakh", "₹10 lakh"];
+  const city = ["Bengaluru", "Mysuru", "Hubballi"];
+  return (
+    <div className="h-full p-3 text-[11px] tabular flex flex-col justify-center gap-1.5">
+      {rows.map((r, i) => (
+        <div key={r[0]} className="grid grid-cols-[60px_1fr_1fr] gap-2 items-center">
+          <span className="text-ink-2">{r[0]}</span>
+          <span className="relative h-5">
+            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-surface border border-rule sheet-raw" style={{ animationDelay: `${i * 0.5}s` }}>
+              {r[1]}
+            </span>
+            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-[rgba(47,122,85,0.10)] text-[#24603F] font-medium sheet-clean" style={{ animationDelay: `${i * 0.5}s` }}>
+              {clean[i]}
+            </span>
+          </span>
+          <span className="relative h-5">
+            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-surface border border-rule sheet-raw" style={{ animationDelay: `${i * 0.5 + 0.25}s` }}>
+              {r[2]}
+            </span>
+            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-[rgba(47,122,85,0.10)] text-[#24603F] font-medium sheet-clean" style={{ animationDelay: `${i * 0.5 + 0.25}s` }}>
+              {city[i]}
+            </span>
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RulesDemo() {
+  const items: [string, string, string][] = [
+    ["Approved", "#2F7A55", "Priya Sharma"],
+    ["Conditional", "#C98A0B", "Rahul Jain"],
+    ["On hold", "#5B6B8C", "Suresh Gowda"],
+    ["Waitlisted", "#6A5FB0", "Kavya Reddy"],
   ];
   return (
-    <div ref={ref} className="mt-8 relative max-w-[520px]" aria-hidden="true">
-      <svg className="absolute left-0 right-0 top-[22px] w-full h-2" viewBox="0 0 520 8" preserveAspectRatio="none">
-        <defs>
-          <linearGradient id="beam" x1="0" x2="1">
-            <stop offset="0" stopColor="#4FBF85" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#9FD4B5" />
-            <stop offset="1" stopColor="#9C93E0" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <line x1="60" y1="4" x2="460" y2="4" stroke="rgba(255,255,255,0.14)" strokeWidth="2" />
-        <line className="beam-dash" x1="60" y1="4" x2="260" y2="4" stroke="url(#beam)" strokeWidth="2" strokeDasharray="60 180" strokeLinecap="round" />
-        <line className="beam-dash" x1="260" y1="4" x2="460" y2="4" stroke="url(#beam)" strokeWidth="2" strokeDasharray="60 180" strokeLinecap="round" />
-      </svg>
-      <div className="relative grid grid-cols-3">
-        {nodes.map(({ icon: Icon, label, tint }) => (
-          <div key={label} data-node className="flex flex-col items-center text-center gap-2">
-            <span className="w-11 h-11 rounded-xl border border-white/15 bg-[#16233F] flex items-center justify-center shadow-[0_0_24px_-6px_currentColor]" style={{ color: tint }}>
-              <Icon size={20} />
-            </span>
-            <span className="text-xs text-[#DDE5E1]">{label}</span>
-          </div>
+    <div className="h-full p-3 flex flex-col justify-center gap-1.5">
+      {items.map(([s, c, n], i) => (
+        <div key={s} className="flex items-center gap-2 text-[11px] rules-row" style={{ animationDelay: `${i * 0.35}s` }}>
+          <span className="w-2 h-2 rounded-full" style={{ background: c }} />
+          <span className="flex-1 truncate">{n}</span>
+          <span className="px-1.5 h-5 inline-flex items-center rounded font-medium" style={{ background: `${c}1A`, color: c === "#C98A0B" ? "#8A5D00" : c }}>
+            {s}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PinGridDemo() {
+  // 0 free, 1 existing store, 2 new store, 3 confirmed earlier
+  const cells = [0, 1, 0, 2, 0, 0, 3, 0, 0, 2, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 1, 0, 0];
+  const color = ["#D9E0DC", "#C62828", "#2F7A55", "#6A5FB0"];
+  return (
+    <div className="h-full p-3 grid grid-cols-8 gap-1.5 content-center">
+      {cells.map((c, i) => (
+        <span key={i} className={`aspect-square rounded-[3px] ${c ? "pin-pop" : ""}`} style={{ background: c ? color[c] : "transparent", border: `1px solid ${color[c]}`, animationDelay: `${(i % 8) * 0.12}s` }} />
+      ))}
+    </div>
+  );
+}
+
+function TrackerDemo() {
+  const tasks = ["KYC documents", "Agreement signed", "Site audit", "Fit-out", "Training", "Store opens"];
+  return (
+    <div className="h-full p-3 flex flex-col justify-center gap-2.5">
+      <div className="flex items-center gap-2 text-[11px]">
+        <span className="font-semibold">Priya Sharma</span>
+        <span className="text-ink-2">CP-01, pin 560008</span>
+        <span className="ml-auto text-[#24603F] font-medium">Opening 3 Jan</span>
+      </div>
+      <div className="h-1.5 rounded-full bg-rule overflow-hidden">
+        <div className="h-full rounded-full bg-[linear-gradient(90deg,#2F7A55,#4FBF85)] tracker-fill" />
+      </div>
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
+        {tasks.map((x, i) => (
+          <span key={x} className="tracker-task flex items-center gap-1 text-[10px] px-1.5 h-6 rounded-md border border-rule bg-surface" style={{ animationDelay: `${i * 0.45}s` }}>
+            <span className="tracker-dot w-2.5 h-2.5 rounded-full border border-[#B5C0BA] shrink-0" style={{ animationDelay: `${i * 0.45}s` }} />
+            <span className="truncate">{x}</span>
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
-/** A quiet field of pin dots; a few light up in decision colours, like stores being placed. */
-function PinField() {
-  const dots = useMemo(() => {
-    const out: { x: number; y: number; c: string | null; d: number }[] = [];
-    const colors = ["#4FBF85", "#E0A936", "#9C93E0", "#E5484D"];
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
-    for (let y = 0; y < 14; y++)
-      for (let x = 0; x < 34; x++) {
-        const lit = rnd() < 0.09;
-        out.push({ x: x * 40 + 20, y: y * 40 + 20, c: lit ? colors[Math.floor(rnd() * colors.length)] : null, d: rnd() * 6 });
-      }
-    return out;
-  }, []);
+/** The PIN box filling in, digit by digit, like a postal form. */
+function TypingPin() {
+  const [pin, setPin] = useState(reducedMotion() ? "560041" : "");
+  const ref = useGsap<HTMLSpanElement>(() => {
+    const full = "560041";
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 2.2, delay: 1 });
+    for (let i = 1; i <= full.length; i++) tl.call(() => setPin(full.slice(0, i)), [], i * 0.18);
+    tl.call(() => setPin(""), [], full.length * 0.18 + 2.6);
+    return () => tl.kill();
+  });
   return (
-    <svg className="absolute inset-0 w-full h-full pointer-events-none [mask-image:radial-gradient(80%_70%_at_50%_40%,#000,transparent)]" aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 1360 560">
-      {dots.map((p, i) =>
-        p.c ? (
-          <circle key={i} cx={p.x} cy={p.y} r="3" fill={p.c} className="pin-pulse" style={{ animationDelay: `${p.d}s` }} />
-        ) : (
-          <circle key={i} cx={p.x} cy={p.y} r="1.3" fill="rgba(255,255,255,0.16)" />
-        ),
-      )}
-    </svg>
+    <span ref={ref}>
+      <PinBox pin={pin} size="sm" color="var(--ink)" label="Pin code field" />
+    </span>
   );
 }
 
 function EnvelopeFlap() {
   return (
     <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 64" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 0 L50 26 L100 0" fill="none" stroke="#C9D2CD" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+      <path d="M0 0 L50 26 L100 0" fill="none" stroke="#D3DBD6" strokeWidth="1" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
@@ -281,7 +404,7 @@ function EnvelopeFlap() {
 function Stamp() {
   return (
     <div
-      className="absolute top-4 right-4 sm:top-5 sm:right-5 w-[58px] h-[68px] rounded-[3px] flex flex-col items-center justify-center bg-surface rotate-[4deg] transition-transform duration-300 group-hover:rotate-0"
+      className="absolute top-4 right-4 w-[58px] h-[68px] rounded-[3px] flex flex-col items-center justify-center bg-surface rotate-[4deg] transition-transform duration-300 group-hover:rotate-0 shadow-sm"
       style={{ border: "1.5px dashed var(--postal)" }}
       aria-hidden="true"
     >

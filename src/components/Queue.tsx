@@ -5,6 +5,7 @@ import { StatusIcon } from "./StatusChip";
 import { Chip } from "./ui";
 import type { Decision } from "../engine/types";
 import { useT, useUiLang, type UiLang } from "../i18n/ui";
+import { isConfirmReason } from "../desk/desk";
 
 /** One short line per decision for the queue (the dossier has the full explanation). */
 function queueLine(d: Decision, lang: UiLang): string {
@@ -13,9 +14,9 @@ function queueLine(d: Decision, lang: UiLang): string {
   switch (d.status) {
     case "Approved":
       return L(
-        `${d.territoryId}, pin ${d.assignedPin}${d.manager ? ", decided by a manager" : ""}`,
-        `${d.territoryId}, पिन ${d.assignedPin}${d.manager ? ", मैनेजर का निर्णय" : ""}`,
-        `${d.territoryId}, ಪಿನ್ ${d.assignedPin}${d.manager ? ", ವ್ಯವಸ್ಥಾಪಕರ ನಿರ್ಧಾರ" : ""}`,
+        `${d.territoryId}, pin ${d.assignedPin}${d.manager && !isConfirmReason(d.manager.reason) ? ", decided by a manager" : ""}`,
+        `${d.territoryId}, पिन ${d.assignedPin}${d.manager && !isConfirmReason(d.manager.reason) ? ", मैनेजर का निर्णय" : ""}`,
+        `${d.territoryId}, ಪಿನ್ ${d.assignedPin}${d.manager && !isConfirmReason(d.manager.reason) ? ", ವ್ಯವಸ್ಥಾಪಕರ ನಿರ್ಧಾರ" : ""}`,
       );
     case "Conditional":
       return L(
@@ -149,7 +150,7 @@ export function Queue({ onOpen }: { onOpen?: (id: string) => void }) {
                     <span className="block text-xs text-ink-2 mt-0.5 line-clamp-2">{line}</span>
                     {(d.manager || result.stability?.[id]?.closeCall || result.stability?.[id]?.stable === false) && (
                       <span className="mt-1 flex flex-wrap gap-1">
-                        {d.manager && <Chip>{t("byManager")}</Chip>}
+                        {d.manager && (isConfirmReason(d.manager.reason) ? <Chip>{t("confirmed")}</Chip> : <Chip>{t("byManager")}</Chip>)}
                         {result.stability?.[id]?.closeCall && <Chip tone="warn">{t("closeCall")}</Chip>}
                         {result.stability?.[id]?.stable === false && <Chip tone="warn">{t("sensitive")}</Chip>}
                       </span>

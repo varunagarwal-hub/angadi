@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X } from "lucide-react";
+import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X, Rocket } from "lucide-react";
+import { OnboardingBoard, useOnboardingFocus } from "./Onboarding";
+import { useDesk } from "../desk/desk";
 import { useStore, type CenterTab, type DossierTab } from "../state/store";
 import { Header } from "./Header";
 import { Queue } from "./Queue";
@@ -43,7 +45,10 @@ export function Workspace(slots: WorkspaceSlots) {
     ["territories", t("territoriesTab"), LayoutGrid],
     ...(slots.actions ? ([["actions", t("actions"), ListChecks]] as ["queue" | CenterTab, string, typeof List][]) : []),
     ...(slots.pipeline ? ([["pipeline", t("pipeline"), BarChart3]] as ["queue" | CenterTab, string, typeof List][]) : []),
+    ["onboarding", t("onboarding"), Rocket],
   ];
+  const focus = useOnboardingFocus((s) => s.key);
+  const deskCount = useDesk((s) => s.partners.length);
 
   // Global shortcuts: Ctrl/⌘K focuses the command bar.
   useEffect(() => {
@@ -57,13 +62,15 @@ export function Workspace(slots: WorkspaceSlots) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const centerTabs: { id: CenterTab; label: string }[] = [
+  const centerTabs: { id: CenterTab; label: string; badge?: number }[] = [
     { id: "map", label: t("map") },
     { id: "territories", label: t("territoriesTab") },
     ...(slots.actions ? [{ id: "actions" as CenterTab, label: t("actions") }] : []),
     ...(slots.pipeline ? [{ id: "pipeline" as CenterTab, label: t("pipeline") }] : []),
+    { id: "onboarding" as CenterTab, label: t("onboarding"), badge: deskCount || undefined },
   ];
-  const center = (tab: CenterTab) => (tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : <TerritoryBoard />);
+  const center = (tab: CenterTab) =>
+    tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : tab === "onboarding" ? <OnboardingBoard key={focus ?? "all"} focus={focus} /> : <TerritoryBoard />;
 
   const header = <Header onSettings={() => setSettingsOpen(true)} onExport={slots.onExport} onHelp={() => setHelpOpen(true)} />;
   // First visit: start the tour once the processing moment is over.

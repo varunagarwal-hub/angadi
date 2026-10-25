@@ -75,23 +75,52 @@ details > summary::-webkit-details-marker { display: none; }
   .print-only { display: block !important; }
 }
 
-/* Landing: pins that light up, and the travelling border on the upload card. */
-@keyframes pin-pulse {
-  0%, 100% { opacity: 0.15; r: 2; }
-  45% { opacity: 1; r: 3.4; }
+/* Landing: a fine grid that fades out, gradient headline, light travelling border, bento spotlight and demos. */
+.hero-grid {
+  background-image: linear-gradient(rgba(27,42,74,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(27,42,74,0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
 }
-.pin-pulse { animation: pin-pulse 6s ease-in-out infinite; }
-
+.hero-gradient {
+  background: linear-gradient(95deg, #24603f 0%, #2f7a55 40%, #6a5fb0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 @property --beam-angle {
   syntax: "<angle>";
   inherits: false;
   initial-value: 0deg;
 }
 @keyframes beam-spin { to { --beam-angle: 360deg; } }
-.beam-border {
-  background: conic-gradient(from var(--beam-angle), rgba(255,255,255,0.10) 0deg, rgba(255,255,255,0.10) 250deg, #9FD4B5 300deg, #9C93E0 330deg, rgba(255,255,255,0.10) 360deg);
-  animation: beam-spin 6s linear infinite;
+.beam-border-light {
+  background: conic-gradient(from var(--beam-angle), #d9e0dc 0deg, #d9e0dc 240deg, #4fbf85 290deg, #9c93e0 330deg, #d9e0dc 360deg);
+  animation: beam-spin 7s linear infinite;
 }
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(79, 191, 133, 0.12), transparent 60%);
+}
+.spotlight-card:hover::before { opacity: 1; }
+
+@keyframes sheet-swap { 0%, 30% { opacity: 1; } 45%, 85% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes sheet-swap-in { 0%, 30% { opacity: 0; transform: translateY(4px); } 45%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.sheet-raw { animation: sheet-swap 5s ease-in-out infinite; }
+.sheet-clean { animation: sheet-swap-in 5s ease-in-out infinite; opacity: 0; }
+@keyframes rules-row { 0% { opacity: 0; transform: translateX(-6px); } 12%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.rules-row { animation: rules-row 5s ease-out infinite both; }
+@keyframes pin-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.82); } }
+.pin-pop { animation: pin-pop 2.4s ease-in-out infinite; }
+@keyframes tracker-fill { 0% { width: 0; } 80%, 100% { width: 100%; } }
+.tracker-fill { animation: tracker-fill 5.4s ease-in-out infinite; }
+@keyframes tracker-dot { 0%, 10% { background: transparent; border-color: #b5c0ba; } 20%, 100% { background: #2f7a55; border-color: #2f7a55; } }
+.tracker-dot { animation: tracker-dot 5.4s ease-out infinite both; }
 
 /* Workspace motion. */
 @keyframes rise-in {
@@ -125,3 +154,7 @@ details > summary::-webkit-details-marker { display: none; }
   background: conic-gradient(from var(--beam-angle), #2f7a55, #6a5fb0, #c98a0b, #2f7a55);
   animation: beam-spin 1.6s linear infinite;
 }
+
+/* Scroll areas anchor their absolutely positioned children (e.g. screen-reader-only labels), so those
+   can't stretch the page beyond the screen and make the whole workspace jump when something scrolls into view. */
+.overflow-y-auto, .overflow-auto { position: relative; }

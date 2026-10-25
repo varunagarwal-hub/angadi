@@ -140,6 +140,13 @@ const storeIcon = L.divIcon({
   html: `<span style="display:block;width:14px;height:14px;background:#C62828;border:2px solid #fff;box-shadow:0 0 0 1px #C62828;border-radius:2px"></span>`,
 });
 
+const confirmedIcon = L.divIcon({
+  className: "",
+  iconSize: [14, 14],
+  iconAnchor: [7, 7],
+  html: `<span style="display:block;width:14px;height:14px;background:#2F7A55;border:2px solid #fff;box-shadow:0 0 0 1px #2F7A55;border-radius:2px"></span>`,
+});
+
 function FitBounds({ points, focus }: { points: LatLng[]; focus: LatLng[] | null }) {
   const map = useMap();
   const first = useRef(true);
@@ -220,10 +227,11 @@ export function MapView() {
           </Polyline>
         ))}
         {stores.map(({ store, pos }) => (
-          <Marker key={store.id} position={pos} icon={storeIcon} keyboard={false}>
+          <Marker key={store.id} position={pos} icon={store.confirmed ? confirmedIcon : storeIcon} keyboard={false}>
             <Popup>
               <div className="font-sans text-ink">
-                <p className="font-semibold">Our store {store.id}</p>
+                <p className="font-semibold">{store.confirmed ? `${store.confirmed.name}, confirmed partner ${store.id}` : `Our store ${store.id}`}</p>
+                {store.confirmed && <p className="text-xs text-ink-2">Confirmed on {store.confirmed.at.slice(0, 10)} in an earlier upload ({store.confirmed.appId})</p>}
                 <p className="text-xs text-ink-2 mb-2">
                   {store.city}
                   {store.opened ? `, opened ${store.opened}` : ""}
@@ -276,11 +284,17 @@ function MapLegend() {
   const statuses: Status[] = ["Approved", "Conditional", "On hold", "Waitlisted", "Declined"];
   const t = useT();
   const label = useStatusLabel();
+  const hasConfirmed = useStore((s) => !!s.result?.stores.some((x) => x.confirmed));
   return (
     <div className="hidden sm:block absolute left-3 bottom-6 z-[500] panel px-3 py-2 text-xs space-y-1 shadow-sm">
       <p className="flex items-center gap-2">
         <span className="w-3 h-3 rounded-[2px] bg-postal inline-block" aria-hidden="true" /> {t("existingStore")}
       </p>
+      {hasConfirmed && (
+        <p className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-[2px] bg-approved inline-block" aria-hidden="true" /> {t("confirmedEarlier")}
+        </p>
+      )}
       {statuses.map((s) => (
         <p key={s} className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full inline-block border-2 border-white" style={{ background: STATUS_META[s].color, boxShadow: "0 0 0 1px rgba(27,42,74,.35)" }} aria-hidden="true" />

@@ -1,4 +1,6 @@
 import { SendButtons } from "./SendButtons";
+import { PartnerTracker } from "./Onboarding";
+import { useDesk } from "../desk/desk";
 import { useT } from "../i18n/ui";
 import { useEffect, useState } from "react";
 import { MapPin, Link2 } from "lucide-react";
@@ -26,8 +28,20 @@ const LABEL_TONE = { "On track": "text-approved", Tight: "text-conditional-text"
 
 export function PlanTab({ d }: { d: Decision }) {
   const today = useStore((s) => s.result!.today);
+  const uploadId = useStore((s) => s.uploadId);
+  const workspaceId = useStore((s) => s.workspaceId);
+  const partner = useDesk((s) => s.partners.find((p) => p.appId === d.appId && (p.uploadId === uploadId || (!!workspaceId && p.workspaceId === workspaceId))));
   const plan = d.plan;
   if (!plan) return <NotPlaced d={d} what="onboarding plan" />;
+  if (partner)
+    return (
+      <div className="space-y-4">
+        <p className="text-sm text-ink-2">
+          {d.name} is confirmed as {partner.code}. Track each task, its due date and the actions taken here; the same tracker is in the Onboarding tab with every other confirmed partner.
+        </p>
+        <PartnerTracker p={partner} />
+      </div>
+    );
   const kickoffOffset = daysBetween(today, plan.kickoff) / 7;
   const targetWeeks = plan.targetDate ? daysBetween(today, plan.targetDate) / 7 : null;
   const span = Math.max(plan.totalWeeks + kickoffOffset, targetWeeks ?? 0) + 1;

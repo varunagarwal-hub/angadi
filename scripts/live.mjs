@@ -12,6 +12,7 @@ for (const s of JSON.parse(actions)) {
   if (s.press) await page.keyboard.press(s.press);
   if (s.type) await page.keyboard.type(s.type);
   if (s.eval) console.log(await page.evaluate(s.eval));
+  if (s.evalFile) console.log(await page.evaluate((await import("node:fs")).readFileSync(s.evalFile, "utf8")));
 }
 let t = 0;
 for (const d of delays.split(",").map(Number)) {

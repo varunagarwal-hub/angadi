@@ -13,6 +13,8 @@ import type { AppField, Decision, Issue } from "../engine/types";
 import { UI, useT, useUiLang, type UiKey } from "../i18n/ui";
 import { aiTranslate } from "../ai/bridge";
 import { useAi } from "../ai/client";
+import { ConfirmControl } from "./Onboarding";
+import { isConfirmReason } from "../desk/desk";
 
 const TABS: { id: DossierTab; key: UiKey }[] = [
   { id: "why", key: "why" },
@@ -77,12 +79,14 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
             </span>
           ) : null}
           {d.nextInLine && <span className="text-sm font-medium text-waitlist">{t("nextInLine")}</span>}
-          {d.manager && (
+          {d.manager && !isConfirmReason(d.manager.reason) && (
             <Chip>
               <UserCheck size={13} aria-hidden="true" /> {t("byManager")}
             </Chip>
           )}
-          <button className="ml-auto btn-secondary btn-sm" onClick={() => setTab("message")} title="Message the partner, or create a private page for them">
+          <span className="ml-auto" />
+          <ConfirmControl appId={d.appId} status={d.status} pin={d.assignedPin} />
+          <button className="btn-secondary btn-sm" onClick={() => setTab("message")} title="Message the partner, or create a private page for them">
             <Share2 size={14} aria-hidden="true" /> {t("share")}
           </button>
         </div>
@@ -152,8 +156,10 @@ function WhyTab({ d }: { d: Decision }) {
         <h3 className="font-display text-lg font-semibold leading-snug">{L(0, d.headline)}</h3>
         <p className="mt-2 text-body text-ink">{L(1, d.summary)}</p>
         {d.manager && (
-          <p className="mt-3 text-sm border-l-2 border-ink pl-3">
-            Decided by a manager on {d.manager.at ? fmtDate(d.manager.at.slice(0, 10)) : "this session"}: “{d.manager.reason}”
+          <p className={`mt-3 text-sm border-l-2 pl-3 ${isConfirmReason(d.manager.reason) ? "border-approved" : "border-ink"}`}>
+            {isConfirmReason(d.manager.reason)
+              ? `Confirmed for onboarding on ${d.manager.at ? fmtDate(d.manager.at.slice(0, 10)) : "this session"}. The decision and pin are locked, and pin ${d.assignedPin ?? ""} stays taken in every later upload. Track the onboarding in the Plan tab.`
+              : <>Decided by a manager on {d.manager.at ? fmtDate(d.manager.at.slice(0, 10)) : "this session"}: “{d.manager.reason}”</>}
           </p>
         )}
       </section>

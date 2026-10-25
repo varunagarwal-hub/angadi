@@ -6,9 +6,10 @@ import { runEngine, toEngineInput } from "../engine/run";
 import { computeStability } from "../engine/sensitivity";
 import { EMPTY_OVERRIDES, ParseError, type AiSignal, type EngineInput, type EngineResult, type Overrides, type SkippedRow, type Status } from "../engine/types";
 import { applyUpdates, diffResults, type StatusChange, type Update } from "../engine/updates";
+import { CONFIRM_REASON, alreadyConfirmed, buildTasks, fromOtherUploads, randomId, useDesk, withDesk, type ConfirmedPartner, type DeskContext } from "../desk/desk";
 
 export type Phase = "landing" | "processing" | "workspace" | "error";
-export type CenterTab = "map" | "territories" | "actions" | "pipeline";
+export type CenterTab = "map" | "territories" | "actions" | "pipeline" | "onboarding";
 export type DossierTab = "why" | "next" | "plan" | "training" | "message" | "data";
 
 export interface HistoryEntry {
@@ -75,6 +76,10 @@ interface State {
   workspaceId: string | null;
   /** When the current file was uploaded (ms), for the time-to-first-decision metric. */
   uploadedAt: number | null;
+  /** Identifies this upload on the desk, so its own confirmed partners aren't treated as earlier stores. */
+  uploadId: string | null;
+  /** Rows of this file that are partners confirmed earlier (not decided again). */
+  carriedOut: { appId: string; name: string; code: string; at: string }[];
 
   loadFile: (buf: ArrayBuffer | Uint8Array, name: string) => Promise<void>;
   finishProcessing: () => void;
@@ -100,12 +105,25 @@ interface State {
   undo: () => { entry: HistoryEntry; diff: StatusChange[] } | null;
   setAi: (ai: Record<string, AiSignal>) => void;
   setWorkspaceId: (id: string | null) => void;
+  /** Lock an Approved or Conditional decision and start tracking the partner's onboarding on the desk. */
+  confirm: (appId: string) => ConfirmedPartner | null;
+  /** Remove a confirmation made in this upload (and the decision lock that came with it). */
+  unconfirm: (appId: string) => void;
+  recompute: () => void;
   loadSaved: (w: { id: string; fileName: string | null; input: EngineInput; config: EngineConfig; overrides: Overrides; history: HistoryEntry[] }) => void;
 }
 
-function compute(input: EngineInput, overrides: Overrides, config: EngineConfig, today: string, ai: Record<string, AiSignal>, stability = true): EngineResult {
+// Which upload is open, for the desk (kept outside the store so `compute` can read it during hydration).
+const deskCtx: DeskContext = { uploadId: null, workspaceId: null };
+let carriedOutNow: State["carriedOut"] = [];
+
+function compute(rawInput: EngineInput, overrides: Overrides, config: EngineConfig, today: string, ai: Record<string, AiSignal>, stability = true): EngineResult {
+  const desk = useDesk.getState();
+  const adj = withDesk(rawInput, desk.partners, deskCtx, desk.slotsAlreadyCounted);
+  const input = adj.input;
   const opts = { today, config, overrides, ai };
   const result = runEngine(input, opts);
+  result.desk = { stores: adj.stores, slotNotes: adj.slotNotes, skipped: carriedOutNow };
   if (stability) {
     try {
       result.stability = computeStability(input, opts, result);
@@ -164,13 +182,21 @@ export const useStore = create<State>()(
       playIntro: false,
       workspaceId: null,
       uploadedAt: null,
+      uploadId: null,
+      carriedOut: [],
 
       loadFile: async (buf, name) => {
         try {
           // The Excel reader is large, so it's loaded only when a file is chosen.
           const { parseWorkbook } = await import("../engine/parse");
           const wb = parseWorkbook(buf);
-          const input = toEngineInput(wb);
+          const uploadId = randomId();
+          deskCtx.uploadId = uploadId;
+          deskCtx.workspaceId = null;
+          // Partners already confirmed in an earlier upload are not decided again; their pins are taken instead.
+          const again = alreadyConfirmed(wb.applications, useDesk.getState().partners, deskCtx);
+          carriedOutNow = [...again].map(([appId, p]) => ({ appId, name: p.name, code: p.code, at: p.confirmedAt }));
+          const input = toEngineInput({ ...wb, applications: wb.applications.filter((a) => !again.has(a.id)) });
           const today = todayIST();
           const result = compute(input, EMPTY_OVERRIDES, DEFAULT_CONFIG, today, {});
           const first = result.appOrder.find((id) => result.decisions[id].status === "On hold") ?? result.appOrder[0] ?? null;
@@ -202,6 +228,8 @@ export const useStore = create<State>()(
             quiz: {},
             workspaceId: null,
             uploadedAt: Date.now(),
+            uploadId,
+            carriedOut: carriedOutNow,
           });
         } catch (e) {
           if (e instanceof ParseError) {
@@ -329,18 +357,85 @@ export const useStore = create<State>()(
         const last = s.history[s.history.length - 1];
         if (!last || !s.input || !s.result) return null;
         const config = last.configBefore ?? s.config;
+        // Undoing a confirmation also takes the partner off the desk.
+        if (last.kind === "confirm") {
+          for (const u of last.updates) {
+            if (u.kind !== "override") continue;
+            const p = useDesk.getState().partners.find((x) => x.appId === u.appId && x.uploadId === s.uploadId);
+            if (p) useDesk.getState().unconfirm(p.key);
+          }
+        }
         const result = compute(s.input, last.before, config, s.today, s.ai);
         const diff = diffResults(s.result, result);
         set({ overrides: last.before, config, result, history: s.history.slice(0, -1), highlight: { ids: diff.map((d) => d.appId), at: Date.now() } });
         return { entry: last, diff };
       },
 
-      setWorkspaceId: (id) => set({ workspaceId: id }),
+      setWorkspaceId: (id) => {
+        deskCtx.workspaceId = id;
+        // Confirmations made before the workspace was saved learn its ID, so a /w/ link knows they belong here.
+        if (id) {
+          const d = useDesk.getState();
+          if (d.partners.some((p) => p.uploadId === deskCtx.uploadId && !p.workspaceId))
+            d.replace({ ...d, partners: d.partners.map((p) => (p.uploadId === deskCtx.uploadId && !p.workspaceId ? { ...p, workspaceId: id } : p)), updatedAt: new Date().toISOString() });
+        }
+        set({ workspaceId: id });
+      },
+
+      confirm: (appId) => {
+        const s = get();
+        const d = s.result?.decisions[appId];
+        const a = s.result?.applications[appId];
+        if (!d || !a || (d.status !== "Approved" && d.status !== "Conditional") || !d.assignedPin || !s.uploadId) return null;
+        const done = useDesk.getState().partners.find((p) => p.uploadId === s.uploadId && p.appId === appId);
+        if (done) return done;
+        const r = get().apply(
+          [{ kind: "override", appId, status: d.status, reason: CONFIRM_REASON, pin: d.assignedPin }],
+          `Confirm ${appId} (${d.name}): ${d.status} on pin ${d.assignedPin}`,
+          "confirm",
+        );
+        const d2 = r?.result.decisions[appId] ?? d;
+        return useDesk.getState().confirm({
+          appId,
+          name: d2.name,
+          city: a.city ?? null,
+          pin: d2.assignedPin ?? d.assignedPin,
+          territoryId: d2.territoryId,
+          status: d2.status === "Conditional" ? "Conditional" : "Approved",
+          language: a.language ?? null,
+          openingDate: d2.plan?.openingDate ?? null,
+          sourceFile: s.fileName,
+          uploadId: s.uploadId,
+          workspaceId: s.workspaceId,
+          tasks: buildTasks(d2),
+        });
+      },
+
+      unconfirm: (appId) => {
+        const s = get();
+        const p = useDesk.getState().partners.find((x) => x.appId === appId && (x.uploadId === s.uploadId || (!!s.workspaceId && x.workspaceId === s.workspaceId)));
+        if (p) useDesk.getState().unconfirm(p.key);
+        if (s.overrides.decisions[appId]?.reason.startsWith("Confirmed for onboarding"))
+          get().apply([{ kind: "clear_override", appId }], `Undo the confirmation of ${appId}`, "unconfirm");
+      },
+
+      recompute: () => {
+        const s = get();
+        if (!s.input || !s.result) return;
+        try {
+          set({ result: compute(s.input, s.overrides, s.config, s.today, s.ai) });
+        } catch (e) {
+          console.error(e);
+        }
+      },
 
       loadSaved: (w) => {
         try {
           const config = { ...DEFAULT_CONFIG, ...w.config };
           const today = get().today;
+          deskCtx.uploadId = `w:${w.id}`;
+          deskCtx.workspaceId = w.id;
+          carriedOutNow = [];
           const result = compute(w.input, w.overrides, config, today, {});
           if (w.history.length) historySeq = Math.max(historySeq, ...w.history.map((h) => h.id)) + 1;
           const first = result.appOrder.find((id) => result.decisions[id].status === "On hold") ?? result.appOrder[0] ?? null;
@@ -360,6 +455,8 @@ export const useStore = create<State>()(
             selectedId: first,
             workspaceId: w.id,
             uploadedAt: null,
+            uploadId: `w:${w.id}`,
+            carriedOut: [],
           });
         } catch (e) {
           console.error(e);
@@ -408,10 +505,15 @@ export const useStore = create<State>()(
         readiness: s.readiness,
         quiz: s.quiz,
         workspaceId: s.workspaceId,
+        uploadId: s.uploadId,
+        carriedOut: s.carriedOut,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;
         if (state.history.length) historySeq = Math.max(...state.history.map((h) => h.id)) + 1;
+        deskCtx.uploadId = state.uploadId ?? null;
+        deskCtx.workspaceId = state.workspaceId ?? null;
+        carriedOutNow = state.carriedOut ?? [];
         if (state.input && state.phase === "workspace") {
           try {
             const result = compute(state.input, state.overrides, state.config, state.today, state.ai);
@@ -441,3 +543,18 @@ export function filteredIds(result: EngineResult, search: string, statusFilter: 
     return [id, a.name ?? "", a.pin ?? "", a.city ?? "", d.territoryId ?? "", d.assignedPin ?? ""].some((v) => v.toLowerCase().includes(q));
   });
 }
+
+// When the desk changes in a way that affects this upload (a partner from another upload removed, or the
+// slot setting changed), decide again so the pins and slots are right.
+let deskSignature = "";
+function signature() {
+  const d = useDesk.getState();
+  return JSON.stringify([d.slotsAlreadyCounted, fromOtherUploads(d.partners, deskCtx).map((p) => p.code + p.pin)]);
+}
+deskSignature = signature();
+useDesk.subscribe(() => {
+  const sig = signature();
+  if (sig === deskSignature) return;
+  deskSignature = sig;
+  useStore.getState().recompute();
+});

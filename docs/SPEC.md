@@ -489,6 +489,14 @@ create table if not exists partner_links (
   app_id        text not null,
   created_at    timestamptz not null default now()
 );
+
+-- Confirmed partners and their onboarding, kept across uploads (see DECISIONS_LOG, "the desk").
+create table if not exists desks (
+  id text primary key,                 -- 21-char unguessable ID, created in the browser
+  data jsonb not null,                 -- { partners, slotsAlreadyCounted, updatedAt }
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 ```
 
 ### 15.3 API guards (`api/_db.ts`)
