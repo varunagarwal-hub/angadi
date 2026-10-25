@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowRight, FlaskConical, Info, MapPin, Share2, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
 import { simulationsFor } from "../engine/simulate";
 import { ChangeDecision } from "./ChangeDecision";
@@ -10,14 +10,17 @@ import { PinBox } from "./PinBox";
 import { STATUS_META, StatusChip, StatusIcon } from "./StatusChip";
 import { Chip, SectionTitle, Tabs } from "./ui";
 import type { AppField, Decision, Issue } from "../engine/types";
+import { UI, useT, useUiLang, type UiKey } from "../i18n/ui";
+import { aiTranslate } from "../ai/bridge";
+import { useAi } from "../ai/client";
 
-const TABS: { id: DossierTab; label: string }[] = [
-  { id: "why", label: "Why" },
-  { id: "next", label: "What next" },
-  { id: "plan", label: "Plan" },
-  { id: "training", label: "Training" },
-  { id: "message", label: "Message" },
-  { id: "data", label: "Data" },
+const TABS: { id: DossierTab; key: UiKey }[] = [
+  { id: "why", key: "why" },
+  { id: "next", key: "whatNext" },
+  { id: "plan", key: "plan" },
+  { id: "training", key: "training" },
+  { id: "message", key: "message" },
+  { id: "data", key: "data" },
 ];
 
 export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, (d: Decision) => ReactNode>> }) {
@@ -26,6 +29,7 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
   const tab = useStore((s) => s.dossierTab);
   const setTab = useStore((s) => s.setDossierTab);
   const d = id ? result.decisions[id] : null;
+  const t = useT();
 
   if (!d) {
     const withdrawn = id ? result.withdrawn.find((w) => w.id === id) : null;
@@ -36,7 +40,7 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
             {withdrawn.name} ({withdrawn.id}) has withdrawn. You can undo this from History.
           </p>
         ) : (
-          <p>Select an application to see its decision and why.</p>
+          <p>{t("selectApp")}</p>
         )}
       </div>
     );
@@ -58,33 +62,35 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
           </div>
           <div className="text-right shrink-0">
             <PinBox pin={pin} size="md" color={pinColor} dashed={!d.assignedPin} label={d.assignedPin ? `Assigned pin ${pin}` : pin ? `Requested pin ${pin}, not assigned` : "No pin"} />
-            <p className="text-[11px] text-ink-2 mt-1">{d.assignedPin ? (d.relocated ? "New pin assigned" : "Assigned pin") : pin ? "Requested pin" : "No pin given"}</p>
+            <p className="text-[11px] text-ink-2 mt-1">{d.assignedPin ? (d.relocated ? t("newPin") : t("assignedPin")) : pin ? t("requestedPin") : "No pin given"}</p>
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <StatusChip status={d.status} />
           {d.territoryId && <span className="text-sm text-ink-2">{d.territoryId}</span>}
-          <span className="text-sm text-ink-2 tabular">Score {d.score}</span>
+          <span className="text-sm text-ink-2 tabular">
+            {t("score")} <span className="font-semibold text-ink">{d.score}</span>
+          </span>
           {d.rank && d.rankOf ? (
             <span className="text-sm text-ink-2 tabular">
-              Rank {d.rank} of {d.rankOf}
+              {t("rank")} {d.rank}/{d.rankOf}
             </span>
           ) : null}
-          {d.nextInLine && <span className="text-sm font-medium text-waitlist">Next in line</span>}
+          {d.nextInLine && <span className="text-sm font-medium text-waitlist">{t("nextInLine")}</span>}
           {d.manager && (
             <Chip>
-              <UserCheck size={13} aria-hidden="true" /> Decided by manager
+              <UserCheck size={13} aria-hidden="true" /> {t("byManager")}
             </Chip>
           )}
           <button className="ml-auto btn-secondary btn-sm" onClick={() => setTab("message")} title="Message the partner, or create a private page for them">
-            <Share2 size={14} aria-hidden="true" /> Share with partner
+            <Share2 size={14} aria-hidden="true" /> {t("share")}
           </button>
         </div>
         <div className="mt-2 -mx-2">
-          <Tabs tabs={TABS} value={tab} onChange={setTab} label="Dossier sections" size="sm" />
+          <Tabs tabs={TABS.map((x) => ({ id: x.id, label: t(x.key) }))} value={tab} onChange={setTab} label="Dossier sections" size="sm" />
         </div>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5 bg-surface" role="tabpanel">
+      <div key={`${d.appId}-${tab}`} className="flex-1 min-h-0 overflow-y-auto px-5 py-5 bg-surface rise-in" role="tabpanel">
         {tab === "why" && <WhyTab d={d} />}
         {tab === "next" && <NextTab d={d} />}
         {tab === "data" && <DataTab d={d} />}
@@ -133,13 +139,18 @@ function WhyTab({ d }: { d: Decision }) {
   const result = useStore((s) => s.result)!;
   const select = useStore((s) => s.select);
   const [showCodes, setShowCodes] = useState(false);
+  const t = useT();
+  const tr = useTranslated([d.headline, d.summary, ...d.reasons.map((r) => r.text), ...(d.status !== "Approved" ? d.unblock : [])]);
+  const L = (i: number, en: string) => tr.lines?.[i] ?? en;
+  const nR = d.reasons.length;
   const notable = d.flags.filter((f) => ["NOTES_INSTRUCTION_IGNORED", "EXPERIENCE_VERIFY", "COORDS_APPROX", "MALL_COSTS", "FUNDING_PLAN_MENTIONED"].includes(f.code) || f.source === "ai");
   return (
     <div className="max-w-[68ch] space-y-6">
       <section>
         <FlagChips d={d} />
-        <h3 className="font-display text-lg font-semibold leading-snug">{d.headline}</h3>
-        <p className="mt-2 text-body text-ink">{d.summary}</p>
+        <TranslateBar tr={tr} />
+        <h3 className="font-display text-lg font-semibold leading-snug">{L(0, d.headline)}</h3>
+        <p className="mt-2 text-body text-ink">{L(1, d.summary)}</p>
         {d.manager && (
           <p className="mt-3 text-sm border-l-2 border-ink pl-3">
             Decided by a manager on {d.manager.at ? fmtDate(d.manager.at.slice(0, 10)) : "this session"}: “{d.manager.reason}”
@@ -149,12 +160,12 @@ function WhyTab({ d }: { d: Decision }) {
 
       {d.reasons.length > 0 && (
         <section>
-          <SectionTitle>Reasons</SectionTitle>
+          <SectionTitle>{t("reasons")}</SectionTitle>
           <ol className="space-y-2">
             {d.reasons.map((r, i) => (
               <li key={i} className="grid grid-cols-[20px_1fr] gap-2 text-sm">
                 <span className="tabular text-ink-2">{i + 1}.</span>
-                <span>{r.text}</span>
+                <span>{L(2 + i, r.text)}</span>
               </li>
             ))}
           </ol>
@@ -169,12 +180,12 @@ function WhyTab({ d }: { d: Decision }) {
 
       {d.status !== "Approved" && d.unblock.length > 0 && (
         <section className="rounded-panel border border-rule p-4 bg-[#F7F9F8]">
-          <SectionTitle>What would change this</SectionTitle>
+          <SectionTitle>{t("wouldChange")}</SectionTitle>
           <ul className="space-y-2">
             {d.unblock.map((u, i) => (
               <li key={i} className="flex gap-2 text-sm">
                 <ArrowRight size={15} className="mt-0.5 shrink-0 text-ink-2" aria-hidden="true" />
-                <span>{u}</span>
+                <span>{L(2 + nR + i, u)}</span>
               </li>
             ))}
           </ul>
@@ -206,7 +217,7 @@ function WhyTab({ d }: { d: Decision }) {
 
       {d.competitors.length > 0 && (
         <section>
-          <SectionTitle aside={<span className="text-xs text-ink-2">Same pin or same territory</span>}>Competition</SectionTitle>
+          <SectionTitle aside={<span className="text-xs text-ink-2">Same pin or same territory</span>}>{t("competition")}</SectionTitle>
           <div className="overflow-x-auto -mx-1">
             <table className="w-full text-sm">
               <thead>
@@ -505,5 +516,71 @@ function DataTab({ d }: { d: Decision }) {
         )}
       </section>
     </div>
+  );
+}
+
+interface Translated {
+  lines: string[] | null;
+  state: "off" | "loading" | "done" | "failed" | "original";
+  toggle: () => void;
+}
+
+/** In Hindi or Kannada, engine-written lines are translated by AI; the English original is one click away. */
+function useTranslated(src: string[]): Translated {
+  const lang = useUiLang((s) => s.lang);
+  const ai = useAi((s) => s.status === "on" && !s.forcedOff);
+  const [lines, setLines] = useState<string[] | null>(null);
+  const [state, setState] = useState<Translated["state"]>("off");
+  const [original, setOriginal] = useState(false);
+  const key = src.join("\u0001");
+  useEffect(() => {
+    setLines(null);
+    if (lang === "en" || !ai) {
+      setState("off");
+      return;
+    }
+    let live = true;
+    setState("loading");
+    aiTranslate(src, lang).then((r) => {
+      if (!live) return;
+      setLines(r);
+      setState(r ? "done" : "failed");
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, lang, ai]);
+  return {
+    lines: original ? null : lines,
+    state: original && state === "done" ? "original" : state,
+    toggle: () => setOriginal((v) => !v),
+  };
+}
+
+function TranslateBar({ tr }: { tr: Translated }) {
+  const lang = useUiLang((s) => s.lang);
+  if (lang === "en") return null;
+  const text = (k: keyof typeof UI) => UI[k][lang];
+  return (
+    <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-2" aria-live="polite">
+      {tr.state === "loading" && (
+        <span className="inline-flex items-center gap-1.5">
+          <Sparkles size={13} className="text-waitlist" aria-hidden="true" />
+          <span className="shimmer-text">{text("aiTranslated")}…</span>
+        </span>
+      )}
+      {(tr.state === "done" || tr.state === "original") && (
+        <>
+          <span className="inline-flex items-center gap-1.5 rounded-full px-2 h-6 bg-[rgba(106,95,176,0.10)] text-waitlist">
+            <Sparkles size={13} aria-hidden="true" /> {tr.state === "done" ? text("aiTranslated") : "English"}
+          </span>
+          <button className="underline hover:text-ink" onClick={tr.toggle}>
+            {tr.state === "done" ? text("showOriginal") : text("showTranslation")}
+          </button>
+        </>
+      )}
+      {(tr.state === "off" || tr.state === "failed") && <span>{text("englishOnly")}</span>}
+    </p>
   );
 }

@@ -168,6 +168,24 @@ export const UI = S({
   youAsked: { en: "You asked", hi: "आपने पूछा", kn: "ನೀವು ಕೇಳಿದ್ದು" },
   aiOffline: { en: "AI assist offline — rules engine running", hi: "AI सहायक बंद — नियम इंजन चालू", kn: "AI ಸಹಾಯಕ ಆಫ್ — ನಿಯಮ ಎಂಜಿನ್ ಚಾಲನೆಯಲ್ಲಿ" },
 
+  // Map, health strip, sharing
+  existingStore: { en: "Existing store", hi: "मौजूदा स्टोर", kn: "ಈಗಿರುವ ಅಂಗಡಿ" },
+  samePinWanted: { en: "Same pin wanted", hi: "एक ही पिन की माँग", kn: "ಒಂದೇ ಪಿನ್ ಬೇಡಿಕೆ" },
+  fileHealthLabel: { en: "File health:", hi: "फ़ाइल की स्थिति:", kn: "ಫೈಲ್ ಸ್ಥಿತಿ:" },
+  shareBody: {
+    en: "A private page in their language with this decision, the steps to opening, training and the checklist. No scores or other applicants.",
+    hi: "उनकी भाषा में एक निजी पेज: यह निर्णय, स्टोर खुलने तक के कदम, प्रशिक्षण और चेकलिस्ट। कोई स्कोर या दूसरे आवेदक नहीं।",
+    kn: "ಅವರ ಭಾಷೆಯಲ್ಲಿ ಖಾಸಗಿ ಪುಟ: ಈ ನಿರ್ಧಾರ, ಅಂಗಡಿ ತೆರೆಯುವ ಹಂತಗಳು, ತರಬೇತಿ ಮತ್ತು ಪರಿಶೀಲನಾ ಪಟ್ಟಿ. ಅಂಕಗಳು ಅಥವಾ ಇತರ ಅರ್ಜಿದಾರರು ಇಲ್ಲ.",
+  },
+  createLink: { en: "Create partner link", hi: "पार्टनर लिंक बनाएँ", kn: "ಪಾಲುದಾರ ಲಿಂಕ್ ರಚಿಸಿ" },
+  creating: { en: "Creating…", hi: "बन रहा है…", kn: "ರಚಿಸಲಾಗುತ್ತಿದೆ…" },
+  preferredLang: { en: "Preferred language", hi: "पसंदीदा भाषा", kn: "ಆದ್ಯತೆಯ ಭಾಷೆ" },
+  messageNote: {
+    en: "Written from fixed templates, so it always matches the decision. Email opens your mail app with a formal version (subject, greeting and signature). Nothing is sent until you choose to.",
+    hi: "तय टेम्पलेट से लिखा गया, इसलिए हमेशा निर्णय से मेल खाता है। ईमेल आपके मेल ऐप में औपचारिक रूप (विषय, अभिवादन और हस्ताक्षर) के साथ खुलता है। आप भेजें तभी कुछ जाता है।",
+    kn: "ನಿಗದಿತ ಮಾದರಿಗಳಿಂದ ಬರೆಯಲಾಗಿದೆ, ಹಾಗಾಗಿ ಯಾವಾಗಲೂ ನಿರ್ಧಾರಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ಇಮೇಲ್ ನಿಮ್ಮ ಮೇಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಔಪಚಾರಿಕ ರೂಪದಲ್ಲಿ (ವಿಷಯ, ಶುಭಾಶಯ ಮತ್ತು ಸಹಿ) ತೆರೆಯುತ್ತದೆ. ನೀವು ಕಳುಹಿಸುವವರೆಗೆ ಏನೂ ಹೋಗುವುದಿಲ್ಲ.",
+  },
+
   // Messages
   copy: { en: "Copy", hi: "कॉपी करें", kn: "ನಕಲಿಸಿ" },
   copied: { en: "Copied", hi: "कॉपी हो गया", kn: "ನಕಲಿಸಲಾಗಿದೆ" },
@@ -176,6 +194,20 @@ export const UI = S({
 });
 
 export type UiKey = keyof typeof UI;
+
+export const STATUS_UI: Record<string, T3> = {
+  Approved: { en: "Approved", hi: "स्वीकृत", kn: "ಅನುಮೋದಿತ" },
+  Conditional: { en: "Conditional", hi: "शर्तों के साथ", kn: "ಷರತ್ತುಬದ್ಧ" },
+  "On hold": { en: "On hold", hi: "रुका हुआ", kn: "ತಡೆಹಿಡಿಯಲಾಗಿದೆ" },
+  Waitlisted: { en: "Waitlisted", hi: "प्रतीक्षा सूची", kn: "ಕಾಯುವ ಪಟ್ಟಿ" },
+  Declined: { en: "Declined", hi: "अस्वीकृत", kn: "ನಿರಾಕರಿಸಲಾಗಿದೆ" },
+};
+
+/** A status name in the interface language (the engine's own value stays English). */
+export function useStatusLabel() {
+  const lang = useUiLang((s) => s.lang);
+  return (s: string) => STATUS_UI[s]?.[lang] ?? s;
+}
 
 /** Translate a UI string in the current interface language. */
 export function useT() {

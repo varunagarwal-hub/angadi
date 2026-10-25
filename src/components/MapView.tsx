@@ -6,6 +6,7 @@ import { useStore } from "../state/store";
 import { displayCoord } from "../engine/geo";
 import { PinBox } from "./PinBox";
 import { STATUS_META, StatusChip } from "./StatusChip";
+import { useStatusLabel, useT } from "../i18n/ui";
 import { useReducedMotionPref } from "./ui";
 import type { EngineResult, Status } from "../engine/types";
 
@@ -273,19 +274,21 @@ export function MapView() {
 
 function MapLegend() {
   const statuses: Status[] = ["Approved", "Conditional", "On hold", "Waitlisted", "Declined"];
+  const t = useT();
+  const label = useStatusLabel();
   return (
     <div className="hidden sm:block absolute left-3 bottom-6 z-[500] panel px-3 py-2 text-xs space-y-1 shadow-sm">
       <p className="flex items-center gap-2">
-        <span className="w-3 h-3 rounded-[2px] bg-postal inline-block" aria-hidden="true" /> Existing store
+        <span className="w-3 h-3 rounded-[2px] bg-postal inline-block" aria-hidden="true" /> {t("existingStore")}
       </p>
       {statuses.map((s) => (
         <p key={s} className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-full inline-block border-2 border-white" style={{ background: STATUS_META[s].color, boxShadow: "0 0 0 1px rgba(27,42,74,.35)" }} aria-hidden="true" />
-          {s}
+          {label(s)}
         </p>
       ))}
       <p className="flex items-center gap-2">
-        <span className="w-3 border-t border-dashed border-ink inline-block" aria-hidden="true" /> Same pin wanted
+        <span className="w-3 border-t border-dashed border-ink inline-block" aria-hidden="true" /> {t("samePinWanted")}
       </p>
     </div>
   );

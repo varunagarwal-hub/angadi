@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { cityForPin } from "../engine/config";
 import type { Intent } from "../engine/intent";
 import type { AppFields, Decision, EngineResult } from "../engine/types";
-import { AiIntentSchema, EnrichSchema, ProseSchema, callAi } from "./client";
+import { AiIntentSchema, EnrichSchema, ProseSchema, TranslateSchema, callAi } from "./client";
 import type { AiSignal, Application } from "../engine/types";
 
 type AiIntents = z.infer<typeof AiIntentSchema>;
@@ -167,4 +167,25 @@ function hash(s: string): string {
     h = Math.imul(h, 16777619);
   }
   return (h >>> 0).toString(36);
+}
+
+const trCache = new Map<string, string[]>();
+
+/**
+ * Translate engine-written lines (headline, reasons, what would change) for the interface language.
+ * A line is kept only if every number and ID in the English survives; otherwise the English is shown.
+ */
+export async function aiTranslate(lines: string[], lang: "hi" | "kn"): Promise<string[] | null> {
+  const key = lang + "\u0000" + lines.join("\u0001");
+  const hit = trCache.get(key);
+  if (hit) return hit;
+  const res = await callAi("translate", { lang, lines }, TranslateSchema, 15000);
+  if (!res || res.lines.length !== lines.length) return null;
+  const out = lines.map((src, i) => {
+    const tr = res.lines[i]?.trim();
+    const keep = src.match(/\b(APP|TER|ST)-[\w#]+|\d+(\.\d+)?/g) ?? [];
+    return tr && keep.every((k) => tr.includes(k)) ? tr : src;
+  });
+  trCache.set(key, out);
+  return out;
 }

@@ -1,5 +1,7 @@
+import { SendButtons } from "./SendButtons";
+import { useT } from "../i18n/ui";
 import { useEffect, useState } from "react";
-import { Copy, Check, MessageCircle, MapPin, Link2 } from "lucide-react";
+import { MapPin, Link2 } from "lucide-react";
 import { buildPartnerView } from "../partner/view";
 import { ModuleCheck, ReadinessGate } from "./Readiness";
 import { useStore } from "../state/store";
@@ -203,7 +205,7 @@ function SharePartner({ d }: { d: Decision }) {
   const config = useStore((s) => s.config);
   const workspaceId = useStore((s) => s.workspaceId);
   const [state, setState] = useState<{ link?: string; error?: string; busy?: boolean }>({});
-  const [copied, setCopied] = useState(false);
+  const t = useT();
   useEffect(() => setState({}), [d.appId, d.status]);
   async function create() {
     if (!workspaceId) return setState({ error: "Partner links need saving to be on. Wait for “Saved” in the header and try again." });
@@ -221,36 +223,18 @@ function SharePartner({ d }: { d: Decision }) {
   const text = state.link ? [partnerMessage(d, { result, config }, LANG_OF[result.applications[d.appId].language]), state.link].join("\n\n") : "";
   return (
     <div className="rounded-panel border border-rule p-4">
-      <p className="text-sm font-semibold">Share with partner</p>
-      <p className="text-xs text-ink-2 mt-0.5">A private page in their language with this decision, the steps to opening, training and the checklist. No scores or other applicants.</p>
+      <p className="text-sm font-semibold">{t("share")}</p>
+      <p className="text-xs text-ink-2 mt-0.5">{t("shareBody")}</p>
       {!state.link ? (
         <button className="btn-secondary btn-sm mt-2" onClick={create} disabled={state.busy}>
-          <Link2 size={14} aria-hidden="true" /> {state.busy ? "Creating…" : "Create partner link"}
+          <Link2 size={14} aria-hidden="true" /> {state.busy ? t("creating") : t("createLink")}
         </button>
       ) : (
         <div className="mt-2 space-y-2">
           <a href={state.link} target="_blank" rel="noopener noreferrer" className="block text-sm underline break-all">
             {state.link}
           </a>
-          <div className="flex gap-2">
-            <button
-              className="btn-secondary btn-sm"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(state.link!);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                } catch {
-                  /* blocked */
-                }
-              }}
-            >
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? "Copied" : "Copy link"}
-            </button>
-            <a className="btn-primary btn-sm" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={14} aria-hidden="true" /> Send with message
-            </a>
-          </div>
+          <SendButtons text={text} copyLabel="Copy link and message" waLabel="Send with message" email={{ lang: LANG_OF[result.applications[d.appId].language], name: result.applications[d.appId].name, kind: "link", id: d.appId }} />
         </div>
       )}
       {state.error && <p className="text-sm text-declined mt-2">{state.error}</p>}
@@ -263,37 +247,23 @@ export function MessageTab({ d }: { d: Decision }) {
   const config = useStore((s) => s.config);
   const a = result.applications[d.appId];
   const [lang, setLang] = useState<Lang>(LANG_OF[a.language]);
-  const [copied, setCopied] = useState(false);
   useEffect(() => setLang(LANG_OF[a.language]), [d.appId, a.language]);
   const text = partnerMessage(d, { result, config }, lang);
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  }
+  const t = useT();
   return (
     <div className="space-y-4">
       <SharePartner d={d} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <LangSwitch value={lang} onChange={setLang} />
-        <span className="text-xs text-ink-2">Preferred language: {a.language}</span>
+        <span className="text-xs text-ink-2">
+          {t("preferredLang")}: {a.language}
+        </span>
       </div>
       <div className={`rounded-panel bg-[#E7F3EC] border border-[#CFE5D8] p-4 text-[15px] leading-relaxed whitespace-pre-wrap ${LANG_FONT[lang]}`} lang={lang}>
         {text}
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button className="btn-secondary" onClick={copy}>
-          {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />} {copied ? "Copied" : "Copy"}
-        </button>
-        <a className="btn-primary" href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
-          <MessageCircle size={16} aria-hidden="true" /> Open in WhatsApp
-        </a>
-      </div>
-      <p className="text-xs text-ink-2">Written from fixed templates, so it always matches the decision. Nothing is sent until you choose to.</p>
+      <SendButtons text={text} size="md" waLabel="Open in WhatsApp" email={{ lang, name: a.name, kind: d.status, id: d.appId }} />
+      <p className="text-xs text-ink-2">{t("messageNote")}</p>
     </div>
   );
 }

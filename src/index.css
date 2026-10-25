@@ -117,3 +117,11 @@ details > summary::-webkit-details-marker { display: none; }
   100% { transform: none; opacity: 1; }
 }
 .stamp-in { animation: stamp-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Command bar: a soft gradient ring that wakes up on focus and spins while the answer is being worked out. */
+.ask-glow { background: var(--rule); transition: background 0.2s; }
+.ask-glow:focus-within { background: linear-gradient(90deg, #2f7a55, #6a5fb0, #1b2a4a); box-shadow: 0 0 0 4px rgba(106, 95, 176, 0.10); }
+.ask-glow.is-busy {
+  background: conic-gradient(from var(--beam-angle), #2f7a55, #6a5fb0, #c98a0b, #2f7a55);
+  animation: beam-spin 1.6s linear infinite;
+}

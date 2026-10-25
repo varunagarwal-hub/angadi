@@ -1,5 +1,6 @@
+import { SendButtons } from "./SendButtons";
 import { useMemo, useState } from "react";
-import { Copy, Check, MessageCircle, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useStore } from "../state/store";
 import { todaysActions, type Action } from "../engine/actions";
 import { recruitmentGaps, type Gap } from "../engine/gaps";
@@ -65,7 +66,6 @@ function ActionRow({ a }: { a: Action }) {
   const toggle = useStore((s) => s.toggleAction);
   const select = useStore((s) => s.select);
   const [showMsg, setShowMsg] = useState(false);
-  const [copied, setCopied] = useState(false);
   const d = a.appId ? result.decisions[a.appId] : null;
   const lang = d ? LANG_OF[result.applications[d.appId].language] : "en";
   const hasMessage = d && (a.kind === "hold" || a.kind === "onboard" || a.kind === "condition") && a.id.startsWith(a.kind === "onboard" ? "kyc" : a.kind === "hold" ? "hold" : "cond");
@@ -106,24 +106,8 @@ function ActionRow({ a }: { a: Action }) {
               <div className={`rounded-panel bg-[#E7F3EC] border border-[#CFE5D8] p-3 text-sm whitespace-pre-wrap ${LANG_FONT[lang]}`} lang={lang}>
                 {msg}
               </div>
-              <div className="mt-2 flex gap-2">
-                <button
-                  className="btn-secondary btn-sm"
-                  onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(msg);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 1500);
-                    } catch {
-                      /* clipboard blocked */
-                    }
-                  }}
-                >
-                  {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? "Copied" : "Copy"}
-                </button>
-                <a className="btn-primary btn-sm" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
-                  <MessageCircle size={14} aria-hidden="true" /> WhatsApp
-                </a>
+              <div className="mt-2">
+                <SendButtons text={msg} email={{ lang, name: result.applications[d!.appId].name, kind: d!.status, id: d!.appId }} />
               </div>
             </div>
           )}
@@ -135,7 +119,6 @@ function ActionRow({ a }: { a: Action }) {
 
 function GapCard({ g }: { g: Gap }) {
   const [lang, setLang] = useState<"en" | "kn">("kn");
-  const [copied, setCopied] = useState(false);
   const select = useStore((s) => s.select);
   const post = recruitmentPost(g, lang);
   return (
@@ -189,24 +172,8 @@ function GapCard({ g }: { g: Gap }) {
         <div className={`mt-2 rounded-panel bg-paper border border-rule p-3 text-sm whitespace-pre-wrap ${LANG_FONT[lang]}`} lang={lang}>
           {post}
         </div>
-        <div className="mt-2 flex gap-2">
-          <button
-            className="btn-secondary btn-sm"
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(post);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1500);
-              } catch {
-                /* clipboard blocked */
-              }
-            }}
-          >
-            {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? "Copied" : "Copy post"}
-          </button>
-          <a className="btn-primary btn-sm" href={`https://wa.me/?text=${encodeURIComponent(post)}`} target="_blank" rel="noopener noreferrer">
-            <MessageCircle size={14} aria-hidden="true" /> Share on WhatsApp
-          </a>
+        <div className="mt-2">
+          <SendButtons text={post} copyLabel="Copy post" waLabel="Share on WhatsApp" email={{ lang, kind: "post" }} />
         </div>
       </div>
     </li>

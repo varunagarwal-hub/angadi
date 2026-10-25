@@ -6,6 +6,9 @@ import { CloudOff, Cloud } from "lucide-react";
 import { STATUS_META, STATUS_ORDER } from "./StatusChip";
 import { Popover } from "./ui";
 import { Wordmark } from "./Wordmark";
+import { LangSwitch } from "./LangSwitch";
+import { Ticker } from "./Ticker";
+import { useStatusLabel, useT } from "../i18n/ui";
 import type { Status } from "../engine/types";
 
 export function Header({ onSettings, onExport, onHelp }: { onSettings: () => void; onExport: () => void; onHelp: () => void }) {
@@ -16,9 +19,11 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
   const reset = useStore((s) => s.reset);
   const apps = result.appOrder.length;
   const ters = Object.keys(result.territoryById).length;
+  const t = useT();
 
   return (
-    <header className="bg-surface border-b border-rule">
+    <header className="relative bg-surface/90 backdrop-blur border-b border-rule">
+      <span className="absolute inset-x-0 top-0 h-[2px] bg-[linear-gradient(90deg,var(--approved),var(--conditional),var(--hold),var(--waitlist),var(--declined))]" aria-hidden="true" />
       <div className="flex items-center gap-2 sm:gap-3 px-4 lg:px-5 h-14">
         <button onClick={reset} className="shrink-0 rounded-ctl" aria-label="Start again with a new file">
           <Wordmark compact />
@@ -28,22 +33,25 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
             {fileName}
           </span>
           <span className="hidden xl:inline text-ink-2 whitespace-nowrap">
-            {apps} applications, {ters} territories
+            {apps} {t("applications")}, {ters} {t("territories")}
           </span>
         </div>
         <SaveChip />
         <RulesBadge />
+        <span className="hidden md:inline-flex">
+          <LangSwitch />
+        </span>
         <nav className="flex items-center gap-0.5" aria-label="Workspace">
           <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="Guide: where things are and what decisions mean" title="Guide: where things are and what decisions mean">
             <HelpCircle size={17} aria-hidden="true" />
           </button>
           <button className="btn-ghost px-2 sm:px-2.5" onClick={onSettings} aria-label="Settings: how we decide" title="Settings: how we decide">
             <Settings size={17} aria-hidden="true" />
-            <span className="hidden xl:inline">Settings</span>
+            <span className="hidden xl:inline">{t("settings")}</span>
           </button>
           <button className="btn-ghost px-2 sm:px-2.5 relative" onClick={() => setHistoryOpen(true)} aria-label={`History, ${history.length} change${history.length === 1 ? "" : "s"}`} title="History of changes, with undo">
             <History size={17} aria-hidden="true" />
-            <span className="hidden xl:inline">History</span>
+            <span className="hidden xl:inline">{t("history")}</span>
             {history.length > 0 && (
               <span className="absolute top-1 right-0.5 xl:static min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-ink text-white text-[11px] tabular">
                 {history.length}
@@ -52,11 +60,11 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
           </button>
           <button className="btn-ghost px-2 sm:px-2.5" onClick={onExport} aria-label="Export decisions to Excel" title="Export decisions to Excel">
             <Download size={17} aria-hidden="true" />
-            <span className="hidden xl:inline">Export</span>
+            <span className="hidden xl:inline">{t("export")}</span>
           </button>
           <button className="btn-ghost px-2 sm:px-2.5 hidden sm:inline-flex" onClick={reset} aria-label="Upload a new file" title="Upload a new file">
             <FilePlus2 size={17} aria-hidden="true" />
-            <span className="hidden xl:inline">New file</span>
+            <span className="hidden xl:inline">{t("newFile")}</span>
           </button>
         </nav>
       </div>
@@ -72,6 +80,7 @@ export function DecisionBar() {
   const filter = useStore((s) => s.statusFilter);
   const toggle = useStore((s) => s.toggleStatus);
   const total = STATUS_ORDER.reduce((n, s) => n + counts[s], 0) || 1;
+  const label = useStatusLabel();
   return (
     <div>
       <div className="flex h-2.5 rounded-full overflow-hidden bg-rule" aria-hidden="true">
@@ -80,7 +89,7 @@ export function DecisionBar() {
             <div
               key={s}
               style={{ width: `${(counts[s] / total) * 100}%`, background: STATUS_META[s].color, opacity: filter.length && !filter.includes(s) ? 0.25 : 1 }}
-              className="h-full border-r-2 border-surface last:border-r-0 transition-opacity"
+              className="h-full border-r-2 border-surface last:border-r-0 transition-[width,opacity] duration-700 ease-out"
             />
           ) : null,
         )}
@@ -95,11 +104,11 @@ export function DecisionBar() {
               <button
                 onClick={() => toggle(s)}
                 aria-pressed={on}
-                className={`inline-flex items-center gap-1.5 text-sm rounded-ctl px-1 -mx-1 ${on ? "bg-[#1B2A4A0D]" : ""} ${filter.length && !on ? "opacity-60" : ""}`}
+                className={`inline-flex items-center gap-1.5 text-sm rounded-full px-2 -mx-1 h-7 border transition-colors ${on ? "bg-[#1B2A4A0D] border-ink" : "border-transparent hover:border-rule"} ${filter.length && !on ? "opacity-60" : ""}`}
               >
                 <Icon size={14} color={M.color} aria-hidden="true" />
-                <span className="text-ink-2">{s}</span>
-                <span className="font-semibold tabular text-ink">{counts[s]}</span>
+                <span className="text-ink-2">{label(s)}</span>
+                <Ticker value={counts[s]} className="font-semibold text-ink" />
               </button>
             </li>
           );
@@ -113,6 +122,7 @@ function RulesBadge() {
   const inv = useStore((s) => s.result!.invariants);
   const ok = inv.every((i) => i.ok);
   const [open, setOpen] = useState(false);
+  const t = useT();
   return (
     <div className="relative">
       <button
@@ -122,12 +132,18 @@ function RulesBadge() {
           ok ? "bg-[rgba(47,122,85,0.10)] text-approved" : "bg-[rgba(184,64,42,0.12)] text-declined"
         }`}
       >
-        {ok ? <Check size={15} aria-hidden="true" /> : <AlertTriangle size={15} aria-hidden="true" />}
-        <span className="hidden sm:inline">{ok ? "Rules check passed" : "Rules check failed"}</span>
-        <span className="sr-only sm:hidden">{ok ? "Rules check passed" : "Rules check failed"}</span>
+        {!ok && <AlertTriangle size={15} aria-hidden="true" />}
+        {ok && (
+          <span className="relative flex w-2 h-2" aria-hidden="true">
+            <span className="absolute inset-0 rounded-full bg-approved animate-ping opacity-50" />
+            <span className="relative w-2 h-2 rounded-full bg-approved" />
+          </span>
+        )}
+        <span className="hidden sm:inline">{ok ? t("rulesPassed") : t("rulesFailed")}</span>
+        <span className="sr-only sm:hidden">{ok ? t("rulesPassed") : t("rulesFailed")}</span>
       </button>
       <Popover open={open} onClose={() => setOpen(false)}>
-        <p className="text-sm font-semibold">Checked after every change</p>
+        <p className="text-sm font-semibold">{t("checkedAfter")}</p>
         <ul className="mt-3 space-y-2.5">
           {inv.map((i) => (
             <li key={i.key} className="flex gap-2 text-sm">
@@ -150,16 +166,17 @@ function RulesBadge() {
 
 function SaveChip() {
   const status = useSync((s) => s.status);
+  const t = useT();
   if (status === "paused")
     return (
       <span className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-ctl text-xs text-ink-2 bg-[#1B2A4A0A] whitespace-nowrap" role="status" title="Saving paused — your work is safe in this tab. We'll keep retrying in the background.">
-        <CloudOff size={14} aria-hidden="true" /> Saving paused<span className="sr-only 2xl:not-sr-only"> — your work is safe in this tab</span>
+        <CloudOff size={14} aria-hidden="true" /> {t("savingPaused")}<span className="sr-only 2xl:not-sr-only"> — your work is safe in this tab</span>
       </span>
     );
   if (status === "saved" || status === "saving")
     return (
       <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-2" role="status" title="A private copy is saved; reopen it from this page's address.">
-        <Cloud size={14} aria-hidden="true" /> {status === "saving" ? "Saving…" : "Saved"}
+        <Cloud size={14} aria-hidden="true" /> {status === "saving" ? t("saving") : t("saved")}
       </span>
     );
   return null;

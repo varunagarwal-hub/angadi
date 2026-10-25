@@ -126,9 +126,13 @@ function crashError(e: unknown): AppError {
 
 let historySeq = 1;
 
+// Hydration from sessionStorage runs while the store is still being created, before `useStore` exists,
+// so the rehydrate hook writes through the store's own setter captured here.
+let setDuringHydrate: ((p: Partial<State>) => void) | null = null;
+
 export const useStore = create<State>()(
   persist(
-    (set, get) => ({
+    (set, get) => (setDuringHydrate = set, {
       phase: "landing",
       fileName: null,
       input: null,
@@ -411,13 +415,13 @@ export const useStore = create<State>()(
         if (state.input && state.phase === "workspace") {
           try {
             const result = compute(state.input, state.overrides, state.config, state.today, state.ai);
-            useStore.setState({ result });
+            setDuringHydrate!({ result });
           } catch (e) {
             console.error(e);
-            useStore.setState({ phase: "error", error: crashError(e) });
+            setDuringHydrate!({ phase: "error", error: crashError(e) });
           }
         } else if (state.phase === "workspace") {
-          useStore.setState({ phase: "landing" });
+          setDuringHydrate!({ phase: "landing" });
         }
       },
     },

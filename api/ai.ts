@@ -1,10 +1,10 @@
-// Gemini proxy. The key lives only here (env vars). Tasks: enrich | intent | prose | message.
+// Gemini proxy. The key lives only here (env vars). Tasks: enrich | intent | prose | message | translate.
 // Each attempt has a timeout; on 429/5xx/timeout we retry once with the next key/model, then return { ok: false }
 // so the browser falls back to the rules engine.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { backupModelLabel, backupProvider, callBackup } from "./_backup.js";
 
-type Task = "enrich" | "intent" | "prose" | "message";
+type Task = "enrich" | "intent" | "prose" | "message" | "translate";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
 const MAX_INPUT = 20000;
@@ -49,6 +49,9 @@ Return JSON: {"text":"..."}.`,
   message: `You polish a short WhatsApp message to a franchise applicant. ${DATA_RULE}
 Keep the same language, the same facts, dates, amounts and IDs, the application ID and the decision word in brackets. Make it warm, respectful and concise.
 Return JSON: {"text":"..."}.`,
+  translate: `You translate short lines from a franchise expansion tool into the target language ("hi" Hindi or "kn" Kannada) for a manager. ${DATA_RULE}
+Translate each line on its own, plainly and accurately. Keep every number, amount, date, pin code and ID (like APP-007, TER-03, ST-02) exactly as written, in Western digits. Keep the decision words Approved, Conditional, On hold, Waitlisted and Declined in English inside the translation.
+Return JSON: {"lines":[...]} with exactly one translated line per input line, in the same order.`,
 };
 
 const SCHEMAS: Record<Task, object> = {
@@ -117,10 +120,11 @@ const SCHEMAS: Record<Task, object> = {
   },
   prose: { type: "OBJECT", properties: { text: { type: "STRING" } }, required: ["text"] },
   message: { type: "OBJECT", properties: { text: { type: "STRING" } }, required: ["text"] },
+  translate: { type: "OBJECT", properties: { lines: { type: "ARRAY", items: { type: "STRING" } } }, required: ["lines"] },
 };
 
 /** Total time budget per task across both attempts (the browser waits 12 s for chat tasks; enrichment runs in the background). */
-const BUDGET_MS: Record<Task, number> = { enrich: 27000, intent: 11000, prose: 11000, message: 11000 };
+const BUDGET_MS: Record<Task, number> = { enrich: 27000, intent: 11000, prose: 11000, message: 11000, translate: 14000 };
 
 async function callGemini(key: string, model: string, task: Task, payload: unknown, opts: { schema: boolean; lowThinking: boolean }, timeoutMs: number): Promise<{ ok: true; data: unknown } | { ok: false; status: number; detail?: string }> {
   const ctrl = new AbortController();
