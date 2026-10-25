@@ -3,7 +3,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
-let keyCheck: { at: number; result: { key: number; ok: boolean; status: number }[] } | null = null;
+let keyCheck: { at: number; result: { key: number; shape: string; ok: boolean; status: number }[] } | null = null;
 
 async function checkKey(key: string, model: string): Promise<{ ok: boolean; status: number }> {
   const ctrl = new AbortController();
@@ -31,7 +31,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.query?.keys === "1" && ai) {
     if (!keyCheck || Date.now() - keyCheck.at > 60000) {
       const model = (process.env.GEMINI_MODELS || DEFAULT_MODELS).split(",")[0].trim();
-      const result = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, ...(await checkKey(k, model)) })));
+      const result = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, shape: `${k.slice(0, 4)}…(${k.length} chars)`, ...(await checkKey(k, model)) })));
       keyCheck = { at: Date.now(), result };
     }
     body.keys = keyCheck.result;
