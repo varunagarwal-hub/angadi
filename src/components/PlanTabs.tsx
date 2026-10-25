@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Copy, Check, MessageCircle, MapPin, Link2 } from "lucide-react";
 import { buildPartnerView } from "../partner/view";
+import { ModuleCheck, ReadinessGate } from "./Readiness";
 import { useStore } from "../state/store";
 import { addWeeks, daysBetween, fmtDate } from "../engine/dates";
 import { deadlineSentence } from "../engine/plan";
@@ -110,6 +111,8 @@ export function PlanTab({ d }: { d: Decision }) {
         </ul>
       </section>
 
+      <ReadinessGate d={d} />
+
       {d.payback && (
         <section>
           <SectionTitle>Payback estimate</SectionTitle>
@@ -168,6 +171,7 @@ export function TrainingTab({ d }: { d: Decision }) {
                 {m.note && MODULE_NOTES[m.note] && <Chip tone="warn">{MODULE_NOTES[m.note][lang]}</Chip>}
               </div>
               {lang !== "en" && <p className="font-sans text-xs text-ink-2 mt-1">{moduleTitle(m.key, "en", store)}</p>}
+              <ModuleCheck appId={d.appId} module={m.key} lang={lang} />
             </div>
           </li>
         ))}

@@ -45,7 +45,7 @@ export function pipeline(result: EngineResult, config: EngineConfig): Pipeline {
     const [ly, lm] = keys[keys.length - 1].split("-").map(Number);
     while (y < ly || (y === ly && m <= lm)) {
       const k = `${y}-${String(m).padStart(2, "0")}`;
-      months.push({ key: k, label: `${MON[m - 1]} ${String(y).slice(2)}`, count: byMonth.get(k)?.length ?? 0, ids: byMonth.get(k) ?? [] });
+      months.push({ key: k, label: `${MON[m - 1]} ${y}`, count: byMonth.get(k)?.length ?? 0, ids: byMonth.get(k) ?? [] });
       m += 1;
       if (m > 12) {
         m = 1;

@@ -60,6 +60,10 @@ interface State {
   healthDismissed: boolean;
   /** Today's actions ticked off (by action ID). */
   actionsDone: Record<string, boolean>;
+  /** Pre-opening checklist ticks, per application (SPEC §16.11). */
+  readiness: Record<string, Record<string, boolean>>;
+  /** Best training-check score per application and module. */
+  quiz: Record<string, Record<string, number>>;
   /** A message another part of the UI wants the command bar to send (e.g. Compare). */
   pendingAsk: string | null;
   highlight: { ids: string[]; at: number } | null;
@@ -85,6 +89,8 @@ interface State {
   setIdFilter: (f: { label: string; ids: string[] } | null) => void;
   dismissHealth: () => void;
   toggleAction: (id: string) => void;
+  toggleReadiness: (appId: string, key: string) => void;
+  setQuiz: (appId: string, module: string, score: number) => void;
   ask: (message: string | null) => void;
   setHistoryOpen: (v: boolean) => void;
   dismissExampleBanner: () => void;
@@ -145,6 +151,8 @@ export const useStore = create<State>()(
       idFilter: null,
       healthDismissed: false,
       actionsDone: {},
+      readiness: {},
+      quiz: {},
       pendingAsk: null,
       highlight: null,
       historyOpen: false,
@@ -186,6 +194,8 @@ export const useStore = create<State>()(
             healthDismissed: false,
             idFilter: null,
             actionsDone: {},
+            readiness: {},
+            quiz: {},
             workspaceId: null,
             uploadedAt: Date.now(),
           });
@@ -243,6 +253,10 @@ export const useStore = create<State>()(
       setIdFilter: (f) => set({ idFilter: f, statusFilter: [], search: "" }),
       dismissHealth: () => set({ healthDismissed: true }),
       toggleAction: (id) => set((s) => ({ actionsDone: { ...s.actionsDone, [id]: !s.actionsDone[id] } })),
+      toggleReadiness: (appId, key) =>
+        set((s) => ({ readiness: { ...s.readiness, [appId]: { ...(s.readiness[appId] ?? {}), [key]: !s.readiness[appId]?.[key] } } })),
+      setQuiz: (appId, module, score) =>
+        set((s) => ({ quiz: { ...s.quiz, [appId]: { ...(s.quiz[appId] ?? {}), [module]: Math.max(score, s.quiz[appId]?.[module] ?? 0) } } })),
       ask: (message) => set({ pendingAsk: message }),
       setHistoryOpen: (v) => set({ historyOpen: v }),
       dismissExampleBanner: () => set({ exampleBannerDismissed: true }),
@@ -387,6 +401,8 @@ export const useStore = create<State>()(
         exampleBannerDismissed: s.exampleBannerDismissed,
         healthDismissed: s.healthDismissed,
         actionsDone: s.actionsDone,
+        readiness: s.readiness,
+        quiz: s.quiz,
         workspaceId: s.workspaceId,
       }),
       onRehydrateStorage: () => (state) => {
