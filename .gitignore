@@ -7,3 +7,6 @@ dist
 screenshots/
 coverage/
 .DS_Store
+
+.vercel
+.env*
