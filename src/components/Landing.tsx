@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { ArrowRight, Check, Download, FileSpreadsheet, Loader2, Rocket, ShieldCheck, Upload } from "lucide-react";
+import { ArrowRight, Check, CheckCircle2, Download, FileSpreadsheet, Loader2, Moon, Rocket, ShieldCheck, Sun, Upload } from "lucide-react";
+import { useTheme } from "../ui/theme";
 import { PinBox } from "./PinBox";
 import { Wordmark } from "./Wordmark";
 import { LangSwitch } from "./LangSwitch";
@@ -25,14 +26,15 @@ export function Landing({
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
+  const theme = useTheme((s) => s.theme);
+  const dark = theme === "dark";
 
-  // Entrance: the hero lines rise in, then the upload card; the aurora drifts slowly behind everything.
+  // Entrance: the hero lines rise in, then the upload card, then the two floating notes drop onto it.
   const root = useGsap<HTMLDivElement>((_, q) => {
     gsap.from(q("[data-rise]"), { y: 20, autoAlpha: 0, duration: 0.8, ease: "power3.out", stagger: 0.08 });
     gsap.from(q("[data-card]"), { y: 28, autoAlpha: 0, duration: 0.9, ease: "power3.out", delay: 0.2 });
-    q(".aurora-blob").forEach((el, i) => {
-      gsap.to(el, { xPercent: i % 2 ? -18 : 22, yPercent: i % 2 ? 14 : -12, scale: 1.12, duration: 9 + i * 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
-    });
+    gsap.from(q("[data-float]"), { y: 14, autoAlpha: 0, scale: 0.94, duration: 0.7, ease: "back.out(1.8)", delay: 0.9, stagger: 0.25 });
+    q("[data-float]").forEach((el, i) => gsap.to(el, { y: i ? 6 : -6, duration: 3 + i, ease: "sine.inOut", yoyo: true, repeat: -1, delay: 1.8 }));
   });
 
   async function handleFiles(files: FileList | null) {
@@ -48,16 +50,17 @@ export function Landing({
   ];
 
   return (
-    <div ref={root} className="min-h-screen flex flex-col bg-[#F6F8F6] overflow-x-hidden">
+    <div ref={root} className={`landing min-h-screen flex flex-col bg-paper text-ink overflow-x-hidden transition-colors duration-300 ${dark ? "theme-dark" : ""}`}>
       {/* Hero */}
       <div className="relative isolate">
-        <Aurora />
+        <Backdrop />
         <header className="relative">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
-            <Wordmark />
+            <Wordmark tone={dark ? "light" : "ink"} />
             <div className="flex items-center gap-2">
               <DeskPill onOpen={() => setTrackerOpen(true)} />
               <LangSwitch />
+              <ThemeButton />
             </div>
           </div>
         </header>
@@ -65,12 +68,15 @@ export function Landing({
         <main className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8 pt-8 pb-14 lg:pt-16 lg:pb-24">
           <div className="grid lg:grid-cols-[1fr_480px] gap-10 lg:gap-16 items-center">
             <section>
-              <p data-rise className="inline-flex items-center gap-2 min-h-8 py-1 pl-1.5 pr-3 rounded-[16px] border border-rule bg-surface/80 backdrop-blur text-xs text-ink-2 shadow-[0_1px_2px_rgba(27,42,74,0.06)]">
-                <span className="inline-flex items-center justify-center h-5 px-2 rounded-full bg-ink text-white text-[11px] font-semibold">Karnataka</span>
+              <p data-rise className="inline-flex items-center gap-2 min-h-8 py-1 pl-1.5 pr-3 rounded-[16px] border border-rule bg-surface text-xs text-ink-2 shadow-[0_1px_2px_rgba(27,42,74,0.06)]">
+                <span className="inline-flex items-center gap-1.5 h-5 px-2 rounded-full bg-postal text-white text-[11px] font-semibold">
+                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
+                  Karnataka
+                </span>
                 {t("pill")}
               </p>
               <h1 data-rise className="mt-6 text-[36px] leading-[40px] sm:text-[54px] sm:leading-[58px] font-bold tracking-[-0.03em] text-ink max-w-[16ch]">
-                {t("heroA")} <span className="hero-gradient">{t("heroB")}</span>
+                {t("heroA")} <span className="hero-mark">{t("heroB")}</span>
               </h1>
               <p data-rise className="mt-5 text-ink-2 text-[17px] leading-relaxed max-w-[50ch]">
                 {t("heroBody")}
@@ -80,7 +86,7 @@ export function Landing({
                   {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <FileSpreadsheet size={17} aria-hidden="true" />} {t("loadSample")}
                   <ArrowRight size={16} className="transition-transform group-hover/btn:translate-x-1" aria-hidden="true" />
                 </button>
-                <a className="btn-secondary h-12 px-5 text-[15px] rounded-full bg-surface/80 backdrop-blur" href="/Case1_Franchise_Test_Data_Format.xlsx" download>
+                <a className="btn-secondary h-12 px-5 text-[15px] rounded-full" href="/Case1_Franchise_Test_Data_Format.xlsx" download>
                   <Download size={16} aria-hidden="true" /> {t("downloadTemplate")}
                 </a>
               </div>
@@ -93,7 +99,8 @@ export function Landing({
 
             <section aria-label={t("drop")} data-card>
               <div className="relative">
-                <div className="absolute -inset-6 rounded-[32px] bg-[radial-gradient(closest-side,rgba(79,191,133,0.22),transparent)] blur-2xl" aria-hidden="true" />
+                <FloatNote className="-left-10 top-16" icon="ok" title={t("rulesPassed")} sub="5 / 5" />
+                <FloatNote className="-right-6 bottom-20" icon="pin" title="Approved" sub="APP-012, pin 560043" />
                 <div className="beam-border-light relative rounded-[22px] p-[1.5px] shadow-[0_40px_80px_-30px_rgba(27,42,74,0.35)]">
                   <div className="rounded-[21px] bg-surface p-4 sm:p-5">
                     <div className="flex items-center justify-between mb-3">
@@ -164,6 +171,8 @@ export function Landing({
         </main>
       </div>
 
+      <CityMarquee />
+
       {/* Bento: how it works */}
       <section className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8 pb-12" aria-labelledby="bento-h">
         <h2 id="bento-h" className="text-xl font-bold tracking-[-0.02em]">
@@ -187,11 +196,11 @@ export function Landing({
 
       {/* Rules */}
       <section className="mx-auto w-full max-w-[1200px] px-4 sm:px-8 pb-16" aria-labelledby="rules-h">
-        <div className="rounded-[20px] bg-ink text-white p-6 sm:p-8 grid lg:grid-cols-[1fr_1.4fr] gap-8 relative overflow-hidden">
-          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[radial-gradient(closest-side,rgba(79,191,133,0.35),transparent)]" aria-hidden="true" />
+        <div className="rounded-[20px] bg-[#0F1626] border border-[#1F2A3D] text-white p-6 sm:p-8 grid lg:grid-cols-[1fr_1.4fr] gap-8 relative overflow-hidden">
+          <div className="absolute inset-0 rules-grid" aria-hidden="true" />
           <div className="relative">
             <h2 id="rules-h" className="text-xl font-bold inline-flex items-center gap-2 text-white">
-              <ShieldCheck size={22} className="text-[#7FD3A6]" aria-hidden="true" /> {t("rulesTitle")}
+              <ShieldCheck size={22} className="text-[#F28B82]" aria-hidden="true" /> {t("rulesTitle")}
             </h2>
             <p className="mt-3 text-sm text-[#C9D5CF] leading-relaxed">{t("rulesNote")}</p>
           </div>
@@ -216,15 +225,82 @@ export function Landing({
   );
 }
 
-/** Soft, slowly drifting colour behind the hero, over a fine grid that fades out. */
-function Aurora() {
+/** Behind the hero: a spotlight from above and a grid floor in perspective that slowly moves toward you. */
+function Backdrop() {
   return (
     <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none" aria-hidden="true">
-      <div className="absolute inset-0 hero-grid" />
-      <div className="aurora-blob absolute -top-40 right-[-10%] w-[620px] h-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(79,191,133,0.30),transparent)] blur-2xl" />
-      <div className="aurora-blob absolute top-24 left-[-12%] w-[560px] h-[560px] rounded-full bg-[radial-gradient(closest-side,rgba(156,147,224,0.26),transparent)] blur-2xl" />
-      <div className="aurora-blob absolute bottom-[-30%] left-[35%] w-[520px] h-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(224,169,54,0.20),transparent)] blur-2xl" />
-      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-[#F6F8F6]" />
+      <div className="absolute inset-0 hero-spot" />
+      <div className="absolute inset-x-0 bottom-0 h-[62%] [perspective:640px]">
+        <div className="hero-floor absolute inset-x-[-40%] bottom-[-10%] h-[140%]" />
+      </div>
+      <div className="absolute inset-0 hero-noise" />
+      <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[var(--paper)]" />
+    </div>
+  );
+}
+
+function ThemeButton() {
+  const theme = useTheme((s) => s.theme);
+  const toggle = useTheme((s) => s.toggle);
+  const dark = theme === "dark";
+  return (
+    <button
+      onClick={toggle}
+      className="w-8 h-8 rounded-full border border-rule bg-surface inline-flex items-center justify-center text-ink-2 hover:text-ink hover:border-ink-2 transition-colors"
+      aria-label={dark ? "Switch to the light look" : "Switch to the dark look"}
+      title={dark ? "Light mode" : "Dark mode"}
+    >
+      {dark ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+    </button>
+  );
+}
+
+/** A small card that floats beside the upload card, showing what comes out the other side. */
+function FloatNote({ className, icon, title, sub }: { className: string; icon: "ok" | "pin"; title: string; sub: string }) {
+  return (
+    <div data-float className={`hidden xl:flex absolute z-10 items-center gap-2.5 rounded-[14px] border border-rule bg-surface pl-2.5 pr-3.5 py-2.5 shadow-[0_18px_40px_-18px_rgba(10,15,26,0.45)] ${className}`} aria-hidden="true">
+      <span className={`w-8 h-8 rounded-[10px] flex items-center justify-center ${icon === "ok" ? "bg-[rgba(47,122,85,0.12)] text-approved" : "bg-[rgba(198,40,40,0.10)] text-postal"}`}>
+        {icon === "ok" ? <CheckCircle2 size={17} /> : <Check size={17} strokeWidth={3} />}
+      </span>
+      <span>
+        <span className="block text-[13px] font-semibold leading-tight">{title}</span>
+        <span className="block text-[11px] text-ink-2 tabular">{sub}</span>
+      </span>
+    </div>
+  );
+}
+
+const MARQUEE: [string, string][] = [
+  ["Bengaluru", "560001"],
+  ["Mysuru", "570001"],
+  ["Mangaluru", "575001"],
+  ["Hubballi", "580020"],
+  ["Belagavi", "590001"],
+  ["Kalaburagi", "585101"],
+  ["Davanagere", "577001"],
+  ["Shivamogga", "577201"],
+  ["Tumakuru", "572101"],
+  ["Udupi", "576101"],
+  ["Ballari", "583101"],
+  ["Vijayapura", "586101"],
+];
+
+/** Karnataka's cities and their pin codes, scrolling past like a postal ledger. */
+function CityMarquee() {
+  const row = MARQUEE.map(([city, pin]) => (
+    <span key={city} className="flex items-center gap-3 shrink-0 pr-10">
+      <PinBox pin={pin} size="xs" color="var(--ink-2)" label={`${city} ${pin}`} />
+      <span className="text-sm text-ink-2 whitespace-nowrap">{city}</span>
+    </span>
+  ));
+  return (
+    <div className="relative mx-auto w-full max-w-[1200px] px-4 sm:px-8 pb-12" aria-hidden="true">
+      <div className="overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+        <div className="marquee flex w-max">
+          {row}
+          {row}
+        </div>
+      </div>
     </div>
   );
 }
@@ -236,8 +312,8 @@ function DeskPill({ onOpen }: { onOpen: () => void }) {
   const today = todayIST();
   const overdue = partners.filter((p) => progress(p, today).overdue.length > 0).length;
   return (
-    <button onClick={onOpen} className="hidden sm:inline-flex items-center gap-2 h-8 px-3 rounded-full border border-rule bg-surface/80 backdrop-blur text-xs font-medium hover:border-ink-2 transition-colors">
-      <Rocket size={14} className="text-approved" aria-hidden="true" />
+    <button onClick={onOpen} className="hidden sm:inline-flex items-center gap-2 h-8 px-3 rounded-full border border-rule bg-surface text-xs font-medium hover:border-ink-2 transition-colors">
+      <Rocket size={14} className="text-postal" aria-hidden="true" />
       <span className="tabular">{partners.length}</span> {t("deskPill")}
       {overdue > 0 && (
         <span className="inline-flex items-center h-5 px-1.5 rounded-full bg-[#C628281A] text-[#A12020] tabular">
@@ -299,7 +375,7 @@ function SheetDemo() {
             <span className="absolute inset-0 flex items-center px-1.5 rounded bg-surface border border-rule sheet-raw" style={{ animationDelay: `${i * 0.5}s` }}>
               {r[1]}
             </span>
-            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-[rgba(47,122,85,0.10)] text-[#24603F] font-medium sheet-clean" style={{ animationDelay: `${i * 0.5}s` }}>
+            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-[color-mix(in_srgb,var(--approved)_14%,transparent)] text-approved font-medium sheet-clean" style={{ animationDelay: `${i * 0.5}s` }}>
               {clean[i]}
             </span>
           </span>
@@ -307,7 +383,7 @@ function SheetDemo() {
             <span className="absolute inset-0 flex items-center px-1.5 rounded bg-surface border border-rule sheet-raw" style={{ animationDelay: `${i * 0.5 + 0.25}s` }}>
               {r[2]}
             </span>
-            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-[rgba(47,122,85,0.10)] text-[#24603F] font-medium sheet-clean" style={{ animationDelay: `${i * 0.5 + 0.25}s` }}>
+            <span className="absolute inset-0 flex items-center px-1.5 rounded bg-[color-mix(in_srgb,var(--approved)_14%,transparent)] text-approved font-medium sheet-clean" style={{ animationDelay: `${i * 0.5 + 0.25}s` }}>
               {city[i]}
             </span>
           </span>
@@ -319,10 +395,10 @@ function SheetDemo() {
 
 function RulesDemo() {
   const items: [string, string, string][] = [
-    ["Approved", "#2F7A55", "Priya Sharma"],
-    ["Conditional", "#C98A0B", "Rahul Jain"],
-    ["On hold", "#5B6B8C", "Suresh Gowda"],
-    ["Waitlisted", "#6A5FB0", "Kavya Reddy"],
+    ["Approved", "var(--approved)", "Priya Sharma"],
+    ["Conditional", "var(--conditional-text)", "Rahul Jain"],
+    ["On hold", "var(--hold)", "Suresh Gowda"],
+    ["Waitlisted", "var(--waitlist)", "Kavya Reddy"],
   ];
   return (
     <div className="h-full p-3 flex flex-col justify-center gap-1.5">
@@ -330,7 +406,7 @@ function RulesDemo() {
         <div key={s} className="flex items-center gap-2 text-[11px] rules-row" style={{ animationDelay: `${i * 0.35}s` }}>
           <span className="w-2 h-2 rounded-full" style={{ background: c }} />
           <span className="flex-1 truncate">{n}</span>
-          <span className="px-1.5 h-5 inline-flex items-center rounded font-medium" style={{ background: `${c}1A`, color: c === "#C98A0B" ? "#8A5D00" : c }}>
+          <span className="px-1.5 h-5 inline-flex items-center rounded font-medium" style={{ background: `color-mix(in srgb, ${c} 14%, transparent)`, color: c }}>
             {s}
           </span>
         </div>
@@ -342,7 +418,7 @@ function RulesDemo() {
 function PinGridDemo() {
   // 0 free, 1 existing store, 2 new store, 3 confirmed earlier
   const cells = [0, 1, 0, 2, 0, 0, 3, 0, 0, 2, 0, 1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 1, 0, 0];
-  const color = ["#D9E0DC", "#C62828", "#2F7A55", "#6A5FB0"];
+  const color = ["var(--rule)", "var(--postal)", "var(--approved)", "var(--waitlist)"];
   return (
     <div className="h-full p-3 grid grid-cols-8 gap-1.5 content-center">
       {cells.map((c, i) => (
@@ -359,7 +435,7 @@ function TrackerDemo() {
       <div className="flex items-center gap-2 text-[11px]">
         <span className="font-semibold">Priya Sharma</span>
         <span className="text-ink-2">CP-01, pin 560008</span>
-        <span className="ml-auto text-[#24603F] font-medium">Opening 3 Jan</span>
+        <span className="ml-auto text-approved font-medium">Opening 3 Jan</span>
       </div>
       <div className="h-1.5 rounded-full bg-rule overflow-hidden">
         <div className="h-full rounded-full bg-[linear-gradient(90deg,#2F7A55,#4FBF85)] tracker-fill" />

@@ -75,19 +75,74 @@ details > summary::-webkit-details-marker { display: none; }
   .print-only { display: block !important; }
 }
 
-/* Landing: a fine grid that fades out, gradient headline, light travelling border, bento spotlight and demos. */
-.hero-grid {
-  background-image: linear-gradient(rgba(27,42,74,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(27,42,74,0.06) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
-  -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000 30%, transparent 75%);
+/* Landing: spotlight, grid floor in perspective, grain, highlighted headline, and the dark look. */
+.hero-spot {
+  background:
+    radial-gradient(60% 50% at 50% -10%, rgba(27, 42, 74, 0.10), transparent 70%),
+    radial-gradient(30% 30% at 85% 20%, rgba(198, 40, 40, 0.06), transparent 70%);
 }
-.hero-gradient {
-  background: linear-gradient(95deg, #24603f 0%, #2f7a55 40%, #6a5fb0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.hero-floor {
+  transform: rotateX(62deg);
+  transform-origin: bottom;
+  background-image: linear-gradient(rgba(27, 42, 74, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(27, 42, 74, 0.14) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+  -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 75%);
+  animation: floor-move 4s linear infinite;
 }
+@keyframes floor-move { to { background-position: 0 56px; } }
+.hero-noise {
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.hero-mark {
+  background-image: linear-gradient(transparent 64%, rgba(198, 40, 40, 0.20) 64%, rgba(198, 40, 40, 0.20) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: mark-in 0.9s 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes mark-in { to { background-size: 100% 100%; } }
+.rules-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(60% 80% at 100% 0%, #000, transparent);
+  -webkit-mask-image: radial-gradient(60% 80% at 100% 0%, #000, transparent);
+}
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Dark look: the colour tokens are redefined inside the landing page, so every part follows. */
+.theme-dark {
+  color-scheme: dark;
+  --ink: #e8edf5;
+  --ink-2: #9aa7bd;
+  --paper: #0a0f1a;
+  --surface: #111a2b;
+  --rule: #223049;
+  --approved: #4fbf85;
+  --conditional-text: #e0a936;
+  --hold: #8c9bb8;
+  --waitlist: #a79ff0;
+  --declined: #f08a73;
+  --postal: #ef5350;
+}
+.theme-dark .btn-primary, .theme-dark .bg-ink { background-color: #f3f6f4; color: #0a0f1a; }
+.theme-dark .btn-primary:hover { background-color: #ffffff; }
+.theme-dark .hero-spot {
+  background:
+    radial-gradient(55% 55% at 50% -10%, rgba(148, 170, 214, 0.20), transparent 70%),
+    radial-gradient(30% 30% at 85% 20%, rgba(239, 83, 80, 0.10), transparent 70%);
+}
+.theme-dark .hero-floor { background-image: linear-gradient(rgba(148, 170, 214, 0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 170, 214, 0.2) 1px, transparent 1px); }
+.theme-dark .hero-noise { mix-blend-mode: screen; opacity: 0.5; }
+.theme-dark .hero-mark { background-image: linear-gradient(transparent 64%, rgba(239, 83, 80, 0.32) 64%, rgba(239, 83, 80, 0.32) 92%, transparent 92%); }
+.theme-dark .beam-border-light { background: conic-gradient(from var(--beam-angle), #223049 0deg, #223049 240deg, #ef5350 300deg, #e8edf5 330deg, #223049 360deg); }
+.theme-dark .spotlight-card::before { background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(148, 170, 214, 0.12), transparent 60%); }
+
 @property --beam-angle {
   syntax: "<angle>";
   inherits: false;
@@ -95,7 +150,7 @@ details > summary::-webkit-details-marker { display: none; }
 }
 @keyframes beam-spin { to { --beam-angle: 360deg; } }
 .beam-border-light {
-  background: conic-gradient(from var(--beam-angle), #d9e0dc 0deg, #d9e0dc 240deg, #4fbf85 290deg, #9c93e0 330deg, #d9e0dc 360deg);
+  background: conic-gradient(from var(--beam-angle), #d9e0dc 0deg, #d9e0dc 240deg, #c62828 300deg, #1b2a4a 330deg, #d9e0dc 360deg);
   animation: beam-spin 7s linear infinite;
 }
 .spotlight-card::before {
@@ -105,7 +160,7 @@ details > summary::-webkit-details-marker { display: none; }
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.3s;
-  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(79, 191, 133, 0.12), transparent 60%);
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(27, 42, 74, 0.07), transparent 60%);
 }
 .spotlight-card:hover::before { opacity: 1; }
 
@@ -119,7 +174,7 @@ details > summary::-webkit-details-marker { display: none; }
 .pin-pop { animation: pin-pop 2.4s ease-in-out infinite; }
 @keyframes tracker-fill { 0% { width: 0; } 80%, 100% { width: 100%; } }
 .tracker-fill { animation: tracker-fill 5.4s ease-in-out infinite; }
-@keyframes tracker-dot { 0%, 10% { background: transparent; border-color: #b5c0ba; } 20%, 100% { background: #2f7a55; border-color: #2f7a55; } }
+@keyframes tracker-dot { 0%, 10% { background: transparent; border-color: var(--rule); } 20%, 100% { background: var(--approved); border-color: var(--approved); } }
 .tracker-dot { animation: tracker-dot 5.4s ease-out infinite both; }
 
 /* Workspace motion. */
