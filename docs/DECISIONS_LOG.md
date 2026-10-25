@@ -44,3 +44,10 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **Repeated updates.** Saying "APP-017 has withdrawn" a second time is answered with a note ("had already withdrawn") rather than an error, so multi-part messages still apply their other parts.
 - **Enrichment in batches.** The spec asks for one enrichment call per upload. With 35 applications a single Gemini call took over 17 s and timed out, so the browser sends batches of 12 in parallel (3 calls for the stress file, up to 150 applications). Each batch is still validated, cached per file, and can never change a status.
 - **Rejected keys.** If Google rejects a key (401/403), the retry uses the other key instead of being wasted; only in that case is a third attempt allowed.
+
+## Saving (Neon)
+- **Database.** Neon project `namma-angadi` in AWS Singapore (`aws-ap-southeast-1`), the closest region to India the free plan offers. Vercel functions run in Singapore (`sin1`) too, so each save is a short hop.
+- **Partner links store a partner-only view.** The spec's `partner_links` table has only token, workspace and application. Because the engine runs in the browser, opening a partner page from the workspace would mean sending the whole file (every applicant's details) to that partner. So the link stores just what that partner may see (their decision, plan, training and message) in an extra `view` column.
+- **Change history is rebuilt from events.** Each event stores the structured updates, so reopening `/w/{id}` replays them to rebuild History and Undo. The latest overrides and settings snapshot is the source of truth if the two ever disagree.
+- **Saving stops quietly when it isn't configured.** If `DATABASE_URL` is missing, the server says so and the app stops trying; if the database fails, the chip says "Saving paused — your work is safe in this tab" and retries after 2 s, 5 s, 15 s, then every 60 s.
+- **Tested on 25 Oct 2026:** saving and reopening in a fresh browser, a deployment with a wrong `DATABASE_URL`, a simulated outage with automatic recovery, and two workspaces in parallel (`scripts/save-test.mjs`).
