@@ -3,6 +3,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { db } from "./_db.js";
 import { backupModelLabel, backupProvider, callBackup } from "./_backup.js";
+import { SYSTEM } from "./ai.js";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
 let keyCheck: { at: number; result: { key: number | string; ok: boolean; status: number; detail?: string }[] } | null = null;
@@ -51,8 +52,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const model = (process.env.GEMINI_MODELS || DEFAULT_MODELS).split(",")[0].trim();
       const result: { key: number | string; ok: boolean; status: number; detail?: string }[] = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, ...(await checkKey(k, model)) })));
       if (backup) {
-        const r = await callBackup(backup, "Reply with the JSON {\"ok\":true}.", { ping: true }, 8000);
-        result.push({ key: `backup (${backup.name}: ${r.ok ? r.model : backupModelLabel(backup)})`, ok: r.ok, status: r.ok ? 200 : r.status, ...(r.ok ? {} : { detail: r.detail }) });
+        // A real command-bar task, so this proves the backup can stand in for Gemini, not just that the key is valid.
+        const r = await callBackup(
+          backup,
+          SYSTEM.intent,
+          { message: "APP-005 ka investment ab 60 lakh hai", validAppIds: ["APP-005"], validTerritoryIds: ["TER-01"], records: [{ id: "APP-005", investmentLakh: 45 }] },
+          9000,
+        );
+        const intent = r.ok ? ((r.data as { intents?: { kind?: string; appId?: string; changes?: { investmentLakh?: number } }[] })?.intents ?? [])[0] : undefined;
+        const understood = !!intent && intent.kind === "update_app" && intent.appId === "APP-005" && intent.changes?.investmentLakh === 60;
+        result.push({
+          key: `backup (${backup.name}: ${r.ok ? r.model : backupModelLabel(backup)})`,
+          ok: r.ok && understood,
+          status: r.ok ? 200 : r.status,
+          ...(r.ok ? { detail: understood ? "understood a test message correctly" : `unexpected answer: ${JSON.stringify(r.data).slice(0, 120)}` } : { detail: r.detail }),
+        });
       }
       keyCheck = { at: Date.now(), result };
     }
