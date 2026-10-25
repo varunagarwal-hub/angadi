@@ -24,3 +24,7 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 
 ## Infrastructure
 - **Rate limits** in `api/*` are kept in memory per serverless instance, so they're approximate across Vercel instances. That's acceptable for a demo; they only protect the free AI and database quotas.
+
+## Map
+- **Basemap.** CARTO's free Positron tiles now return an "API key required" image (checked 25 Oct 2026), and since that is a valid image, a tile-error fallback can't catch it. The map uses Esri's free World Light Gray Canvas instead (a similar quiet, light basemap, no key), with attribution, and falls back to OpenStreetMap standard tiles if tiles fail to load.
+- **Pins without reliable coordinates** (quality "low" in `pincodes.json`) are drawn on a small ring around their city centre and labelled "Location approximate". They're never used for distance rules.

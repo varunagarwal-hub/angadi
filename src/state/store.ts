@@ -109,7 +109,7 @@ export const useStore = create<State>()(
       error: null,
       history: [],
       selectedId: null,
-      centerTab: "territories",
+      centerTab: "map",
       dossierTab: "why",
       dossierOpen: false,
       search: "",

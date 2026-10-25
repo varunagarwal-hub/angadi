@@ -124,7 +124,7 @@ export function Sheet({
   if (!open) return null;
   const pos = side === "full" ? "inset-0" : side === "right" ? `top-0 right-0 bottom-0 ${width} border-l` : `top-0 left-0 bottom-0 ${width} border-r`;
   return (
-    <div className="fixed inset-0 z-[1000]">
+    <div className="fixed inset-0 z-[2000]">
       {side !== "full" && <div className="absolute inset-0 bg-[#1B2A4A33]" onClick={onClose} aria-hidden="true" />}
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className={`absolute ${pos} bg-surface border-rule flex flex-col outline-none`}>
         <div className="flex items-center justify-between h-14 px-4 border-b border-rule shrink-0">

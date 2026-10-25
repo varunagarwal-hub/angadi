@@ -56,3 +56,12 @@
 }
 
 details > summary::-webkit-details-marker { display: none; }
+
+@keyframes shk-drop {
+  0% { transform: translateY(-14px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.leaflet-container { font-family: "Instrument Sans", system-ui, sans-serif; }
+.leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 8px 30px rgba(27, 42, 74, 0.14); }
+.leaflet-popup-content { margin: 12px 14px; }
+.leaflet-control-attribution { font-size: 10px; }

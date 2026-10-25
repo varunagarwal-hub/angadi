@@ -4,6 +4,7 @@ import { Processing } from "./components/Processing";
 import { ErrorScreen } from "./components/ErrorScreen";
 import { Banner, Workspace } from "./components/Workspace";
 import { useStore } from "./state/store";
+import { MapView } from "./components/MapView";
 
 export default function App() {
   return (
@@ -72,7 +73,7 @@ function WorkspaceScreen() {
 
   return (
     <Workspace
-      map={<div className="h-full flex items-center justify-center text-sm text-ink-2 p-8 text-center">The map arrives in the next phase. Use the Territories tab for now.</div>}
+      map={<MapView />}
       commandBar={<CommandBarStub />}
       onExport={() => alert("Export arrives in Phase 8.")}
       onUndo={() => undo()}

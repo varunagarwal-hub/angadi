@@ -1,0 +1,292 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MapContainer, TileLayer, Polygon, Circle, Marker, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import { useStore } from "../state/store";
+import { displayCoord } from "../engine/geo";
+import { PinBox } from "./PinBox";
+import { STATUS_META, StatusChip } from "./StatusChip";
+import { useReducedMotionPref } from "./ui";
+import type { EngineResult, Status } from "../engine/types";
+
+type LatLng = [number, number];
+
+// CARTO now requires an API key, so the quiet light basemap comes from Esri's free Light Gray Canvas (see DECISIONS_LOG).
+const TILES = {
+  primary: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
+    maxZoom: 16,
+  },
+  osm: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
+    maxZoom: 19,
+  },
+};
+
+/** Monotone chain convex hull. */
+function hull(points: LatLng[]): LatLng[] {
+  const pts = [...points].sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  if (pts.length < 3) return pts;
+  const cross = (o: LatLng, a: LatLng, b: LatLng) => (a[1] - o[1]) * (b[0] - o[0]) - (a[0] - o[0]) * (b[1] - o[1]);
+  const lower: LatLng[] = [];
+  for (const p of pts) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+    lower.push(p);
+  }
+  const upper: LatLng[] = [];
+  for (const p of [...pts].reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+    upper.push(p);
+  }
+  return [...lower.slice(0, -1), ...upper.slice(0, -1)];
+}
+
+/** Push hull points outward a little so markers on the edge sit inside the shape. */
+function pad(points: LatLng[], by = 0.006): LatLng[] {
+  const c: LatLng = [points.reduce((s, p) => s + p[0], 0) / points.length, points.reduce((s, p) => s + p[1], 0) / points.length];
+  return points.map((p) => {
+    const dx = p[0] - c[0];
+    const dy = p[1] - c[1];
+    const len = Math.hypot(dx, dy) || 1;
+    return [p[0] + (dx / len) * by, p[1] + (dy / len) * by];
+  });
+}
+
+interface AppPoint {
+  id: string;
+  status: Status;
+  pos: LatLng;
+  pin: string;
+  approx: boolean;
+  rank: number;
+}
+
+function buildPoints(result: EngineResult) {
+  const terShapes = result.territories.map((t) => {
+    const ter = result.territoryById[t.id];
+    const pts = ter.pins.map((p) => {
+      const c = displayCoord(p, ter.city);
+      return [c.lat, c.lng] as LatLng;
+    });
+    return { id: t.id, city: ter.city, pts };
+  });
+  const stores = result.stores.map((s) => {
+    const c = displayCoord(s.pin, s.city);
+    return { store: s, pos: [c.lat, c.lng] as LatLng };
+  });
+  // Applications: own or assigned pin. Several on one pin are spread a little so each stays clickable.
+  const byPin = new Map<string, string[]>();
+  for (const id of result.appOrder) {
+    const d = result.decisions[id];
+    const pin = d.assignedPin ?? result.applications[id].pin;
+    if (!pin) continue;
+    byPin.set(pin, [...(byPin.get(pin) ?? []), id]);
+  }
+  const apps: AppPoint[] = [];
+  for (const [pin, ids] of byPin) {
+    const first = result.applications[ids[0]];
+    const c = displayCoord(pin, first.city);
+    const onStore = result.stores.some((s) => s.pin === pin);
+    ids.forEach((id, i) => {
+      const n = ids.length + (onStore ? 1 : 0);
+      const k = i + (onStore ? 1 : 0);
+      const angle = (2 * Math.PI * k) / Math.max(1, n);
+      const r = n > 1 ? 0.0022 : 0;
+      const d = result.decisions[id];
+      apps.push({
+        id,
+        status: d.status,
+        pos: [c.lat + r * Math.sin(angle), c.lng + r * Math.cos(angle)],
+        pin,
+        approx: c.approx,
+        rank: d.order ?? 999,
+      });
+    });
+  }
+  // Competitor lines: applicants who asked for the same pin.
+  const lines: { pin: string; pts: LatLng[] }[] = [];
+  const asked = new Map<string, string[]>();
+  for (const id of result.appOrder) {
+    const pin = result.applications[id].pin;
+    if (pin) asked.set(pin, [...(asked.get(pin) ?? []), id]);
+  }
+  for (const [pin, ids] of asked) {
+    if (ids.length < 2) continue;
+    const pts = ids.map((id) => apps.find((a) => a.id === id)?.pos).filter((p): p is LatLng => !!p);
+    if (pts.length >= 2) lines.push({ pin, pts });
+  }
+  return { terShapes, stores, apps, lines };
+}
+
+function appIcon(status: Status, selected: boolean, delayMs: number | null) {
+  const M = STATUS_META[status];
+  const size = selected ? 18 : 13;
+  const anim = delayMs !== null ? `animation: shk-drop 420ms ease-out ${delayMs}ms both;` : "";
+  return L.divIcon({
+    className: "",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<span style="display:block;width:${size}px;height:${size}px;border-radius:50%;background:${M.color};border:2px solid #fff;box-shadow:0 0 0 ${selected ? 2 : 1}px ${selected ? "#1B2A4A" : "rgba(27,42,74,.35)"};${anim}"></span>`,
+  });
+}
+
+const storeIcon = L.divIcon({
+  className: "",
+  iconSize: [14, 14],
+  iconAnchor: [7, 7],
+  html: `<span style="display:block;width:14px;height:14px;background:#C62828;border:2px solid #fff;box-shadow:0 0 0 1px #C62828;border-radius:2px"></span>`,
+});
+
+function FitBounds({ points, focus }: { points: LatLng[]; focus: LatLng[] | null }) {
+  const map = useMap();
+  const first = useRef(true);
+  useEffect(() => {
+    const target = focus && focus.length ? focus : points;
+    if (!target.length) return;
+    const b = L.latLngBounds(target.map((p) => L.latLng(p[0], p[1])));
+    map.fitBounds(b.pad(focus ? 0.35 : 0.08), { animate: !first.current, maxZoom: focus ? 13 : 9 });
+    first.current = false;
+  }, [map, points, focus]);
+  return null;
+}
+
+export function MapView() {
+  const result = useStore((s) => s.result)!;
+  const selectedId = useStore((s) => s.selectedId);
+  const select = useStore((s) => s.select);
+  const playedIntro = useRef(false);
+  const reduced = useReducedMotionPref();
+  const [tiles, setTiles] = useState<"primary" | "osm">("primary");
+  const errors = useRef(0);
+  const { terShapes, stores, apps, lines } = useMemo(() => buildPoints(result), [result]);
+
+  const all = useMemo(() => [...stores.map((s) => s.pos), ...apps.map((a) => a.pos)], [stores, apps]);
+  const sel = selectedId ? result.decisions[selectedId] : null;
+  const selCity = sel ? result.applications[sel.appId].city : null;
+  const focus = useMemo(() => {
+    if (!sel) return null;
+    const terIds = sel.territoryId ? [sel.territoryId] : sel.territoryIds;
+    const pts = terShapes.filter((t) => terIds.includes(t.id) || (!terIds.length && t.city === selCity)).flatMap((t) => t.pts);
+    const own = apps.find((a) => a.id === sel.appId);
+    if (own) pts.push(own.pos);
+    return pts.length ? pts : null;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel?.appId, sel?.territoryId, terShapes, apps]);
+
+  const intro = !playedIntro.current && !reduced;
+  useEffect(() => {
+    playedIntro.current = true;
+  }, []);
+
+  return (
+    <div className="relative h-full isolate">
+      <MapContainer center={[13.5, 76.4]} zoom={7} className="h-full w-full" style={{ background: "#EEF2EF" }} zoomControl>
+        <TileLayer
+          key={tiles}
+          url={TILES[tiles].url}
+          attribution={TILES[tiles].attribution}
+          maxZoom={TILES[tiles].maxZoom}
+          eventHandlers={{
+            tileerror: () => {
+              errors.current += 1;
+              if (errors.current > 6 && tiles === "primary") setTiles("osm");
+            },
+          }}
+        />
+        <FitBounds points={all} focus={focus} />
+        {terShapes.map((t) => {
+          const isSel = !!sel && (sel.territoryId === t.id || (!sel.territoryId && sel.territoryIds.includes(t.id)));
+          const style = { color: "#1B2A4A", weight: isSel ? 2 : 1, opacity: isSel ? 0.8 : 0.45, fillColor: "#1B2A4A", fillOpacity: isSel ? 0.07 : 0.035, dashArray: isSel ? undefined : "4 4" };
+          if (t.pts.length >= 3) {
+            return (
+              <Polygon key={t.id} positions={pad(hull(t.pts))} pathOptions={style}>
+                <Tooltip sticky>{t.id}</Tooltip>
+              </Polygon>
+            );
+          }
+          const c: LatLng = [t.pts.reduce((s, p) => s + p[0], 0) / t.pts.length, t.pts.reduce((s, p) => s + p[1], 0) / t.pts.length];
+          return (
+            <Circle key={t.id} center={c} radius={1500} pathOptions={style}>
+              <Tooltip sticky>{t.id}</Tooltip>
+            </Circle>
+          );
+        })}
+        {lines.map((l) => (
+          <Polyline key={l.pin} positions={l.pts} pathOptions={{ color: "#1B2A4A", weight: 1.5, dashArray: "3 4", opacity: 0.7 }}>
+            <Tooltip sticky>Competing for pin {l.pin}</Tooltip>
+          </Polyline>
+        ))}
+        {stores.map(({ store, pos }) => (
+          <Marker key={store.id} position={pos} icon={storeIcon} keyboard={false}>
+            <Popup>
+              <div className="font-sans text-ink">
+                <p className="font-semibold">Our store {store.id}</p>
+                <p className="text-xs text-ink-2 mb-2">
+                  {store.city}
+                  {store.opened ? `, opened ${store.opened}` : ""}
+                </p>
+                <PinBox pin={store.pin} size="sm" color="var(--postal)" fill="rgba(198,40,40,0.08)" />
+                <p className="text-xs text-ink-2 mt-2">No new store can open in this pin.</p>
+              </div>
+            </Popup>
+          </Marker>
+        ))}
+        {[...apps]
+          .sort((a, b) => Number(a.id === selectedId) - Number(b.id === selectedId))
+          .map((a) => {
+            const d = result.decisions[a.id];
+            return (
+              <Marker
+                key={a.id}
+                position={a.pos}
+                icon={appIcon(a.status, a.id === selectedId, intro ? Math.min(a.rank, 60) * 35 : null)}
+                eventHandlers={{ click: () => select(a.id, { open: true }) }}
+                title={`${d.name} (${a.id}), ${d.status}`}
+                alt={`${d.name}, ${d.status}`}
+                zIndexOffset={a.id === selectedId ? 1000 : 0}
+              >
+                <Popup>
+                  <div className="font-sans text-ink min-w-[200px]">
+                    <p className="font-semibold">
+                      {d.name} <span className="text-ink-2 font-normal text-xs">{a.id}</span>
+                    </p>
+                    <div className="my-2">
+                      <StatusChip status={d.status} size="sm" />
+                    </div>
+                    <PinBox pin={a.pin} size="sm" color={d.assignedPin ? STATUS_META[d.status].text : "var(--ink-2)"} dashed={!d.assignedPin} />
+                    <p className="text-xs text-ink-2 mt-2">
+                      {d.assignedPin ? `${d.relocated ? "New pin" : "Pin"} in ${d.territoryId}` : "Requested pin"}, score {d.score}
+                      {a.approx ? ". Location approximate." : "."}
+                    </p>
+                  </div>
+                </Popup>
+              </Marker>
+            );
+          })}
+      </MapContainer>
+      <MapLegend />
+    </div>
+  );
+}
+
+function MapLegend() {
+  const statuses: Status[] = ["Approved", "Conditional", "On hold", "Waitlisted", "Declined"];
+  return (
+    <div className="absolute left-3 bottom-6 z-[500] panel px-3 py-2 text-xs space-y-1 shadow-sm">
+      <p className="flex items-center gap-2">
+        <span className="w-3 h-3 rounded-[2px] bg-postal inline-block" aria-hidden="true" /> Existing store
+      </p>
+      {statuses.map((s) => (
+        <p key={s} className="flex items-center gap-2">
+          <span className="w-3 h-3 rounded-full inline-block border-2 border-white" style={{ background: STATUS_META[s].color, boxShadow: "0 0 0 1px rgba(27,42,74,.35)" }} aria-hidden="true" />
+          {s}
+        </p>
+      ))}
+      <p className="flex items-center gap-2">
+        <span className="w-3 border-t border-dashed border-ink inline-block" aria-hidden="true" /> Same pin wanted
+      </p>
+    </div>
+  );
+}
