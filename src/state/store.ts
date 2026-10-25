@@ -283,7 +283,7 @@ export const useStore = create<State>()(
       },
     }),
     {
-      name: "shaakhe-workspace",
+      name: "pinwise-workspace",
       version: 1,
       storage: createJSONStorage(() => {
         try {

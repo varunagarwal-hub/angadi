@@ -38,7 +38,6 @@ export function Landing({
       <header className="border-b border-rule">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-14 flex items-center justify-between">
           <Wordmark />
-          <span className="text-sm text-ink-2 hidden sm:block">Franchise expansion desk</span>
         </div>
       </header>
 
@@ -49,7 +48,7 @@ export function Landing({
               Turn franchise applications into decided, ready-to-open stores.
             </h1>
             <p className="mt-5 text-ink-2 max-w-[52ch]">
-              Shaakhe checks every application, places stores pin by pin across your territories, and explains each decision so
+              PinWise checks every application, places stores pin by pin across your territories, and explains each decision so
               your expansion team can act on it the same day.
             </p>
             <ol className="mt-10 space-y-6 max-w-[54ch]">
@@ -180,7 +179,7 @@ function Stamp() {
       style={{ border: "1.5px dashed var(--postal)" }}
       aria-hidden="true"
     >
-      <span className="font-kn text-[15px] leading-none text-postal font-semibold">ಶಾಖೆ</span>
+      <span className="font-display text-[12px] leading-none text-postal font-bold tracking-tight">PinWise</span>
       <span className="text-[9px] mt-1 text-postal tracking-wide">Karnataka</span>
     </div>
   );

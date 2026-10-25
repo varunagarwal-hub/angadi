@@ -1,4 +1,4 @@
-// Core types for the Shaakhe decision engine. Pure data, no React.
+// Core types for the PinWise decision engine. Pure data, no React.
 
 export type Status = "Approved" | "Conditional" | "On hold" | "Waitlisted" | "Declined";
 export const STATUSES: Status[] = ["Approved", "Conditional", "On hold", "Waitlisted", "Declined"];
