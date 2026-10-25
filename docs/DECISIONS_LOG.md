@@ -33,3 +33,12 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **Messages are built from facts, not translated sentences.** Each Kannada and Hindi message is assembled from the decision's codes, pins, amounts and dates, using templates written for each language. Free-text reasons from the engine (which are English) never appear inside a Kannada or Hindi message, so there's no half-translated text.
 - **Decision words in Kannada and Hindi messages** carry the English word in brackets, for example "ಅನುಮೋದನೆಗೊಂಡಿದೆ (Approved)", so a message can always be checked against the decision, and so AI-polished text can be validated (it must contain the application ID and the decision word).
 - **Dates in messages** use the partner's language (for example "ನವೆಂಬರ್ 8, 2026", "8 नवंबर 2026"); city names use the local script.
+
+## AI and the command bar
+- **Rules first, AI second.** Every message goes through the rules parser (`src/engine/intent.ts`). The AI intent parser is asked only when the rules aren't sure, and its output must pass a zod schema and is converted into the same intents. All 22 judge-simulation prompts are handled by the rules alone (tested in `judge.test.ts`), so the demo works identically with AI off.
+- **Models.** Checked on 25 Oct 2026: the current stable models are `gemini-3.8-flash` and `gemini-3.5-flash-lite`; that is the default `GEMINI_MODELS`. Free-tier limits are only shown per account in AI Studio.
+- **Timeouts.** The spec's 12 s budget is split across the first attempt and the one retry (5.5 s each for chat tasks), so the whole round trip stays under 12 s. The one background enrichment call per upload gets 11 s per attempt and never blocks the screen.
+- **Schema fallback.** If Gemini rejects the response schema (HTTP 400), the retry is sent without it; zod validation in the browser still guards the output.
+- **AI prose** is shown only if every ID and number in it appears in the decision data and it contains the decision word; otherwise it's dropped silently.
+- **Manager confirmations.** Messages like "APP-033 confirms she will stay in Mysuru" mark the matching contradiction as resolved (stored as an override and logged), instead of editing the applicant's notes.
+- **Repeated updates.** Saying "APP-017 has withdrawn" a second time is answered with a note ("had already withdrawn") rather than an error, so multi-part messages still apply their other parts.
