@@ -1,6 +1,6 @@
 # CLAUDE.md — working rules for this repo
 
-You are building **PinWise**, a hackathon MVP for "Case 1: Franchise Partner Acquisition, Geo-Selection & Onboarding". The full spec is in `docs/SPEC.md`. Read it fully before any work, and re-read the relevant section before each phase. The original brief PDFs, if present, are in `docs/`.
+You are building **Angadi**, a hackathon MVP for "Case 1: Franchise Partner Acquisition, Geo-Selection & Onboarding". The full spec is in `docs/SPEC.md`. Read it fully before any work, and re-read the relevant section before each phase. The original brief PDFs, if present, are in `docs/`.
 
 The team building this cannot write JavaScript. You own all code, setup, testing and debugging. Explain what you did in plain language at the end of each phase, and tell them exactly what to check in the browser.
 

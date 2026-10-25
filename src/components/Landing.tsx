@@ -48,7 +48,7 @@ export function Landing({
               Turn franchise applications into decided, ready-to-open stores.
             </h1>
             <p className="mt-5 text-ink-2 max-w-[52ch]">
-              PinWise checks every application, places stores pin by pin across your territories, and explains each decision so
+              Angadi checks every application, places stores pin by pin across your territories, and explains each decision so
               your expansion team can act on it the same day.
             </p>
             <ol className="mt-10 space-y-6 max-w-[54ch]">
@@ -179,7 +179,7 @@ function Stamp() {
       style={{ border: "1.5px dashed var(--postal)" }}
       aria-hidden="true"
     >
-      <span className="font-display text-[12px] leading-none text-postal font-bold tracking-tight">PinWise</span>
+      <span className="font-kn text-[15px] leading-none text-postal font-semibold" lang="kn">ಅಂಗಡಿ</span>
       <span className="text-[9px] mt-1 text-postal tracking-wide">Karnataka</span>
     </div>
   );

@@ -283,7 +283,7 @@ export const useStore = create<State>()(
       },
     }),
     {
-      name: "pinwise-workspace",
+      name: "angadi-workspace",
       version: 1,
       storage: createJSONStorage(() => {
         try {
