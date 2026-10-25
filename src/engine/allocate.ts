@@ -181,14 +181,14 @@ function allocateOnce(
     let pin = lock.pin ?? c.pin;
     if (lock.pin) {
       if (!ter.pins.includes(lock.pin)) {
-        refused.push({ appId: c.id, reason: `Pin ${lock.pin} isn't in ${tid}. Free pins there: ${bestFreePins(ter, taken, 4).join(", ") || "none"}.` });
+        refused.push({ appId: c.id, reason: `Pin ${lock.pin} isn't in ${tid}. Free pins there: {FREE:${tid}}.` });
         continue;
       }
       if (taken.has(lock.pin)) {
         const holder = taken.get(lock.pin)!;
         refused.push({
           appId: c.id,
-          reason: `Pin ${lock.pin} already has ${storePins.has(lock.pin) ? `our store ${holder}` : `${holder} placed there by a manager`}, and we never open two stores in one pin. Free pins in ${tid}: ${bestFreePins(ter, taken, 4).join(", ") || "none"}.`,
+          reason: `Pin ${lock.pin} already has ${storePins.has(lock.pin) ? `our store ${holder}` : `${holder} placed there by a manager`}, and we never open two stores in one pin. Free pins in ${tid}: {FREE:${tid}}.`,
         });
         continue;
       }
@@ -260,5 +260,12 @@ function allocateOnce(
     }
   }
 
+  // Free pins in refusal messages reflect the final allocation, not the moment the override was checked.
+  for (const r of refused) {
+    r.reason = r.reason.replace(/\{FREE:([^}]+)\}/g, (_, tid: string) => {
+      const free = terById[tid] ? bestFreePins(terById[tid], taken, 4) : [];
+      return free.length ? free.join(", ") : "none right now";
+    });
+  }
   return { order: sorted.map((c) => c.id), placements, waiting, remaining, placedBy, taken, refused, overlapMoves: {} };
 }

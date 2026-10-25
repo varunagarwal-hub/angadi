@@ -278,11 +278,9 @@ export function buildDecision(ctx: DecideContext, appId: string): Decision {
     }
     if (ctx.relocating.has(appId) && app.pin) {
       const store = ctx.storeByPin.get(app.pin);
-      reasons.splice(1, 0, {
-        code: "RELOCATE_NEEDED",
-        text: `${fn}'s own pin ${app.pin} already has our store ${store?.id ?? ""}, so ${fn} would need a space in another pin. That lowers the site score to ${s.pillars.find((p) => p.key === "site")!.points} of 25.`,
-        severity: "outcome",
-      });
+      const text = `${fn}'s own pin ${app.pin} already has our store ${store?.id ?? ""}, so ${fn} would need a space in another pin. That lowers the site score to ${s.pillars.find((p) => p.key === "site")!.points} of 25.`;
+      reasons.splice(1, 0, { code: "RELOCATE_NEEDED", text, severity: "outcome" });
+      summary = `${summary} ${text}`;
     }
     const pending = c.issues.filter((i) => i.severity === "condition" && i.fix);
     if (pending.length) {

@@ -1,0 +1,296 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUp, CornerDownLeft, Loader2, Sparkles, Undo2, X, ChevronDown, ChevronUp, Info, AlertTriangle, Eye, Check } from "lucide-react";
+import { useStore } from "../state/store";
+import { parseMessage, type Intent } from "../engine/intent";
+import { respond, suggestions, type Card } from "../commands/respond";
+import { aiIntents, aiProse } from "../ai/bridge";
+import { aiAvailable, useAi } from "../ai/client";
+import { StatusChange } from "./StatusChange";
+
+export function CommandBar() {
+  const result = useStore((s) => s.result)!;
+  const select = useStore((s) => s.select);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [cards, setCards] = useState<Card[]>([]);
+  const [open, setOpen] = useState(false);
+  const aiStatus = useAi((s) => s.status);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const chips = useMemo(() => suggestions(result), [result]);
+
+  async function send(raw: string) {
+    const message = raw.trim().slice(0, 1000);
+    if (!message || busy) return;
+    setBusy(true);
+    setText("");
+    try {
+      const s = useStore.getState();
+      const r = s.result!;
+      let { intents, confidence } = parseMessage(message, r);
+      let source: Card["source"] = "rules";
+      if (confidence === "low" && aiAvailable()) {
+        const ai = await aiIntents(message, r);
+        if (ai) {
+          intents = ai;
+          source = "ai";
+        }
+      }
+      const card = respond(message, intents, { result: r, config: s.config, apply: s.apply, preview: s.preview, undo: s.undo });
+      card.source = source;
+      setCards((c) => [card, ...c].slice(0, 12));
+      setOpen(true);
+      const first = card.openIds?.[0];
+      if (first && useStore.getState().result?.decisions[first]) select(first, { open: false });
+      // Optional two-sentence AI summary for explanations, grounded in the decision data.
+      if (intents.length === 1 && intents[0].kind === "explain" && aiAvailable()) {
+        const appId = (intents[0] as Extract<Intent, { kind: "explain" }>).appId;
+        const d = useStore.getState().result?.decisions[appId];
+        if (d) {
+          aiProse(d, useStore.getState().result!).then((prose) => {
+            if (prose) setCards((cs) => cs.map((x) => (x.id === card.id ? { ...x, prose } : x)));
+          });
+        }
+      }
+    } catch (e) {
+      console.error(e);
+      setCards((c) => [
+        { id: Date.now(), message, tone: "error", title: "Something went wrong", paragraphs: ["That message couldn't be handled. Nothing was changed."], source: "rules" },
+        ...c,
+      ]);
+      setOpen(true);
+    } finally {
+      setBusy(false);
+      setTimeout(() => inputRef.current?.focus(), 0);
+    }
+  }
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open && document.activeElement === inputRef.current) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const latest = cards[0];
+  return (
+    <div className="relative">
+      {open && latest && (
+        <div className="absolute left-0 right-0 bottom-full z-[700] max-h-[min(60vh,560px)] overflow-y-auto bg-surface border-t border-rule shadow-[0_-12px_30px_rgba(27,42,74,0.10)]" role="region" aria-label="Answer" aria-live="polite">
+          <div className="max-w-[820px] mx-auto px-4 lg:px-5 py-4">
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-xs text-ink-2 truncate">You asked: “{latest.message}”</p>
+              <button className="p-1 -mr-1 text-ink-2 hover:text-ink shrink-0" onClick={() => setOpen(false)} aria-label="Close answer">
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+            <CardView card={latest} onSend={send} />
+            {cards.length > 1 && <Earlier cards={cards.slice(1)} />}
+          </div>
+        </div>
+      )}
+      <form
+        className="px-4 lg:px-5 py-2.5 flex items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          send(text);
+        }}
+      >
+        <span className="hidden md:inline text-[11px] text-ink-2 border border-rule rounded px-1.5 py-0.5 shrink-0" aria-hidden="true">
+          Ctrl K
+        </span>
+        <label className="sr-only" htmlFor="command-input">
+          Ask about a decision or tell me something new
+        </label>
+        <input
+          id="command-input"
+          ref={inputRef}
+          value={text}
+          onChange={(e) => setText(e.target.value.slice(0, 1000))}
+          onFocus={() => cards.length && setOpen(true)}
+          placeholder="Ask about a decision or tell me something new…"
+          autoComplete="off"
+          className="flex-1 min-w-0 h-10 px-3 rounded-ctl border border-rule bg-paper text-[15px] placeholder:text-[#8A95AB] focus:outline-none focus:border-ink focus:bg-surface"
+        />
+        {cards.length > 0 && !open && (
+          <button type="button" className="btn-ghost px-2" onClick={() => setOpen(true)} aria-label="Show the last answer">
+            <ChevronUp size={17} aria-hidden="true" />
+          </button>
+        )}
+        <button type="submit" className="btn-primary w-10 px-0 shrink-0" disabled={busy || !text.trim()} aria-label="Send">
+          {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
+        </button>
+      </form>
+      <div className="px-4 lg:px-5 pb-2.5 -mt-0.5 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        {aiStatus === "off" && (
+          <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-ink-2 bg-[#1B2A4A0A] rounded-ctl px-2 h-6" title="Answers come from the rules engine. Messy phrasing may need rewording.">
+            AI assist offline — rules engine running
+          </span>
+        )}
+        {chips.map((c) => (
+          <button key={c} type="button" onClick={() => send(c)} disabled={busy} className="shrink-0 h-7 px-2.5 rounded-full border border-rule text-[13px] text-ink-2 hover:text-ink hover:border-ink-2 bg-surface">
+            {c}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const TONE_ICON = {
+  answer: Info,
+  update: Check,
+  preview: Eye,
+  error: AlertTriangle,
+  clarify: Info,
+};
+
+function CardView({ card, onSend }: { card: Card; onSend: (m: string) => void }) {
+  const select = useStore((s) => s.select);
+  const apply = useStore((s) => s.apply);
+  const history = useStore((s) => s.history);
+  const result = useStore((s) => s.result)!;
+  const [applied, setApplied] = useState(false);
+  const Icon = TONE_ICON[card.tone];
+  const canUndo = card.undo && history.length > 0 && history[history.length - 1].message === card.message;
+  return (
+    <div className="mt-2">
+      <div className="flex items-start gap-2">
+        <Icon size={18} className={`mt-1 shrink-0 ${card.tone === "error" ? "text-declined" : card.tone === "update" ? "text-approved" : card.tone === "preview" ? "text-waitlist" : "text-ink-2"}`} aria-hidden="true" />
+        <h3 className="font-display text-lg font-semibold leading-snug">{card.title}</h3>
+      </div>
+      <div className="mt-2 space-y-2 text-[15px] max-w-[72ch]">
+        {card.prose && (
+          <p className="flex gap-2 text-ink-2 italic">
+            <Sparkles size={14} className="mt-1 shrink-0 text-waitlist" aria-hidden="true" />
+            <span>{card.prose}</span>
+          </p>
+        )}
+        {card.paragraphs.map((p, i) => (
+          <p key={i}>{p}</p>
+        ))}
+      </div>
+      {card.bullets && card.bullets.length > 0 && (
+        <div className="mt-3">
+          {card.bulletsTitle && <p className="text-sm font-semibold mb-1">{card.bulletsTitle}</p>}
+          <ul className="space-y-1.5 text-sm">
+            {card.bullets.map((b, i) => (
+              <li key={i} className="flex gap-2">
+                <span className="text-ink-2" aria-hidden="true">
+                  –
+                </span>
+                {b.appId && result.decisions[b.appId] ? (
+                  <button className="text-left hover:underline" onClick={() => select(b.appId!, { open: true, tab: "why" })}>
+                    {b.text}
+                  </button>
+                ) : (
+                  <span>{b.text}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {card.table && (
+        <div className="mt-3 overflow-x-auto">
+          <table className="text-sm min-w-[360px]">
+            <thead>
+              <tr className="text-left text-xs text-ink-2 border-b border-rule">
+                {card.table.headers.map((h, i) => (
+                  <th key={i} className="font-medium py-1.5 pr-6">
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {card.table.rows.map((row, i) => (
+                <tr key={i} className="border-b border-rule last:border-b-0">
+                  {row.map((c, j) => (
+                    <td key={j} className={`py-1.5 pr-6 ${j === 0 ? "text-ink-2" : "tabular"}`}>
+                      {c}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {card.notes && card.notes.length > 0 && (
+        <div className="mt-3 text-sm">
+          <p className="font-semibold mb-1">{card.tone === "preview" ? "What we tried" : "What changed in the data"}</p>
+          <ul className="space-y-0.5 text-ink-2">
+            {card.notes.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {card.changes && card.changes.length > 0 && (
+        <div className="mt-3">
+          <p className="text-sm font-semibold mb-1">{card.tone === "preview" ? "Would also change" : "Other decisions that changed"}</p>
+          <ul className="space-y-1.5">
+            {card.changes.map((c) => (
+              <li key={c.appId}>
+                <StatusChange c={c} onOpen={result.decisions[c.appId] ? () => select(c.appId, { open: true, tab: "why" }) : undefined} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        {canUndo && (
+          <button className="btn-secondary btn-sm" onClick={() => onSend("Undo")}>
+            <Undo2 size={14} aria-hidden="true" /> Undo
+          </button>
+        )}
+        {card.applyUpdates && !applied && (
+          <button
+            className="btn-primary btn-sm"
+            onClick={() => {
+              apply(card.applyUpdates!, card.message.replace(/^what if\s*/i, "").replace(/\?$/, ""), "update");
+              setApplied(true);
+            }}
+          >
+            Apply this change
+          </button>
+        )}
+        {applied && <span className="text-sm text-approved inline-flex items-center gap-1">Applied and logged in History</span>}
+        {(card.openIds ?? []).slice(0, 3).map((id) =>
+          result.decisions[id] ? (
+            <button key={id} className="btn-ghost btn-sm" onClick={() => select(id, { open: true, tab: "why" })}>
+              <CornerDownLeft size={14} aria-hidden="true" /> Open {id}
+            </button>
+          ) : null,
+        )}
+        {(card.suggestions ?? []).map((s) => (
+          <button key={s} className="btn-secondary btn-sm" onClick={() => onSend(s)}>
+            {s}
+          </button>
+        ))}
+      </div>
+      <p className="mt-3 text-[11px] text-ink-2">{card.source === "ai" ? "Understood with AI help. The decision itself comes from the rules." : "Answered by the rules engine."}</p>
+    </div>
+  );
+}
+
+function Earlier({ cards }: { cards: Card[] }) {
+  const [show, setShow] = useState(false);
+  return (
+    <div className="mt-5 border-t border-rule pt-3">
+      <button className="text-xs text-ink-2 inline-flex items-center gap-1" onClick={() => setShow((v) => !v)} aria-expanded={show}>
+        {show ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />} Earlier in this session ({cards.length})
+      </button>
+      {show && (
+        <ul className="mt-2 space-y-2">
+          {cards.map((c) => (
+            <li key={c.id} className="text-sm">
+              <span className="text-ink-2">“{c.message}”</span> <span>{c.title}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

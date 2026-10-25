@@ -96,14 +96,12 @@ export function runEngine(input: EngineInput, opts: RunOptions): EngineResult {
 
   // 1. Validate.
   let checkedList = validateAll(apps, config, today, opts.ai ?? {});
-  if (opts.hypothetical?.length) {
-    checkedList = checkedList.map((c) => {
-      const h = opts.hypothetical!.find((x) => x.appId === c.app.id);
-      if (!h?.ignore?.length) return c;
-      const issues = c.issues.filter((i) => !h.ignore!.includes(i.code));
-      return { ...c, issues, verdict: recomputeVerdict(issues) };
-    });
-  }
+  checkedList = checkedList.map((c) => {
+    const ignore = [...(ov.resolved?.[c.app.id] ?? []), ...(opts.hypothetical?.find((x) => x.appId === c.app.id)?.ignore ?? [])];
+    if (!ignore.length) return c;
+    const issues = c.issues.filter((i) => !ignore.includes(i.code));
+    return { ...c, issues, verdict: recomputeVerdict(issues) };
+  });
   const checked: Record<string, Checked> = Object.fromEntries(checkedList.map((c) => [c.app.id, c]));
 
   // 2. Territory membership and manager decisions.

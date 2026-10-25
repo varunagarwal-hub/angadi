@@ -1,10 +1,13 @@
-import { Component, useState, type ReactNode } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import { Landing } from "./components/Landing";
 import { Processing } from "./components/Processing";
 import { ErrorScreen } from "./components/ErrorScreen";
 import { Banner, Workspace } from "./components/Workspace";
 import { useStore } from "./state/store";
 import { MapView } from "./components/MapView";
+import { CommandBar } from "./components/CommandBar";
+import { aiAvailable, checkHealth } from "./ai/client";
+import { enrich } from "./ai/bridge";
 import { MessageTab, PlanTab, TrainingTab } from "./components/PlanTabs";
 
 export default function App() {
@@ -50,6 +53,21 @@ function WorkspaceScreen() {
   const apply = useStore((s) => s.apply);
   const undo = useStore((s) => s.undo);
   const ex = input.exampleApplication;
+  const setAi = useStore((s) => s.setAi);
+
+  // Check whether AI is available, then run one batched enrichment for this upload (never blocks the UI).
+  useEffect(() => {
+    let cancelled = false;
+    checkHealth().then(async () => {
+      const s = useStore.getState();
+      if (cancelled || !aiAvailable() || !s.input || Object.keys(s.ai).length) return;
+      const signals = await enrich([...s.input.applications, ...s.overrides.addedApps]);
+      if (!cancelled && signals) setAi(signals);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [input, setAi]);
 
   const banners =
     ex && !dismissed ? (
@@ -76,25 +94,11 @@ function WorkspaceScreen() {
     <Workspace
       map={<MapView />}
       dossierTabs={{ plan: (d) => <PlanTab d={d} />, training: (d) => <TrainingTab d={d} />, message: (d) => <MessageTab d={d} /> }}
-      commandBar={<CommandBarStub />}
+      commandBar={<CommandBar />}
       onExport={() => alert("Export arrives in Phase 8.")}
       onUndo={() => undo()}
       banners={banners}
     />
-  );
-}
-
-function CommandBarStub() {
-  return (
-    <div className="px-4 lg:px-5 py-2.5 flex items-center gap-3">
-      <span className="hidden sm:inline text-xs text-ink-2 border border-rule rounded px-1.5 py-0.5">Ctrl K</span>
-      <input
-        id="command-input"
-        disabled
-        placeholder="Ask about a decision or tell me something new (coming soon)"
-        className="flex-1 h-10 px-3 rounded-ctl border border-rule bg-paper text-sm placeholder:text-ink-2"
-      />
-    </div>
   );
 }
 

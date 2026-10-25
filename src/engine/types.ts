@@ -148,6 +148,8 @@ export interface Overrides {
   addedApps: Application[];
   includeExample: boolean;
   decisions: Record<string, ManagerOverride>;
+  /** Issue codes a manager has confirmed are resolved, per application (e.g. "location confirmed"). */
+  resolved?: Record<string, string[]>;
 }
 
 export const EMPTY_OVERRIDES: Overrides = {
@@ -158,6 +160,7 @@ export const EMPTY_OVERRIDES: Overrides = {
   addedApps: [],
   includeExample: false,
   decisions: {},
+  resolved: {},
 };
 
 /** AI enrichment signals for one application (SPEC §5.6). */

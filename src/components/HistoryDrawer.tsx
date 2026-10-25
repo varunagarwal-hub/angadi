@@ -74,6 +74,8 @@ export function describeUpdate(u: import("../engine/updates").Update): string {
       return `${u.appId} manager decision removed`;
     case "include_example":
       return u.value ? "Template example row included" : "Template example row excluded";
+    case "resolve":
+      return `${u.appId}: confirmed ${u.codes.map((c) => c.toLowerCase().replace(/_/g, " ")).join(", ")} resolved`;
   }
 }
 

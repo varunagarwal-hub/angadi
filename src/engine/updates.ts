@@ -11,7 +11,8 @@ export type Update =
   | { kind: "add_app"; application: Application }
   | { kind: "override"; appId: string; status: Status; reason: string; pin?: string }
   | { kind: "clear_override"; appId: string }
-  | { kind: "include_example"; value: boolean };
+  | { kind: "include_example"; value: boolean }
+  | { kind: "resolve"; appId: string; codes: string[] };
 
 export function cloneOverrides(ov: Overrides): Overrides {
   return structuredClone(ov);
@@ -75,6 +76,12 @@ export function applyUpdates(ov: Overrides, updates: Update[], at = ""): Overrid
       case "include_example":
         next.includeExample = u.value;
         break;
+      case "resolve": {
+        const r = { ...(next.resolved ?? {}) };
+        r[u.appId] = [...new Set([...(r[u.appId] ?? []), ...u.codes])];
+        next.resolved = r;
+        break;
+      }
     }
   }
   return next;

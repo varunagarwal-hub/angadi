@@ -1,5 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { ArrowRight, Info, MapPin, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
+import { ArrowRight, FlaskConical, Info, MapPin, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
+import { simulationsFor } from "../engine/simulate";
+import { StatusChange } from "./StatusChange";
 import { useStore, type DossierTab } from "../state/store";
 import { fmtDate } from "../engine/dates";
 import { PinBox } from "./PinBox";
@@ -165,6 +167,7 @@ function WhyTab({ d }: { d: Decision }) {
               </li>
             ))}
           </ul>
+          <Simulations key={d.appId} d={d} />
         </section>
       )}
 
@@ -288,6 +291,72 @@ function WhyTab({ d }: { d: Decision }) {
           </p>
         )}
       </section>
+    </div>
+  );
+}
+
+function Simulations({ d }: { d: Decision }) {
+  const result = useStore((s) => s.result)!;
+  const config = useStore((s) => s.config);
+  const preview = useStore((s) => s.preview);
+  const apply = useStore((s) => s.apply);
+  const [open, setOpen] = useState<number | null>(null);
+  const [res, setRes] = useState<ReturnType<typeof preview>>(null);
+  const [applied, setApplied] = useState<number | null>(null);
+  const sims = simulationsFor(d, result, config);
+  if (!sims.length) return null;
+  const run = (i: number) => {
+    setOpen(i);
+    setApplied(null);
+    setRes(preview(sims[i].updates));
+  };
+  const after = res?.result.decisions[d.appId];
+  return (
+    <div className="mt-4 pt-3 border-t border-rule">
+      <p className="text-xs text-ink-2 mb-2">Simulate a change (nothing is saved unless you apply it)</p>
+      <div className="flex flex-wrap gap-2">
+        {sims.map((s, i) => (
+          <button key={s.label} className={`btn-secondary btn-sm ${open === i ? "border-ink" : ""}`} onClick={() => run(i)} aria-pressed={open === i}>
+            <FlaskConical size={14} aria-hidden="true" /> {s.label}
+          </button>
+        ))}
+      </div>
+      {open !== null && res && (
+        <div className="mt-3 text-sm space-y-2" aria-live="polite">
+          {after ? (
+            <p>
+              <span className="font-medium">Result:</span> {d.status === after.status && d.assignedPin === after.assignedPin ? `stays ${after.status}.` : `${d.status} → ${after.status}${after.assignedPin ? ` on ${after.assignedPin}` : ""}.`}{" "}
+              <span className="text-ink-2">{after.reasons[0]?.text}</span>
+            </p>
+          ) : (
+            <p>{d.name} would leave the list.</p>
+          )}
+          {res.diff.filter((c) => c.appId !== d.appId).length > 0 && (
+            <ul className="space-y-1">
+              {res.diff
+                .filter((c) => c.appId !== d.appId)
+                .map((c) => (
+                  <li key={c.appId}>
+                    <StatusChange c={c} />
+                  </li>
+                ))}
+            </ul>
+          )}
+          {applied === open ? (
+            <p className="text-approved">Applied and logged in History.</p>
+          ) : (
+            <button
+              className="btn-primary btn-sm"
+              onClick={() => {
+                apply(sims[open].updates, `${d.appId}: ${sims[open].label}`, "update");
+                setApplied(open);
+              }}
+            >
+              Apply this change
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

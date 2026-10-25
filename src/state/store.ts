@@ -74,7 +74,7 @@ interface State {
   apply: (updates: Update[], message: string, kind?: string) => { diff: StatusChange[]; result: EngineResult } | null;
   preview: (updates: Update[]) => { diff: StatusChange[]; result: EngineResult } | null;
   setConfig: (cfg: EngineConfig, message: string) => StatusChange[];
-  undo: () => HistoryEntry | null;
+  undo: () => { entry: HistoryEntry; diff: StatusChange[] } | null;
   setAi: (ai: Record<string, AiSignal>) => void;
 }
 
@@ -268,7 +268,7 @@ export const useStore = create<State>()(
         const result = compute(s.input, last.before, config, s.today, s.ai);
         const diff = diffResults(s.result, result);
         set({ overrides: last.before, config, result, history: s.history.slice(0, -1), highlight: { ids: diff.map((d) => d.appId), at: Date.now() } });
-        return last;
+        return { entry: last, diff };
       },
 
       setAi: (ai) => {
