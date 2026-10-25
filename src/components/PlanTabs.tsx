@@ -220,7 +220,7 @@ function SharePartner({ d }: { d: Decision }) {
   }
   const text = state.link ? [partnerMessage(d, { result, config }, LANG_OF[result.applications[d.appId].language]), state.link].join("\n\n") : "";
   return (
-    <div className="border-t border-rule pt-4">
+    <div className="rounded-panel border border-rule p-4">
       <p className="text-sm font-semibold">Share with partner</p>
       <p className="text-xs text-ink-2 mt-0.5">A private page in their language with this decision, the steps to opening, training and the checklist. No scores or other applicants.</p>
       {!state.link ? (
@@ -277,6 +277,7 @@ export function MessageTab({ d }: { d: Decision }) {
   }
   return (
     <div className="space-y-4">
+      <SharePartner d={d} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <LangSwitch value={lang} onChange={setLang} />
         <span className="text-xs text-ink-2">Preferred language: {a.language}</span>
@@ -293,7 +294,6 @@ export function MessageTab({ d }: { d: Decision }) {
         </a>
       </div>
       <p className="text-xs text-ink-2">Written from fixed templates, so it always matches the decision. Nothing is sent until you choose to.</p>
-      <SharePartner d={d} />
     </div>
   );
 }

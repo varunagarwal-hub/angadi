@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { List, Map as MapIcon, LayoutGrid, ListChecks, X } from "lucide-react";
+import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X } from "lucide-react";
 import { useStore, type CenterTab, type DossierTab } from "../state/store";
 import { Header } from "./Header";
 import { Queue } from "./Queue";
@@ -39,6 +39,7 @@ export function Workspace(slots: WorkspaceSlots) {
     ["map", "Map", MapIcon],
     ["territories", "Territories", LayoutGrid],
     ...(slots.actions ? ([["actions", "Actions", ListChecks]] as ["queue" | CenterTab, string, typeof List][]) : []),
+    ...(slots.pipeline ? ([["pipeline", "Pipeline", BarChart3]] as ["queue" | CenterTab, string, typeof List][]) : []),
   ];
 
   // Global shortcuts: Ctrl/⌘K focuses the command bar.
@@ -56,7 +57,7 @@ export function Workspace(slots: WorkspaceSlots) {
   const centerTabs: { id: CenterTab; label: string }[] = [
     { id: "map", label: "Map" },
     { id: "territories", label: "Territories" },
-    ...(slots.actions ? [{ id: "actions" as CenterTab, label: "Today's actions" }] : []),
+    ...(slots.actions ? [{ id: "actions" as CenterTab, label: "Actions" }] : []),
     ...(slots.pipeline ? [{ id: "pipeline" as CenterTab, label: "Pipeline" }] : []),
   ];
   const center = (tab: CenterTab) => (tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : <TerritoryBoard />);
@@ -76,7 +77,7 @@ export function Workspace(slots: WorkspaceSlots) {
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="How we decide" width="w-[min(100vw,640px)]">
         {slots.settings ?? <p className="p-5 text-sm text-ink-2">Settings are being prepared.</p>}
       </Sheet>
-      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="What the decisions mean">
+      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="Guide: where things are, and what the decisions mean">
         <StatusLegend
           onTour={() => {
             setHelpOpen(false);
@@ -94,7 +95,7 @@ export function Workspace(slots: WorkspaceSlots) {
         {slots.banners}
         <main className="flex-1 min-h-0 bg-surface" data-tour="center">{mobileTab === "queue" ? <Queue /> : center(mobileTab)}</main>
         <div className="border-t border-rule bg-surface" data-tour="command">{slots.commandBar}</div>
-        <nav className={`grid ${mobileTabs.length === 4 ? "grid-cols-4" : "grid-cols-3"} border-t border-rule bg-surface`} aria-label="Views">
+        <nav className="grid border-t border-rule bg-surface" style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }} aria-label="Views">
           {mobileTabs.map(([id, label, Icon]) => (
             <button
               key={id}
@@ -122,7 +123,7 @@ export function Workspace(slots: WorkspaceSlots) {
       </a>
       {header}
       {slots.banners}
-      <div className={`flex-1 min-h-0 grid grid-rows-[minmax(0,1fr)] ${desktop ? "grid-cols-[360px_minmax(0,1fr)_460px]" : "grid-cols-[minmax(0,1fr)_420px]"}`}>
+      <div className={`flex-1 min-h-0 grid grid-rows-[minmax(0,1fr)] ${desktop ? "grid-cols-[360px_minmax(0,1fr)_460px]" : "grid-cols-[minmax(0,1fr)_400px] lg:grid-cols-[minmax(0,1fr)_420px]"}`}>
         {desktop && (
           <aside className="min-h-0 border-r border-rule bg-surface">
             <Queue />
@@ -131,11 +132,11 @@ export function Workspace(slots: WorkspaceSlots) {
         <section className="min-h-0 flex flex-col" aria-label="Map and territories" data-tour="center">
           <div className="flex items-center gap-2 px-3 border-b border-rule bg-surface">
             {!desktop && (
-              <button className="btn-ghost px-2.5" onClick={() => setQueueOpen(true)} aria-label="Open the applications queue">
-                <List size={17} aria-hidden="true" /> Queue
+              <button className="btn-ghost px-2 shrink-0" onClick={() => setQueueOpen(true)} aria-label="Open the applications queue" title="Applications queue">
+                <List size={17} aria-hidden="true" /> <span className="hidden min-[900px]:inline">Queue</span>
               </button>
             )}
-            <Tabs tabs={centerTabs} value={centerTab} onChange={setCenterTab} label="Views" />
+            <Tabs tabs={centerTabs} value={centerTab} onChange={setCenterTab} label="Views" size={desktop ? "md" : "sm"} />
           </div>
           <div className="flex-1 min-h-0">{center(centerTab)}</div>
         </section>

@@ -23,25 +23,25 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
         <button onClick={reset} className="shrink-0 rounded-ctl" aria-label="Start again with a new file">
           <Wordmark compact />
         </button>
-        <div className="min-w-0 flex-1 flex items-baseline gap-2 text-sm">
+        <div className="min-w-0 flex-1 flex items-baseline gap-2 text-sm overflow-hidden">
           <span className="hidden sm:inline truncate font-medium" title={fileName ?? ""}>
             {fileName}
           </span>
-          <span className="hidden md:inline text-ink-2 whitespace-nowrap">
+          <span className="hidden xl:inline text-ink-2 whitespace-nowrap">
             {apps} applications, {ters} territories
           </span>
         </div>
         <SaveChip />
         <RulesBadge />
         <nav className="flex items-center gap-0.5" aria-label="Workspace">
-          <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="What the decisions mean">
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="What the decisions mean" title="What the decisions mean, and where things are">
             <HelpCircle size={17} aria-hidden="true" />
           </button>
-          <button className="btn-ghost px-2 sm:px-2.5" onClick={onSettings} aria-label="Settings: how we decide">
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onSettings} aria-label="Settings: how we decide" title="Settings: how we decide">
             <Settings size={17} aria-hidden="true" />
             <span className="hidden xl:inline">Settings</span>
           </button>
-          <button className="btn-ghost px-2 sm:px-2.5 relative" onClick={() => setHistoryOpen(true)} aria-label={`History, ${history.length} change${history.length === 1 ? "" : "s"}`}>
+          <button className="btn-ghost px-2 sm:px-2.5 relative" onClick={() => setHistoryOpen(true)} aria-label={`History, ${history.length} change${history.length === 1 ? "" : "s"}`} title="History of changes, with undo">
             <History size={17} aria-hidden="true" />
             <span className="hidden xl:inline">History</span>
             {history.length > 0 && (
@@ -50,11 +50,11 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
               </span>
             )}
           </button>
-          <button className="btn-ghost px-2 sm:px-2.5" onClick={onExport} aria-label="Export decisions to Excel">
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onExport} aria-label="Export decisions to Excel" title="Export decisions to Excel">
             <Download size={17} aria-hidden="true" />
             <span className="hidden xl:inline">Export</span>
           </button>
-          <button className="btn-ghost px-2 sm:px-2.5 hidden sm:inline-flex" onClick={reset} aria-label="Upload a new file">
+          <button className="btn-ghost px-2 sm:px-2.5 hidden sm:inline-flex" onClick={reset} aria-label="Upload a new file" title="Upload a new file">
             <FilePlus2 size={17} aria-hidden="true" />
             <span className="hidden xl:inline">New file</span>
           </button>

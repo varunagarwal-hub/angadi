@@ -2,7 +2,7 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { Landing } from "./components/Landing";
 import { Processing } from "./components/Processing";
 import { ErrorScreen } from "./components/ErrorScreen";
-import { Banner, Workspace } from "./components/Workspace";
+import { Workspace } from "./components/Workspace";
 import { useStore } from "./state/store";
 import { lazy, Suspense } from "react";
 import { CommandBar } from "./components/CommandBar";
@@ -90,8 +90,6 @@ const MapView = lazy(() => import("./components/MapView").then((m) => ({ default
 function WorkspaceScreen() {
   const input = useStore((s) => s.input)!;
   const overrides = useStore((s) => s.overrides);
-  const dismissed = useStore((s) => s.exampleBannerDismissed);
-  const dismiss = useStore((s) => s.dismissExampleBanner);
   const apply = useStore((s) => s.apply);
   const undo = useStore((s) => s.undo);
   const ex = input.exampleApplication;
@@ -111,32 +109,29 @@ function WorkspaceScreen() {
     };
   }, [input, setAi]);
 
-  const exampleBanner =
-    ex && !dismissed ? (
-      <Banner onClose={dismiss}>
-        {overrides.includeExample ? (
-          <>
-            We included the template's example row ({ex.id} {ex.name}).{" "}
-            <button className="underline font-medium" onClick={() => apply([{ kind: "include_example", value: false }], "Exclude the template's example row")}>
-              Skip it again
-            </button>
-          </>
-        ) : (
-          <>
-            We skipped the template's example row ({ex.id} {ex.name}).{" "}
-            <button className="underline font-medium" onClick={() => apply([{ kind: "include_example", value: true }], "Include the template's example row")}>
-              Include it
-            </button>
-          </>
-        )}
-      </Banner>
-    ) : null;
-  const banners = (
-    <>
-      {exampleBanner}
-      <HealthPanel />
-    </>
-  );
+  // The template's example row is mentioned inside the file health strip, so there's one strip, not two.
+  const exampleNote = ex ? (
+    overrides.includeExample ? (
+      <>
+        {" "}
+        The template's example row ({ex.id}) is included.{" "}
+        <button className="underline" onClick={() => apply([{ kind: "include_example", value: false }], "Exclude the template's example row")}>
+          Skip it
+        </button>
+        .
+      </>
+    ) : (
+      <>
+        {" "}
+        We skipped the template's example row ({ex.id} {ex.name}).{" "}
+        <button className="underline" onClick={() => apply([{ kind: "include_example", value: true }], "Include the template's example row")}>
+          Include it
+        </button>
+        .
+      </>
+    )
+  ) : null;
+  const banners = <HealthPanel exampleNote={exampleNote} />;
 
   return (
     <Workspace

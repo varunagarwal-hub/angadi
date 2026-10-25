@@ -51,7 +51,7 @@ export function Tabs<T extends string>({
                 refs.current[n]?.focus();
               }
             }}
-            className={`relative shrink-0 ${size === "sm" ? "h-8 px-2 sm:px-2.5 text-[13px]" : "h-10 px-3 text-sm"} font-medium transition-colors ${
+            className={`relative shrink-0 ${size === "sm" ? "h-8 px-2 text-[13px]" : "h-10 px-3 text-sm"} font-medium transition-colors ${
               active ? "text-ink" : "text-ink-2 hover:text-ink"
             }`}
           >

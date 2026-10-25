@@ -569,4 +569,5 @@ export const PARTNER_PAGE: Record<string, T3> = {
   },
   notFound: { en: "This link has expired or doesn't exist.", kn: "ಈ ಲಿಂಕ್ ಅವಧಿ ಮೀರಿದೆ ಅಥವಾ ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ.", hi: "यह लिंक समाप्त हो गया है या मौजूद नहीं है।" },
   weeks: { en: "weeks", kn: "ವಾರಗಳು", hi: "हफ़्ते" },
+  sharedOn: { en: "Shared on", kn: "ಹಂಚಿಕೊಂಡ ದಿನಾಂಕ:", hi: "साझा करने की तारीख़:" },
 };

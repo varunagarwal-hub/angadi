@@ -171,7 +171,9 @@ export function PartnerView({ token }: { token: string }) {
           </section>
         )}
 
-        <p className="text-xs text-ink-2 border-t border-rule pt-4">{t("privacy")}</p>
+        <p className="text-xs text-ink-2 border-t border-rule pt-4">
+          {t("privacy")} {t("sharedOn")} {dateIn(view.createdAt, lang)}.
+        </p>
       </main>
     </div>
   );

@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useStore } from "../state/store";
 import { fileHealth } from "../engine/health";
 
 /** File health report, shown after processing and dismissible (SPEC §16.6). */
-export function HealthPanel() {
+export function HealthPanel({ exampleNote }: { exampleNote?: ReactNode }) {
   const result = useStore((s) => s.result)!;
   const skipped = useStore((s) => s.skipped);
   const fileNotes = useStore((s) => s.fileNotes);
@@ -39,7 +39,7 @@ export function HealthPanel() {
               , and {h.structure.length} thing{h.structure.length === 1 ? "" : "s"} about the territories {h.structure.length === 1 ? "is" : "are"} worth knowing
             </span>
           ) : null}
-          .
+          .{exampleNote}
         </p>
         <button className="btn-ghost btn-sm shrink-0" onClick={() => setOpen((v) => !v)} aria-expanded={open}>
           {open ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />} {open ? "Hide" : "Details"}

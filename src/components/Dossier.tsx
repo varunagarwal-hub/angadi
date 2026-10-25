@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { ArrowRight, FlaskConical, Info, MapPin, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
+import { ArrowRight, FlaskConical, Info, MapPin, Share2, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
 import { simulationsFor } from "../engine/simulate";
 import { ChangeDecision } from "./ChangeDecision";
 import { stabilityLine } from "../engine/sensitivity";
@@ -76,6 +76,9 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
               <UserCheck size={13} aria-hidden="true" /> Decided by manager
             </Chip>
           )}
+          <button className="ml-auto btn-secondary btn-sm" onClick={() => setTab("message")} title="Message the partner, or create a private page for them">
+            <Share2 size={14} aria-hidden="true" /> Share with partner
+          </button>
         </div>
         <div className="mt-2 -mx-2">
           <Tabs tabs={TABS} value={tab} onChange={setTab} label="Dossier sections" size="sm" />

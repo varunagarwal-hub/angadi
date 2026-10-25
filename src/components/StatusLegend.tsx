@@ -9,9 +9,29 @@ const MEANING: Record<Status, string> = {
   Declined: "The application doesn't meet a basic requirement, such as the minimum investment for the city's tier. We say what would make a new application work.",
 };
 
+const WHERE: [string, string][] = [
+  ["Top bar", "Counts by decision (select one to filter), the rules check, and icons for this guide, Settings, History, Export and a new file."],
+  ["Left: Queue", "Every applicant with a one-line status. Search, filter, and use ↑ ↓ Enter. On smaller screens it's behind the Queue button."],
+  ["Middle: Map, Territories, Actions, Pipeline", "Where stores go, who holds each pin and who's next, the team's to-do list with ready messages, and the network plan with a printable summary."],
+  ["Right: the decision", "Why (reasons, what would change it, Simulate, Change decision), What next, Plan, Training, Message and Data. Share with partner is at the top."],
+  ["Bottom: the command bar", "Ask a question or tell it something new, by typing or with the mic. Every change can be undone."],
+];
+
 export function StatusLegend({ onTour }: { onTour?: () => void }) {
   return (
     <div className="p-5 space-y-5">
+      <section className="space-y-2.5">
+        <h3 className="font-sans text-sm font-semibold tracking-normal">Where things are</h3>
+        <dl className="space-y-2 text-sm">
+          {WHERE.map(([k, v]) => (
+            <div key={k}>
+              <dt className="font-medium">{k}</dt>
+              <dd className="text-ink-2">{v}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <h3 className="font-sans text-sm font-semibold tracking-normal border-t border-rule pt-4">What the decisions mean</h3>
       {(Object.keys(MEANING) as Status[]).map((s) => (
         <div key={s}>
           <StatusChip status={s} />
