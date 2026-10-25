@@ -56,3 +56,10 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **Smaller first load.** The Excel reader (about 160 KB compressed), the map library and the exporter load only when needed; the reader is fetched in the background once the landing page is idle, so uploads stay instant. The first load went from 410 KB to 160 KB compressed.
 - **Framer Motion dropped.** The one orchestrated moment (the processing checklist) uses plain CSS transitions, which look the same and respect reduced motion, without shipping the library.
 - **Security headers:** no MIME sniffing, strict referrer policy, no framing by other sites, camera and location off, microphone allowed only for this site (for voice input). API responses are never cached.
+
+## Standout features
+- **Stability runs** move three assumptions by ±10% (tier minimums together, minimum size, distance radii): six extra engine runs (about 20 ms for the stress file). The flip message names the applicant's own tier, matching the spec's example ("Would be Waitlisted if the Tier 2 minimum were ₹27.5 lakh"). Skipped for files over 300 applications.
+- **Training checks** are true/false statements (5 per module, pass mark 4) rather than multiple choice: easier to translate faithfully into Kannada and Hindi, and quick on a phone. "Training passed" in the readiness gate ticks itself once every module check is passed.
+- **Voice input** uses the browser's own speech recognition (free, no key); the mic is hidden where it isn't supported. Spoken Kannada or Hindi goes through the same pipeline, so the AI helps with phrasing the rules don't recognise.
+- **The guided tour** skips itself in automated test browsers (`navigator.webdriver`) so test scripts aren't blocked; people see it once per browser.
+- **Pipeline sales figure** is monthly sales (not profit) from the per-tier assumption, summed over placed partners.

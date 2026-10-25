@@ -22,6 +22,9 @@ Built for **Case 1: Franchise Partner Acquisition, Geo-Selection & Onboarding**.
    - "What if APP-021 had 30 lakh?" (preview only) · "Approve APP-018 anyway, the area manager knows her" (logged override)
    - Every change re-runs all decisions and shows who else moved. **Undo** is one click; everything is in **History**.
 4. **Settings** ("How we decide") explains the rules and lets you change the assumptions; **Export** downloads Decisions, Onboarding plans and the Change log as Excel.
+5. **Today's actions** turns decisions into the team's to-do list (calls for holds with ready info requests in the partner's language, approvals to send, recruitment posts in Kannada and English for unfilled slots). **Pipeline** shows openings by month, capital, slots filled and pilot metrics, and prints a one-page committee summary.
+6. **Share with partner** (Message tab) creates a private page in the partner's language with their decision, steps to opening, training and checklist. It never shows scores or other applicants.
+7. Plan has a **pre-opening readiness** checklist; Training has a **5-question check** per module in English, Kannada or Hindi. Managers can **change a decision** with a logged reason; anything breaking the pin rule is refused. **Close call** and **Sensitive** badges flag decisions worth a human look. The mic in the command bar takes **voice** in English, Kannada or Hindi.
 
 The map shows territories, the brand's 10 existing stores (red squares) and every applicant; the **Territories** tab shows slots, pins and who's next in line.
 

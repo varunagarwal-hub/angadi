@@ -67,3 +67,14 @@ Run on a **fresh upload of the stress file**, in this order. Expected answers in
 - [ ] Check usage in Google AI Studio (aistudio.google.com/rate-limit) and Neon (console.neon.tech → namma-angadi → Monitoring) once.
 
 Automated version of most of this: `node scripts/smoke.mjs` (and `node scripts/save-test.mjs`).
+
+## 9. Extras (Phase 10–11)
+- [ ] First visit in incognito: the 4-step tour appears; *Skip* works; **?** → *Take the 4-step tour again*.
+- [ ] File health strip under the header → *Details* → click *Pin code missing* → the queue shows APP-030 only.
+- [ ] APP-012 → Why shows *Won by 1 point… Sensitive…*; the queue shows *Close call* and *Sensitive* badges.
+- [ ] APP-018 → Why → *Change decision* → Approved + a reason → preview shows APP-017 bumped → Confirm → History logs it.
+- [ ] Today's actions → *Info request in Kannada* under Suresh Gowda. Type `APP-022 has withdrawn` → a TER-07 recruitment post in Kannada and English appears.
+- [ ] Pipeline → numbers and openings chart → *Print committee summary* → one page.
+- [ ] APP-005 → Message → *Create partner link* → open it on your phone → Kannada page, no scores.
+- [ ] APP-005 → Training → *ಪರೀಕ್ಷೆ (5 ಪ್ರಶ್ನೆಗಳು)* under a module → answer → passed; Plan → *Pre-opening readiness* ticks.
+- [ ] On Chrome or Edge: the mic in the command bar → say "Why is APP-007 on hold?".
