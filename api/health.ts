@@ -5,7 +5,7 @@ import { db } from "./_db.js";
 import { backupProvider, callBackup } from "./_backup.js";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
-let keyCheck: { at: number; result: { key: number | string; ok: boolean; status: number }[] } | null = null;
+let keyCheck: { at: number; result: { key: number | string; ok: boolean; status: number; detail?: string }[] } | null = null;
 
 async function checkKey(key: string, model: string): Promise<{ ok: boolean; status: number }> {
   const ctrl = new AbortController();
@@ -49,10 +49,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.query?.keys === "1" && ai) {
     if (!keyCheck || Date.now() - keyCheck.at > 60000) {
       const model = (process.env.GEMINI_MODELS || DEFAULT_MODELS).split(",")[0].trim();
-      const result: { key: number | string; ok: boolean; status: number }[] = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, ...(await checkKey(k, model)) })));
+      const result: { key: number | string; ok: boolean; status: number; detail?: string }[] = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, ...(await checkKey(k, model)) })));
       if (backup) {
         const r = await callBackup(backup, "Reply with the JSON {\"ok\":true}.", { ping: true }, 8000);
-        result.push({ key: `backup (${backup.name})`, ok: r.ok, status: r.ok ? 200 : r.status });
+        result.push({ key: `backup (${backup.name}: ${backup.model})`, ok: r.ok, status: r.ok ? 200 : r.status, ...(r.ok ? {} : { detail: r.detail }) });
       }
       keyCheck = { at: Date.now(), result };
     }
