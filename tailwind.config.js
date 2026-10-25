@@ -27,8 +27,8 @@ export default {
         postal: "var(--postal)",
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
-        sans: ['"Instrument Sans"', "system-ui", "sans-serif"],
+        display: ['"Bricolage Grotesque"', '"Noto Sans Devanagari"', '"Noto Sans Kannada"', "system-ui", "sans-serif"],
+        sans: ['"Instrument Sans"', '"Noto Sans Devanagari"', '"Noto Sans Kannada"', "system-ui", "sans-serif"],
         kn: ['"Noto Sans Kannada"', '"Instrument Sans"', "sans-serif"],
         hi: ['"Noto Sans Devanagari"', '"Instrument Sans"', "sans-serif"],
       },

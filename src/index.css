@@ -74,3 +74,46 @@ details > summary::-webkit-details-marker { display: none; }
   body > #root { display: none !important; }
   .print-only { display: block !important; }
 }
+
+/* Landing: pins that light up, and the travelling border on the upload card. */
+@keyframes pin-pulse {
+  0%, 100% { opacity: 0.15; r: 2; }
+  45% { opacity: 1; r: 3.4; }
+}
+.pin-pulse { animation: pin-pulse 6s ease-in-out infinite; }
+
+@property --beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes beam-spin { to { --beam-angle: 360deg; } }
+.beam-border {
+  background: conic-gradient(from var(--beam-angle), rgba(255,255,255,0.10) 0deg, rgba(255,255,255,0.10) 250deg, #9FD4B5 300deg, #9C93E0 330deg, rgba(255,255,255,0.10) 360deg);
+  animation: beam-spin 6s linear infinite;
+}
+
+/* Workspace motion. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in { animation: rise-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.shimmer-text {
+  background: linear-gradient(90deg, var(--ink-2) 0%, var(--ink-2) 40%, #9C93E0 50%, var(--ink-2) 60%, var(--ink-2) 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+}
+@keyframes stamp-in {
+  0% { transform: scale(1.35) rotate(-6deg); opacity: 0; }
+  60% { transform: scale(0.96) rotate(1deg); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+.stamp-in { animation: stamp-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
