@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Check, AlertTriangle, History, Settings, Download, FilePlus2, HelpCircle } from "lucide-react";
 import { useStore } from "../state/store";
+import { useSync } from "../persist/sync";
+import { CloudOff, Cloud } from "lucide-react";
 import { STATUS_META, STATUS_ORDER } from "./StatusChip";
 import { Popover } from "./ui";
 import { Wordmark } from "./Wordmark";
@@ -29,6 +31,7 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
             {apps} applications, {ters} territories
           </span>
         </div>
+        <SaveChip />
         <RulesBadge />
         <nav className="flex items-center gap-0.5" aria-label="Workspace">
           <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="What the decisions mean">
@@ -143,4 +146,21 @@ function RulesBadge() {
       </Popover>
     </div>
   );
+}
+
+function SaveChip() {
+  const status = useSync((s) => s.status);
+  if (status === "paused")
+    return (
+      <span className="hidden sm:inline-flex items-center gap-1.5 h-8 px-2.5 rounded-ctl text-xs text-ink-2 bg-[#1B2A4A0A]" role="status" title="We'll keep retrying in the background.">
+        <CloudOff size={14} aria-hidden="true" /> Saving paused — your work is safe in this tab
+      </span>
+    );
+  if (status === "saved" || status === "saving")
+    return (
+      <span className="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-2" role="status" title="A private copy is saved; reopen it from this page's address.">
+        <Cloud size={14} aria-hidden="true" /> {status === "saving" ? "Saving…" : "Saved"}
+      </span>
+    );
+  return null;
 }

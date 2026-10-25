@@ -58,6 +58,10 @@ interface State {
   exampleBannerDismissed: boolean;
   /** Set once per upload; the processing moment plays only then. */
   playIntro: boolean;
+  /** Unguessable ID of the saved copy in Neon (null until saved, or if saving is off). */
+  workspaceId: string | null;
+  /** When the current file was uploaded (ms), for the time-to-first-decision metric. */
+  uploadedAt: number | null;
 
   loadFile: (buf: ArrayBuffer | Uint8Array, name: string) => void;
   finishProcessing: () => void;
@@ -76,6 +80,8 @@ interface State {
   setConfig: (cfg: EngineConfig, message: string) => StatusChange[];
   undo: () => { entry: HistoryEntry; diff: StatusChange[] } | null;
   setAi: (ai: Record<string, AiSignal>) => void;
+  setWorkspaceId: (id: string | null) => void;
+  loadSaved: (w: { id: string; fileName: string | null; input: EngineInput; config: EngineConfig; overrides: Overrides; history: HistoryEntry[] }) => void;
 }
 
 function compute(input: EngineInput, overrides: Overrides, config: EngineConfig, today: string, ai: Record<string, AiSignal>): EngineResult {
@@ -118,6 +124,8 @@ export const useStore = create<State>()(
       historyOpen: false,
       exampleBannerDismissed: false,
       playIntro: false,
+      workspaceId: null,
+      uploadedAt: null,
 
       loadFile: (buf, name) => {
         try {
@@ -147,6 +155,8 @@ export const useStore = create<State>()(
             search: "",
             statusFilter: [],
             exampleBannerDismissed: false,
+            workspaceId: null,
+            uploadedAt: Date.now(),
           });
         } catch (e) {
           if (e instanceof ParseError) {
@@ -183,6 +193,7 @@ export const useStore = create<State>()(
           selectedId: null,
           fileNotes: [],
           skipped: [],
+          workspaceId: null,
         }),
 
       select: (id, opts) =>
@@ -271,6 +282,38 @@ export const useStore = create<State>()(
         return { entry: last, diff };
       },
 
+      setWorkspaceId: (id) => set({ workspaceId: id }),
+
+      loadSaved: (w) => {
+        try {
+          const config = { ...DEFAULT_CONFIG, ...w.config };
+          const today = get().today;
+          const result = compute(w.input, w.overrides, config, today, {});
+          if (w.history.length) historySeq = Math.max(historySeq, ...w.history.map((h) => h.id)) + 1;
+          const first = result.appOrder.find((id) => result.decisions[id].status === "On hold") ?? result.appOrder[0] ?? null;
+          set({
+            phase: "workspace",
+            playIntro: false,
+            fileName: w.fileName,
+            input: w.input,
+            fileNotes: [],
+            skipped: [],
+            overrides: w.overrides,
+            config,
+            ai: {},
+            result,
+            error: null,
+            history: w.history,
+            selectedId: first,
+            workspaceId: w.id,
+            uploadedAt: null,
+          });
+        } catch (e) {
+          console.error(e);
+          set({ phase: "error", error: crashError(e) });
+        }
+      },
+
       setAi: (ai) => {
         const s = get();
         if (!s.input) return;
@@ -307,6 +350,7 @@ export const useStore = create<State>()(
         selectedId: s.selectedId,
         centerTab: s.centerTab,
         exampleBannerDismissed: s.exampleBannerDismissed,
+        workspaceId: s.workspaceId,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;

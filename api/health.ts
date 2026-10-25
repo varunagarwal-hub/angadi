@@ -1,6 +1,7 @@
 // Reports whether AI and the database are configured. Never exposes secrets.
 // /api/health?keys=1 also checks each Gemini key with a tiny request (cached for a minute to protect the quota).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
+import { db } from "./_db";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
 let keyCheck: { at: number; result: { key: number; ok: boolean; status: number }[] } | null = null;
@@ -23,11 +24,26 @@ async function checkKey(key: string, model: string): Promise<{ ok: boolean; stat
   }
 }
 
+/** select 1 with a 4 s timeout; Neon's free compute may need a moment to wake. */
+async function dbOk(): Promise<boolean> {
+  const sql = db();
+  if (!sql) return false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([sql`select 1`, new Promise((_, reject) => (timer = setTimeout(() => reject(new Error("timeout")), 4000)))]);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].map((k) => (k ?? "").trim().replace(/^["']|["']$/g, "")).filter((k) => k.length > 0);
   const ai = keys.length > 0;
-  const body: Record<string, unknown> = { ok: true, ai, db: false };
+  const body: Record<string, unknown> = { ok: true, ai, db: await dbOk() };
   if (req.query?.keys === "1" && ai) {
     if (!keyCheck || Date.now() - keyCheck.at > 60000) {
       const model = (process.env.GEMINI_MODELS || DEFAULT_MODELS).split(",")[0].trim();

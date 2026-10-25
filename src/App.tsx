@@ -8,6 +8,13 @@ import { MapView } from "./components/MapView";
 import { CommandBar } from "./components/CommandBar";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
+import { openFromUrl, startSync } from "./persist/sync";
+import { Wordmark } from "./components/Wordmark";
+import { Loader2 } from "lucide-react";
+
+// Start write-behind saving and open /w/{id} links once, before the first render.
+startSync();
+void openFromUrl();
 import { MessageTab, PlanTab, TrainingTab } from "./components/PlanTabs";
 
 export default function App() {
@@ -41,6 +48,7 @@ function Main() {
 
   if (phase === "error" && error) return <ErrorScreen error={error} fileName={fileName} onReset={reset} onSample={onSample} />;
   if (phase === "processing" && result) return <Processing />;
+  if (phase === "processing" && !result) return <OpeningSaved />;
   if (phase === "workspace" && result) return <WorkspaceScreen />;
   return <Landing onFile={(buf, name) => loadFile(buf, name)} onSample={onSample} busy={busy} />;
 }
@@ -99,6 +107,17 @@ function WorkspaceScreen() {
       onUndo={() => undo()}
       banners={banners}
     />
+  );
+}
+
+function OpeningSaved() {
+  return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-6 text-center" role="status">
+      <Wordmark />
+      <p className="inline-flex items-center gap-2 text-ink-2">
+        <Loader2 size={16} className="animate-spin" aria-hidden="true" /> Opening the saved workspace…
+      </p>
+    </div>
   );
 }
 
