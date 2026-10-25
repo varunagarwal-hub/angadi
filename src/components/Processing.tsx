@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { useStore } from "../state/store";
 import { useReducedMotionPref } from "./ui";
@@ -47,13 +46,7 @@ export function Processing() {
           {steps.map((s, i) => {
             const isDone = i < done;
             return (
-              <motion.li
-                key={s}
-                initial={{ opacity: 0.35 }}
-                animate={{ opacity: isDone || i === done ? 1 : 0.35 }}
-                transition={{ duration: 0.2 }}
-                className="flex items-center gap-3"
-              >
+              <li key={s} className="flex items-center gap-3 transition-opacity duration-200" style={{ opacity: isDone || i === done ? 1 : 0.35 }}>
                 <span
                   className={`w-6 h-6 rounded-[4px] border flex items-center justify-center transition-colors ${isDone ? "bg-ink border-ink" : "border-rule bg-surface"}`}
                   aria-hidden="true"
@@ -61,7 +54,7 @@ export function Processing() {
                   {isDone && <Check size={14} color="#fff" strokeWidth={3} />}
                 </span>
                 <span className={`text-base ${isDone ? "text-ink" : "text-ink-2"}`}>{s}</span>
-              </motion.li>
+              </li>
             );
           })}
         </ul>

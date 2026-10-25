@@ -1,7 +1,14 @@
 // Raw rows → typed records, reading messy values without ever throwing (SPEC §4.3–4.5).
 import { BUILTIN_STORES, CITIES, CITY_ALIASES, CITY_LIST, TEMPLATE_EXAMPLE_APP, TEMPLATE_EXAMPLE_TERRITORY, cityTier } from "./config";
-import type { AppColumn, Cell, ColumnMap, RawSheet, StoreColumn, TerritoryColumn } from "./parse";
-import { cellText } from "./parse";
+import type { AppColumn, ColumnMap, RawSheet, StoreColumn, TerritoryColumn } from "./parse";
+
+// Kept here (not in parse.ts) so code that only needs value parsing doesn't pull in the Excel reader.
+export type Cell = string | number | boolean | null;
+
+export function cellText(c: Cell | undefined): string {
+  if (c === null || c === undefined) return "";
+  return String(c).trim();
+}
 import type { AppField, Application, City, Floor, Issue, Language, Priority, SkippedRow, SpaceStatus, Store, Territory, Tier } from "./types";
 
 // ---------- value parsers ----------

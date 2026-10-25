@@ -2,7 +2,6 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import { DEFAULT_CONFIG, type EngineConfig } from "../engine/config";
 import { todayIST } from "../engine/dates";
-import { parseWorkbook } from "../engine/parse";
 import { runEngine, toEngineInput } from "../engine/run";
 import { EMPTY_OVERRIDES, ParseError, type AiSignal, type EngineInput, type EngineResult, type Overrides, type SkippedRow, type Status } from "../engine/types";
 import { applyUpdates, diffResults, type StatusChange, type Update } from "../engine/updates";
@@ -65,7 +64,7 @@ interface State {
   /** When the current file was uploaded (ms), for the time-to-first-decision metric. */
   uploadedAt: number | null;
 
-  loadFile: (buf: ArrayBuffer | Uint8Array, name: string) => void;
+  loadFile: (buf: ArrayBuffer | Uint8Array, name: string) => Promise<void>;
   finishProcessing: () => void;
   reset: () => void;
   select: (id: string | null, opts?: { open?: boolean; tab?: DossierTab }) => void;
@@ -129,8 +128,10 @@ export const useStore = create<State>()(
       workspaceId: null,
       uploadedAt: null,
 
-      loadFile: (buf, name) => {
+      loadFile: async (buf, name) => {
         try {
+          // The Excel reader is large, so it's loaded only when a file is chosen.
+          const { parseWorkbook } = await import("../engine/parse");
           const wb = parseWorkbook(buf);
           const input = toEngineInput(wb);
           const today = todayIST();

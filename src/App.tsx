@@ -4,10 +4,9 @@ import { Processing } from "./components/Processing";
 import { ErrorScreen } from "./components/ErrorScreen";
 import { Banner, Workspace } from "./components/Workspace";
 import { useStore } from "./state/store";
-import { MapView } from "./components/MapView";
+import { lazy, Suspense } from "react";
 import { CommandBar } from "./components/CommandBar";
 import { Settings } from "./components/Settings";
-import { downloadWorkbook } from "./export/exportXlsx";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
 import { openFromUrl, startSync } from "./persist/sync";
@@ -36,11 +35,17 @@ function Main() {
   const result = useStore((s) => s.result);
   const [busy, setBusy] = useState(false);
 
+  // Fetch the Excel reader in the background once the page is idle, so the first upload is instant.
+  useEffect(() => {
+    const t = setTimeout(() => void import("./engine/parse"), 1500);
+    return () => clearTimeout(t);
+  }, []);
+
   async function onSample() {
     setBusy(true);
     try {
       const res = await fetch("/sample_applications.xlsx");
-      loadFile(await res.arrayBuffer(), "sample_applications.xlsx");
+      await loadFile(await res.arrayBuffer(), "sample_applications.xlsx");
     } catch {
       useStore.setState({ phase: "error", error: { title: "We couldn't load the sample file", message: "Check your connection and try again, or upload your own file." } });
     } finally {
@@ -52,8 +57,24 @@ function Main() {
   if (phase === "processing" && result) return <Processing />;
   if (phase === "processing" && !result) return <OpeningSaved />;
   if (phase === "workspace" && result) return <WorkspaceScreen />;
-  return <Landing onFile={(buf, name) => loadFile(buf, name)} onSample={onSample} busy={busy} />;
+  return (
+    <Landing
+      onFile={async (buf, name) => {
+        setBusy(true);
+        try {
+          await loadFile(buf, name);
+        } finally {
+          setBusy(false);
+        }
+      }}
+      onSample={onSample}
+      busy={busy}
+    />
+  );
 }
+
+// The map library and the Excel exporter load only when needed, to keep the first load small on phones.
+const MapView = lazy(() => import("./components/MapView").then((m) => ({ default: m.MapView })));
 
 function WorkspaceScreen() {
   const input = useStore((s) => s.input)!;
@@ -102,12 +123,16 @@ function WorkspaceScreen() {
 
   return (
     <Workspace
-      map={<MapView />}
+      map={
+        <Suspense fallback={<div className="h-full flex items-center justify-center text-sm text-ink-2">Loading the map…</div>}>
+          <MapView />
+        </Suspense>
+      }
       dossierTabs={{ plan: (d) => <PlanTab d={d} />, training: (d) => <TrainingTab d={d} />, message: (d) => <MessageTab d={d} /> }}
       commandBar={<CommandBar />}
       onExport={() => {
         const s = useStore.getState();
-        if (s.result) downloadWorkbook(s.result, s.history, s.fileName);
+        if (s.result) void import("./export/exportXlsx").then((m) => m.downloadWorkbook(s.result!, s.history, s.fileName));
       }}
       settings={<Settings />}
       onUndo={() => undo()}

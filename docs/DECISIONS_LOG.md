@@ -51,3 +51,8 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **Change history is rebuilt from events.** Each event stores the structured updates, so reopening `/w/{id}` replays them to rebuild History and Undo. The latest overrides and settings snapshot is the source of truth if the two ever disagree.
 - **Saving stops quietly when it isn't configured.** If `DATABASE_URL` is missing, the server says so and the app stops trying; if the database fails, the chip says "Saving paused — your work is safe in this tab" and retries after 2 s, 5 s, 15 s, then every 60 s.
 - **Tested on 25 Oct 2026:** saving and reopening in a fresh browser, a deployment with a wrong `DATABASE_URL`, a simulated outage with automatic recovery, and two workspaces in parallel (`scripts/save-test.mjs`).
+
+## Production
+- **Smaller first load.** The Excel reader (about 160 KB compressed), the map library and the exporter load only when needed; the reader is fetched in the background once the landing page is idle, so uploads stay instant. The first load went from 410 KB to 160 KB compressed.
+- **Framer Motion dropped.** The one orchestrated moment (the processing checklist) uses plain CSS transitions, which look the same and respect reduced motion, without shipping the library.
+- **Security headers:** no MIME sniffing, strict referrer policy, no framing by other sites, camera and location off, microphone allowed only for this site (for voice input). API responses are never cached.

@@ -3,7 +3,9 @@ import * as XLSX from "xlsx";
 import { ParseError, type AppField, type ParsedWorkbook } from "./types";
 import { normalizeApplications, normalizeStores, normalizeTerritories } from "./normalize";
 
-export type Cell = string | number | boolean | null;
+import { cellText, type Cell } from "./normalize";
+export type { Cell };
+export { cellText };
 
 export interface RawRow {
   rowNumber: number;
@@ -34,11 +36,6 @@ export function normHeader(h: unknown): string {
     .replace(/[^a-z0-9]/g, "");
 }
 
-export function cellText(c: Cell | undefined): string {
-  if (c === null || c === undefined) return "";
-  if (typeof c === "number") return Number.isInteger(c) ? String(c) : String(c);
-  return String(c).trim();
-}
 
 function findSheet(wb: XLSX.WorkBook, needle: string, fallbackIndex: number, used: Set<string>): string | null {
   const byName = wb.SheetNames.find((n) => n.toLowerCase().includes(needle) && !used.has(n));
