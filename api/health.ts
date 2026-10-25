@@ -1,8 +1,40 @@
 // Reports whether AI and the database are configured. Never exposes secrets.
+// /api/health?keys=1 also checks each Gemini key with a tiny request (cached for a minute to protect the quota).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-export default async function handler(_req: VercelRequest, res: VercelResponse) {
+const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
+let keyCheck: { at: number; result: { key: number; ok: boolean; status: number }[] } | null = null;
+
+async function checkKey(key: string, model: string): Promise<{ ok: boolean; status: number }> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+      method: "POST",
+      signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply with the word ok." }] }], generationConfig: { maxOutputTokens: 5, temperature: 0 } }),
+    });
+    return { ok: res.ok, status: res.status };
+  } catch {
+    return { ok: false, status: 504 };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
-  const ai = !!(process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY_2);
-  res.status(200).json({ ok: true, ai, db: false });
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter((k): k is string => !!k && k.trim().length > 0);
+  const ai = keys.length > 0;
+  const body: Record<string, unknown> = { ok: true, ai, db: false };
+  if (req.query?.keys === "1" && ai) {
+    if (!keyCheck || Date.now() - keyCheck.at > 60000) {
+      const model = (process.env.GEMINI_MODELS || DEFAULT_MODELS).split(",")[0].trim();
+      const result = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, ...(await checkKey(k, model)) })));
+      keyCheck = { at: Date.now(), result };
+    }
+    body.keys = keyCheck.result;
+  }
+  res.status(200).json(body);
 }
