@@ -18,7 +18,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     if (s.minWidth && w < s.minWidth) continue;
   }
   await page.waitForTimeout(400);
-  await page.screenshot({ path: `screenshots/${name}-${w}.png`, fullPage: true });
+  await page.screenshot({ path: `screenshots/${name}-${w}.png`, fullPage: name.startsWith("landing") });
   await page.close();
 }
 await browser.close();

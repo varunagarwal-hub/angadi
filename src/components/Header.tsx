@@ -1,0 +1,146 @@
+import { useState } from "react";
+import { Check, AlertTriangle, History, Settings, Download, FilePlus2, HelpCircle } from "lucide-react";
+import { useStore } from "../state/store";
+import { STATUS_META, STATUS_ORDER } from "./StatusChip";
+import { Popover } from "./ui";
+import { Wordmark } from "./Wordmark";
+import type { Status } from "../engine/types";
+
+export function Header({ onSettings, onExport, onHelp }: { onSettings: () => void; onExport: () => void; onHelp: () => void }) {
+  const result = useStore((s) => s.result)!;
+  const fileName = useStore((s) => s.fileName);
+  const history = useStore((s) => s.history);
+  const setHistoryOpen = useStore((s) => s.setHistoryOpen);
+  const reset = useStore((s) => s.reset);
+  const apps = result.appOrder.length;
+  const ters = Object.keys(result.territoryById).length;
+
+  return (
+    <header className="bg-surface border-b border-rule">
+      <div className="flex items-center gap-2 sm:gap-3 px-4 lg:px-5 h-14">
+        <button onClick={reset} className="shrink-0 rounded-ctl" aria-label="Start again with a new file">
+          <Wordmark compact />
+        </button>
+        <div className="min-w-0 flex-1 flex items-baseline gap-2 text-sm">
+          <span className="truncate font-medium" title={fileName ?? ""}>
+            {fileName}
+          </span>
+          <span className="hidden md:inline text-ink-2 whitespace-nowrap">
+            {apps} applications, {ters} territories
+          </span>
+        </div>
+        <RulesBadge />
+        <nav className="flex items-center gap-0.5" aria-label="Workspace">
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="What the decisions mean">
+            <HelpCircle size={17} aria-hidden="true" />
+          </button>
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onSettings} aria-label="Settings: how we decide">
+            <Settings size={17} aria-hidden="true" />
+            <span className="hidden xl:inline">Settings</span>
+          </button>
+          <button className="btn-ghost px-2 sm:px-2.5 relative" onClick={() => setHistoryOpen(true)} aria-label={`History, ${history.length} changes`}>
+            <History size={17} aria-hidden="true" />
+            <span className="hidden xl:inline">History</span>
+            {history.length > 0 && (
+              <span className="absolute top-1 right-0.5 xl:static min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-ink text-white text-[11px] tabular">
+                {history.length}
+              </span>
+            )}
+          </button>
+          <button className="btn-ghost px-2 sm:px-2.5" onClick={onExport} aria-label="Export decisions to Excel">
+            <Download size={17} aria-hidden="true" />
+            <span className="hidden xl:inline">Export</span>
+          </button>
+          <button className="btn-ghost px-2 sm:px-2.5 hidden sm:inline-flex" onClick={reset} aria-label="Upload a new file">
+            <FilePlus2 size={17} aria-hidden="true" />
+            <span className="hidden xl:inline">New file</span>
+          </button>
+        </nav>
+      </div>
+      <div className="px-4 lg:px-5 pb-3">
+        <DecisionBar />
+      </div>
+    </header>
+  );
+}
+
+export function DecisionBar() {
+  const counts = useStore((s) => s.result!.counts);
+  const filter = useStore((s) => s.statusFilter);
+  const toggle = useStore((s) => s.toggleStatus);
+  const total = STATUS_ORDER.reduce((n, s) => n + counts[s], 0) || 1;
+  return (
+    <div>
+      <div className="flex h-2.5 rounded-full overflow-hidden bg-rule" aria-hidden="true">
+        {STATUS_ORDER.map((s) =>
+          counts[s] ? (
+            <div
+              key={s}
+              style={{ width: `${(counts[s] / total) * 100}%`, background: STATUS_META[s].color, opacity: filter.length && !filter.includes(s) ? 0.25 : 1 }}
+              className="h-full border-r-2 border-surface last:border-r-0 transition-opacity"
+            />
+          ) : null,
+        )}
+      </div>
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1" aria-label="Decisions by status. Select one to filter the queue.">
+        {STATUS_ORDER.map((s: Status) => {
+          const M = STATUS_META[s];
+          const Icon = M.icon;
+          const on = filter.includes(s);
+          return (
+            <li key={s}>
+              <button
+                onClick={() => toggle(s)}
+                aria-pressed={on}
+                className={`inline-flex items-center gap-1.5 text-sm rounded-ctl px-1 -mx-1 ${on ? "bg-[#1B2A4A0D]" : ""} ${filter.length && !on ? "opacity-60" : ""}`}
+              >
+                <Icon size={14} color={M.color} aria-hidden="true" />
+                <span className="text-ink-2">{s}</span>
+                <span className="font-semibold tabular text-ink">{counts[s]}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function RulesBadge() {
+  const inv = useStore((s) => s.result!.invariants);
+  const ok = inv.every((i) => i.ok);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-ctl text-sm font-medium whitespace-nowrap ${
+          ok ? "bg-[rgba(47,122,85,0.10)] text-approved" : "bg-[rgba(184,64,42,0.12)] text-declined"
+        }`}
+      >
+        {ok ? <Check size={15} aria-hidden="true" /> : <AlertTriangle size={15} aria-hidden="true" />}
+        <span className="hidden sm:inline">{ok ? "Rules check passed" : "Rules check failed"}</span>
+        <span className="sr-only sm:hidden">{ok ? "Rules check passed" : "Rules check failed"}</span>
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)}>
+        <p className="text-sm font-semibold">Checked after every change</p>
+        <ul className="mt-3 space-y-2.5">
+          {inv.map((i) => (
+            <li key={i.key} className="flex gap-2 text-sm">
+              {i.ok ? <Check size={16} className="text-approved shrink-0 mt-0.5" aria-label="Passed" /> : <AlertTriangle size={16} className="text-declined shrink-0 mt-0.5" aria-label="Failed" />}
+              <div>
+                <p>{i.label}</p>
+                {i.details.map((d) => (
+                  <p key={d} className="text-xs text-declined mt-0.5">
+                    {d}
+                  </p>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Popover>
+    </div>
+  );
+}

@@ -1,0 +1,422 @@
+import { useState, type ReactNode } from "react";
+import { ArrowRight, Info, MapPin, ShieldAlert, Sparkles, UserCheck } from "lucide-react";
+import { useStore, type DossierTab } from "../state/store";
+import { fmtDate } from "../engine/dates";
+import { PinBox } from "./PinBox";
+import { STATUS_META, StatusChip, StatusIcon } from "./StatusChip";
+import { Chip, SectionTitle, Tabs } from "./ui";
+import type { AppField, Decision, Issue } from "../engine/types";
+
+const TABS: { id: DossierTab; label: string }[] = [
+  { id: "why", label: "Why" },
+  { id: "next", label: "What next" },
+  { id: "plan", label: "Plan" },
+  { id: "training", label: "Training" },
+  { id: "message", label: "Message" },
+  { id: "data", label: "Data" },
+];
+
+export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, (d: Decision) => ReactNode>> }) {
+  const result = useStore((s) => s.result)!;
+  const id = useStore((s) => s.selectedId);
+  const tab = useStore((s) => s.dossierTab);
+  const setTab = useStore((s) => s.setDossierTab);
+  const d = id ? result.decisions[id] : null;
+
+  if (!d) {
+    const withdrawn = id ? result.withdrawn.find((w) => w.id === id) : null;
+    return (
+      <div className="h-full flex items-center justify-center p-8 text-center text-ink-2">
+        {withdrawn ? (
+          <p>
+            {withdrawn.name} ({withdrawn.id}) has withdrawn. You can undo this from History.
+          </p>
+        ) : (
+          <p>Select an application to see its decision and why.</p>
+        )}
+      </div>
+    );
+  }
+  const a = result.applications[d.appId];
+  const pin = d.assignedPin ?? a.pin;
+  const pinColor = d.assignedPin ? STATUS_META[d.status].text : "var(--ink-2)";
+
+  return (
+    <article className="h-full flex flex-col min-h-0" aria-label={`Decision for ${d.name}`}>
+      <div className="px-5 pt-4 pb-0 border-b border-rule bg-surface">
+        <div className="flex items-start justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold leading-tight truncate">{a.name ?? "Unnamed applicant"}</h2>
+            <p className="text-sm text-ink-2 mt-0.5 flex flex-wrap gap-x-3">
+              <span className="tabular">{d.appId}</span>
+              <span>{a.city ?? a.cityRaw ?? "No city"}</span>
+              <span className="tabular">Score {d.score}</span>
+            </p>
+          </div>
+          <div className="text-right shrink-0">
+            <PinBox pin={pin} size="md" color={pinColor} dashed={!d.assignedPin} label={d.assignedPin ? `Assigned pin ${pin}` : pin ? `Requested pin ${pin}, not assigned` : "No pin"} />
+            <p className="text-[11px] text-ink-2 mt-1">{d.assignedPin ? (d.relocated ? "New pin assigned" : "Assigned pin") : pin ? "Requested pin" : "No pin given"}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <StatusChip status={d.status} />
+          {d.territoryId && <span className="text-sm text-ink-2">{d.territoryId}</span>}
+          {d.rank && d.rankOf ? (
+            <span className="text-sm text-ink-2 tabular">
+              Rank {d.rank} of {d.rankOf}
+            </span>
+          ) : null}
+          {d.nextInLine && <span className="text-sm font-medium text-waitlist">Next in line</span>}
+          {d.manager && (
+            <Chip>
+              <UserCheck size={13} aria-hidden="true" /> Decided by manager
+            </Chip>
+          )}
+        </div>
+        <div className="mt-2 -mx-2">
+          <Tabs tabs={TABS} value={tab} onChange={setTab} label="Dossier sections" size="sm" />
+        </div>
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 py-5 bg-surface" role="tabpanel">
+        {tab === "why" && <WhyTab d={d} />}
+        {tab === "next" && <NextTab d={d} />}
+        {tab === "data" && <DataTab d={d} />}
+        {(tab === "plan" || tab === "training" || tab === "message") &&
+          (extraTabs?.[tab] ? extraTabs[tab]!(d) : <p className="text-ink-2 text-sm">This section is being prepared.</p>)}
+      </div>
+    </article>
+  );
+}
+
+function FlagChips({ d }: { d: Decision }) {
+  const chips: ReactNode[] = [];
+  for (const f of d.flags) {
+    if (f.code === "NOTES_INSTRUCTION_IGNORED")
+      chips.push(
+        <Chip key={f.code} tone="danger" title={f.message}>
+          <ShieldAlert size={13} aria-hidden="true" /> Instruction in notes ignored
+        </Chip>,
+      );
+    else if (f.source === "ai")
+      chips.push(
+        <Chip key={f.code + f.message} tone="ai" title={f.message}>
+          <Sparkles size={13} aria-hidden="true" /> Needs a human look
+        </Chip>,
+      );
+    else if (f.code === "EXPERIENCE_VERIFY")
+      chips.push(
+        <Chip key={f.code} tone="warn" title={f.message}>
+          Check experience
+        </Chip>,
+      );
+    else if (f.code === "DEADLINE_MENTIONED")
+      chips.push(
+        <Chip key={f.code} title={f.message}>
+          Deadline mentioned
+        </Chip>,
+      );
+    else if (f.code === "LOW_PRIORITY_TERRITORY") chips.push(<Chip key={f.code} title={f.message}>Starts later: low priority</Chip>);
+    else if (f.code === "PIN_IN_MULTIPLE_TERRITORIES") chips.push(<Chip key={f.code} title={f.message}>Pin in 2 territories</Chip>);
+  }
+  if (!chips.length) return null;
+  return <div className="flex flex-wrap gap-1.5 mb-4">{chips}</div>;
+}
+
+function WhyTab({ d }: { d: Decision }) {
+  const result = useStore((s) => s.result)!;
+  const select = useStore((s) => s.select);
+  const [showCodes, setShowCodes] = useState(false);
+  const notable = d.flags.filter((f) => ["NOTES_INSTRUCTION_IGNORED", "EXPERIENCE_VERIFY", "COORDS_APPROX", "MALL_COSTS", "FUNDING_PLAN_MENTIONED"].includes(f.code) || f.source === "ai");
+  return (
+    <div className="max-w-[68ch] space-y-6">
+      <section>
+        <FlagChips d={d} />
+        <h3 className="font-display text-lg font-semibold leading-snug">{d.headline}</h3>
+        <p className="mt-2 text-body text-ink">{d.summary}</p>
+        {d.manager && (
+          <p className="mt-3 text-sm border-l-2 border-ink pl-3">
+            Decided by a manager on {d.manager.at ? fmtDate(d.manager.at.slice(0, 10)) : "this session"}: “{d.manager.reason}”
+          </p>
+        )}
+      </section>
+
+      {d.reasons.length > 0 && (
+        <section>
+          <SectionTitle>Reasons</SectionTitle>
+          <ol className="space-y-2">
+            {d.reasons.map((r, i) => (
+              <li key={i} className="grid grid-cols-[20px_1fr] gap-2 text-sm">
+                <span className="tabular text-ink-2">{i + 1}.</span>
+                <span>{r.text}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {d.status !== "Approved" && d.unblock.length > 0 && (
+        <section className="rounded-panel border border-rule p-4 bg-paper/60">
+          <SectionTitle>What would change this</SectionTitle>
+          <ul className="space-y-2">
+            {d.unblock.map((u, i) => (
+              <li key={i} className="flex gap-2 text-sm">
+                <ArrowRight size={15} className="mt-0.5 shrink-0 text-ink-2" aria-hidden="true" />
+                <span>{u}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(d.overlapNote || d.nearestStore) && (
+        <section className="space-y-1.5 text-sm text-ink-2">
+          {d.overlapNote && (
+            <p className="flex gap-2">
+              <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{d.overlapNote}</span>
+            </p>
+          )}
+          {d.nearestStore && (
+            <p className="flex gap-2">
+              <MapPin size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>
+                Nearest existing store: {d.nearestStore.storeId}, {d.nearestStore.city} {d.nearestStore.pin}
+                {d.nearestStore.km !== null ? `, about ${d.nearestStore.km} km` : ""}
+                {d.nearestStore.approx ? " (approximate)" : ""}.
+                {d.nearestNew && d.nearestNew.km !== null ? ` Nearest other new store: ${d.nearestNew.appId} on ${d.nearestNew.pin}, about ${d.nearestNew.km} km.` : ""}
+              </span>
+            </p>
+          )}
+        </section>
+      )}
+
+      {d.competitors.length > 0 && (
+        <section>
+          <SectionTitle aside={<span className="text-xs text-ink-2">Same pin or same territory</span>}>Competition</SectionTitle>
+          <div className="overflow-x-auto -mx-1">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-ink-2 border-b border-rule">
+                  <th className="font-medium py-1.5 px-1">Applicant</th>
+                  <th className="font-medium py-1.5 px-1 text-right">Score</th>
+                  <th className="font-medium py-1.5 px-1">Outcome</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-rule bg-[#1B2A4A08]">
+                  <td className="py-2 px-1">
+                    <span className="font-medium">{d.name}</span> <span className="text-ink-2 tabular text-xs">{d.appId}</span>
+                  </td>
+                  <td className="py-2 px-1 text-right tabular font-semibold">{d.score}</td>
+                  <td className="py-2 px-1">
+                    <span className="inline-flex items-center gap-1.5">
+                      <StatusIcon status={d.status} size={14} /> This applicant
+                    </span>
+                  </td>
+                </tr>
+                {d.competitors.map((c) => (
+                  <tr key={c.appId} className="border-b border-rule last:border-b-0">
+                    <td className="py-2 px-1">
+                      <button className="text-left hover:underline" onClick={() => select(c.appId, { open: true })}>
+                        <span className="font-medium">{c.name}</span> <span className="text-ink-2 tabular text-xs">{c.appId}</span>
+                      </button>
+                      {c.samePin && <span className="ml-1.5 text-xs text-postal">same pin</span>}
+                    </td>
+                    <td className="py-2 px-1 text-right tabular">{c.score}</td>
+                    <td className="py-2 px-1">
+                      <span className="inline-flex items-center gap-1.5">
+                        <StatusIcon status={result.decisions[c.appId]?.status ?? c.status} size={14} />
+                        <span>{c.outcome}</span>
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
+      <section>
+        <SectionTitle aside={<span className="text-xs text-ink-2">Data confidence: {d.confidence}</span>}>Readiness score {d.score} of 100</SectionTitle>
+        <ul className="space-y-2.5">
+          {d.pillars.map((p) => (
+            <li key={p.key}>
+              <details className="group">
+                <summary className="list-none cursor-pointer grid grid-cols-[80px_1fr_52px] items-center gap-3 text-sm" title={p.rules.join("\n")}>
+                  <span>{p.label}</span>
+                  <span className="h-2 rounded-full bg-rule overflow-hidden" aria-hidden="true">
+                    <span className="block h-full bg-ink rounded-full" style={{ width: `${(p.points / p.max) * 100}%` }} />
+                  </span>
+                  <span className="text-right tabular text-ink-2">
+                    {p.points}/{p.max}
+                  </span>
+                </summary>
+                <ul className="mt-1.5 ml-[92px] space-y-0.5 text-xs text-ink-2">
+                  {p.rules.map((r) => (
+                    <li key={r}>{r}</li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ))}
+        </ul>
+        <p className="text-xs text-ink-2 mt-2">Select a bar to see the rules behind its points.</p>
+      </section>
+
+      {notable.length > 0 && (
+        <section>
+          <SectionTitle>Worth knowing</SectionTitle>
+          <ul className="space-y-1.5 text-sm">
+            {notable.map((f) => (
+              <li key={f.code + f.message} className="flex gap-2">
+                {f.source === "ai" ? <Sparkles size={15} className="mt-0.5 shrink-0 text-waitlist" aria-hidden="true" /> : <Info size={15} className="mt-0.5 shrink-0 text-ink-2" aria-hidden="true" />}
+                <span>{f.message}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <button className="text-xs text-ink-2 underline" onClick={() => setShowCodes((v) => !v)} aria-expanded={showCodes}>
+          {showCodes ? "Hide details" : "Show details"}
+        </button>
+        {showCodes && (
+          <p className="mt-2 text-xs text-ink-2 break-words">
+            Rule codes: {d.issues.map((i) => i.code).join(", ") || "none"}. Allocation order position: {d.order ?? "not eligible"}.
+          </p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function NextTab({ d }: { d: Decision }) {
+  const placed = d.status === "Approved" || d.status === "Conditional";
+  if (!placed) {
+    return (
+      <div className="max-w-[68ch] space-y-4">
+        <p className="text-sm text-ink-2">
+          There are no onboarding steps yet because {d.name} is {d.status.toLowerCase()}. Here is what would move things forward:
+        </p>
+        <ul className="space-y-2">
+          {d.unblock.map((u, i) => (
+            <li key={i} className="flex gap-2 text-sm">
+              <ArrowRight size={15} className="mt-0.5 shrink-0 text-ink-2" aria-hidden="true" />
+              <span>{u}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  return (
+    <div className="max-w-[68ch] space-y-6">
+      {d.conditions.length > 0 && (
+        <section>
+          <SectionTitle aside={d.slotHeldUntil ? <span className="text-xs text-ink-2">Slot held until {fmtDate(d.slotHeldUntil)}</span> : null}>Conditions</SectionTitle>
+          <ul className="space-y-2">
+            {d.conditions.map((c) => (
+              <li key={c.code} className="flex gap-2 text-sm">
+                <StatusIcon status="Conditional" size={15} />
+                <span>{c.text}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section>
+        <SectionTitle>Next steps</SectionTitle>
+        <ol className="divide-y divide-[var(--rule)] border-y border-rule">
+          {d.nextSteps.map((s, i) => (
+            <li key={i} className="grid grid-cols-[64px_1fr_auto] gap-3 py-2.5 text-sm items-baseline">
+              <span className={`text-xs font-medium ${s.owner === "Partner" ? "text-ink" : "text-ink-2"}`}>{s.owner}</span>
+              <span>{s.text}</span>
+              <span className="text-xs text-ink-2 tabular whitespace-nowrap">by {fmtDate(s.due, true)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </div>
+  );
+}
+
+const FIELD_LABELS: { field: AppField; label: string }[] = [
+  { field: "name", label: "Applicant name" },
+  { field: "city", label: "City" },
+  { field: "state", label: "State" },
+  { field: "pin", label: "Pin code" },
+  { field: "investmentLakh", label: "Investment (₹ lakh)" },
+  { field: "experienceYears", label: "Retail experience (years)" },
+  { field: "business", label: "Current / past business" },
+  { field: "space", label: "Space available" },
+  { field: "sizeSqft", label: "Space size (sq ft)" },
+  { field: "floor", label: "Floor" },
+  { field: "targetMonths", label: "Target launch (months)" },
+  { field: "language", label: "Preferred language" },
+  { field: "notes", label: "Notes" },
+];
+
+function DataTab({ d }: { d: Decision }) {
+  const result = useStore((s) => s.result)!;
+  const overrides = useStore((s) => s.overrides);
+  const a = result.applications[d.appId];
+  const changed = overrides.apps[d.appId] ?? {};
+  const sev: Record<Issue["severity"], string> = { block: "Blocks a decision", decline: "Declines", condition: "Condition if placed", info: "For information" };
+  return (
+    <div className="space-y-6">
+      <section>
+        <SectionTitle aside={<span className="text-xs text-ink-2">{a.added ? "Added through the command bar" : `Row ${a.rowNumber} of the Applications sheet`}</span>}>You wrote, we read</SectionTitle>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-left text-xs text-ink-2 border-b border-rule">
+                <th className="font-medium py-1.5 pr-3">Field</th>
+                <th className="font-medium py-1.5 pr-3">You wrote</th>
+                <th className="font-medium py-1.5">We read</th>
+              </tr>
+            </thead>
+            <tbody>
+              {FIELD_LABELS.map(({ field, label }) => {
+                const raw = a.raw[field] ?? "";
+                const read = a[field];
+                const readText = read === null || read === undefined || read === "" ? "—" : String(read);
+                const differs = raw.trim() !== readText && !(raw === "" && readText === "—");
+                return (
+                  <tr key={field} className="border-b border-rule last:border-b-0 align-top">
+                    <td className="py-1.5 pr-3 text-ink-2 whitespace-nowrap">{label}</td>
+                    <td className="py-1.5 pr-3 break-words max-w-[14rem]">{raw || <span className="text-ink-2">blank</span>}</td>
+                    <td className={`py-1.5 break-words max-w-[14rem] ${differs ? "font-medium" : ""}`}>
+                      {readText}
+                      {field in changed && <span className="ml-1.5 text-xs text-waitlist">updated</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section>
+        <SectionTitle>Issues found</SectionTitle>
+        {d.issues.length === 0 ? (
+          <p className="text-sm text-ink-2">No issues found in this application.</p>
+        ) : (
+          <ul className="space-y-2.5">
+            {d.issues.map((i, n) => (
+              <li key={n} className="text-sm">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Chip tone={i.source === "ai" ? "ai" : i.severity === "block" || i.severity === "decline" ? "danger" : i.severity === "condition" ? "warn" : "neutral"}>{sev[i.severity]}</Chip>
+                  <span className="text-xs text-ink-2">{i.source === "ai" ? "Found by AI, not used to decide" : "Found by rules"}</span>
+                </div>
+                <p className="mt-1">{i.message}</p>
+                {i.fix && <p className="text-ink-2 text-xs mt-0.5">Fix: {i.fix}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}

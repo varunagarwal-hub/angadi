@@ -44,3 +44,15 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
+
+@layer utilities {
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+}
+
+@keyframes flash {
+  0% { background-color: rgba(201, 138, 11, 0.22); }
+  100% { background-color: transparent; }
+}
+
+details > summary::-webkit-details-marker { display: none; }
