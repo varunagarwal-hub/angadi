@@ -6,6 +6,7 @@ import { respond, suggestions, type Card } from "../commands/respond";
 import { aiIntents, aiProse } from "../ai/bridge";
 import { aiAvailable, useAi } from "../ai/client";
 import { StatusChange } from "./StatusChange";
+import { VoiceButton } from "./VoiceButton";
 
 export function CommandBar() {
   const result = useStore((s) => s.result)!;
@@ -127,6 +128,7 @@ export function CommandBar() {
             <ChevronUp size={17} aria-hidden="true" />
           </button>
         )}
+        <VoiceButton disabled={busy} onInterim={(t) => setText(t)} onText={(t) => void send(t)} />
         <button type="submit" className="btn-primary w-10 px-0 shrink-0" disabled={busy || !text.trim()} aria-label="Send">
           {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
         </button>
