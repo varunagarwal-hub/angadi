@@ -1,7 +1,7 @@
-# Angadi — Franchise Expansion Desk
+# Namma Angadi — Franchise Expansion Desk
 ### Full build spec (Case 1: Franchise Partner Acquisition, Geo-Selection & Onboarding)
 
-*Angadi* (ಅಂಗಡಿ) is Kannada for "shop": every approved application becomes a real shop on a specific pin code. The product turns a spreadsheet of franchise applications into decided, explained, ready-to-onboard store openings, and keeps those decisions correct as new facts arrive.
+*Namma Angadi* (ನಮ್ಮ ಅಂಗಡಿ) is Kannada for "our shop": every approved application becomes a real shop, on a specific pin code, that the partner can call their own. The product turns a spreadsheet of franchise applications into decided, explained, ready-to-onboard store openings, and keeps those decisions correct as new facts arrive.
 
 ---
 
@@ -329,7 +329,7 @@ Status chips: 10 % tint background + full-colour icon + dark text. Check contras
 ### 10.4 Layout (desktop ≥ 1280 px)
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
-│ Angadi   sample_applications.xlsx — 35 applications, 9 territories     │
+│ Namma Angadi   sample_applications.xlsx — 35 applications, 9 territories│
 │ [██████ Approved 9 | ███ Conditional 6 | ██ On hold 8 | ...]  ✓ Rules  │
 │                                              Settings  History  Export   │
 ├───────────────┬──────────────────────────────────┬──────────────────────┤

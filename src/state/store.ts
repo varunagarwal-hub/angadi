@@ -283,7 +283,7 @@ export const useStore = create<State>()(
       },
     }),
     {
-      name: "angadi-workspace",
+      name: "namma-angadi-workspace",
       version: 1,
       storage: createJSONStorage(() => {
         try {

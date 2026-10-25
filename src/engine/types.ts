@@ -1,4 +1,4 @@
-// Core types for the Angadi decision engine. Pure data, no React.
+// Core types for the Namma Angadi decision engine. Pure data, no React.
 
 export type Status = "Approved" | "Conditional" | "On hold" | "Waitlisted" | "Declined";
 export const STATUSES: Status[] = ["Approved", "Conditional", "On hold", "Waitlisted", "Declined"];
