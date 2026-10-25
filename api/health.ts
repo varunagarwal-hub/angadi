@@ -25,7 +25,7 @@ async function checkKey(key: string, model: string): Promise<{ ok: boolean; stat
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
-  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter((k): k is string => !!k && k.trim().length > 0);
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].map((k) => (k ?? "").trim().replace(/^["']|["']$/g, "")).filter((k) => k.length > 0);
   const ai = keys.length > 0;
   const body: Record<string, unknown> = { ok: true, ai, db: false };
   if (req.query?.keys === "1" && ai) {

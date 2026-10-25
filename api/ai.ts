@@ -159,7 +159,7 @@ async function callGemini(key: string, model: string, task: Task, payload: unkno
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ ok: false, error: "Use POST." });
-  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter((k): k is string => !!k && k.trim().length > 0);
+  const keys = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].map((k) => (k ?? "").trim().replace(/^["']|["']$/g, "")).filter((k) => k.length > 0);
   if (!keys.length) return res.status(200).json({ ok: false, error: "AI is not configured." });
   const ip = String(req.headers["x-forwarded-for"] ?? req.socket?.remoteAddress ?? "unknown").split(",")[0].trim();
   if (rateLimited(ip)) return res.status(429).json({ ok: false, error: "Too many AI requests; the rules engine will answer instead." });
