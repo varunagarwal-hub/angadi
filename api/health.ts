@@ -2,7 +2,7 @@
 // /api/health?keys=1 also checks each Gemini key with a tiny request (cached for a minute to protect the quota).
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { db } from "./_db.js";
-import { backupProvider, callBackup } from "./_backup.js";
+import { backupModelLabel, backupProvider, callBackup } from "./_backup.js";
 
 const DEFAULT_MODELS = "gemini-3.8-flash,gemini-3.5-flash-lite";
 let keyCheck: { at: number; result: { key: number | string; ok: boolean; status: number; detail?: string }[] } | null = null;
@@ -52,7 +52,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const result: { key: number | string; ok: boolean; status: number; detail?: string }[] = await Promise.all(keys.map(async (k, i) => ({ key: i + 1, ...(await checkKey(k, model)) })));
       if (backup) {
         const r = await callBackup(backup, "Reply with the JSON {\"ok\":true}.", { ping: true }, 8000);
-        result.push({ key: `backup (${backup.name}: ${backup.model})`, ok: r.ok, status: r.ok ? 200 : r.status, ...(r.ok ? {} : { detail: r.detail }) });
+        result.push({ key: `backup (${backup.name}: ${r.ok ? r.model : backupModelLabel(backup)})`, ok: r.ok, status: r.ok ? 200 : r.status, ...(r.ok ? {} : { detail: r.detail }) });
       }
       keyCheck = { at: Date.now(), result };
     }

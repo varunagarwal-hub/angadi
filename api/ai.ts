@@ -2,7 +2,7 @@
 // Each attempt has a timeout; on 429/5xx/timeout we retry once with the next key/model, then return { ok: false }
 // so the browser falls back to the rules engine.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { backupProvider, callBackup } from "./_backup.js";
+import { backupModelLabel, backupProvider, callBackup } from "./_backup.js";
 
 type Task = "enrich" | "intent" | "prose" | "message";
 
@@ -218,8 +218,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const left = BUDGET_MS[task] - (Date.now() - started);
     if (left >= 1500) {
       const r = await callBackup(backup, SYSTEM[task], body.payload, left);
-      if (r.ok) return res.status(200).json({ ok: true, data: r.data, model: `${backup.name}:${backup.model}`, attempts: log });
-      log.push({ model: `${backup.name}:${backup.model}`, key: 0, status: r.status, detail: r.detail });
+      if (r.ok) return res.status(200).json({ ok: true, data: r.data, model: `${backup.name}:${r.model}`, attempts: log });
+      log.push({ model: `${backup.name}:${backupModelLabel(backup)}`, key: 0, status: r.status, detail: r.detail });
     }
   }
   return res.status(200).json({ ok: false, error: "AI unavailable right now.", attempts: log });
