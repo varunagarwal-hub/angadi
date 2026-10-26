@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { MapContainer, TileLayer, Polygon, Circle, Marker, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
+import { MapContainer, Pane, TileLayer, Polygon, Circle, Marker, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { useStore } from "../state/store";
@@ -13,24 +13,57 @@ import type { EngineResult, Status } from "../engine/types";
 
 type LatLng = [number, number];
 
-// CARTO now requires an API key, so the quiet light basemap comes from Esri's free Light Gray Canvas (see DECISIONS_LOG).
-const TILES = {
-  primary: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
+// Free Esri basemaps (CARTO now needs a key; see DECISIONS_LOG). Each style can carry a labels layer on top,
+// so city and area names stay readable at every zoom, including fully zoomed out.
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services";
+const ATTR = 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.';
+type Style = "streets" | "simple" | "satellite";
+const STYLES: Record<Style, { label: string; base: string; labels?: string; dark?: { base: string; labels: string }; maxZoom: number }> = {
+  streets: {
+    label: "Streets",
+    base: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`,
+    dark: { base: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, labels: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}` },
+    maxZoom: 18,
+  },
+  simple: {
+    label: "Simple",
+    base: `${ESRI}/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
+    labels: `${ESRI}/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}`,
+    dark: { base: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, labels: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}` },
     maxZoom: 16,
   },
-  dark: {
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
-    maxZoom: 16,
-  },
-  osm: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
-    maxZoom: 19,
+  satellite: {
+    label: "Satellite",
+    base: `${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
+    labels: `${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`,
+    maxZoom: 18,
   },
 };
+const OSM = { url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.', maxZoom: 19 };
+const STYLE_KEY = "angadi-map-style";
+
+/** Territory IDs written on the map once you're close enough to tell territories apart. */
+function TerritoryLabels({ shapes }: { shapes: { id: string; pts: LatLng[] }[] }) {
+  const map = useMap();
+  const [zoom, setZoom] = useState(map.getZoom());
+  useEffect(() => {
+    const on = () => setZoom(map.getZoom());
+    map.on("zoomend", on);
+    return () => {
+      map.off("zoomend", on);
+    };
+  }, [map]);
+  if (zoom < 11) return null;
+  return (
+    <>
+      {shapes.map((t) => {
+        if (!t.pts.length) return null;
+        const c: LatLng = [t.pts.reduce((s, p) => s + p[0], 0) / t.pts.length, t.pts.reduce((s, p) => s + p[1], 0) / t.pts.length];
+        return <Marker key={t.id} position={c} icon={L.divIcon({ className: "ter-label", html: `<span>${t.id}</span>`, iconSize: [0, 0] })} interactive={false} keyboard={false} />;
+      })}
+    </>
+  );
+}
 
 /** Monotone chain convex hull. */
 function hull(points: LatLng[]): LatLng[] {
@@ -172,7 +205,24 @@ export function MapView() {
   const select = useStore((s) => s.select);
   const playedIntro = useRef(false);
   const reduced = useReducedMotionPref();
-  const [tiles, setTiles] = useState<"primary" | "osm">("primary");
+  const [tiles, setTiles] = useState<"esri" | "osm">("esri");
+  const [style, setStyleState] = useState<Style>(() => {
+    try {
+      const v = localStorage.getItem(STYLE_KEY);
+      if (v === "streets" || v === "simple" || v === "satellite") return v;
+    } catch {
+      /* ignore */
+    }
+    return "streets";
+  });
+  const setStyle = (v: Style) => {
+    setStyleState(v);
+    try {
+      localStorage.setItem(STYLE_KEY, v);
+    } catch {
+      /* ignore */
+    }
+  };
   const errors = useRef(0);
   const { terShapes, stores, apps, lines } = useMemo(() => buildPoints(result), [result]);
 
@@ -195,22 +245,41 @@ export function MapView() {
   }, []);
 
   const dark = useTheme((s) => s.theme === "dark");
-  const layer = tiles === "primary" && dark ? "dark" : tiles;
+  const S = STYLES[style];
+  const base = tiles === "osm" ? OSM.url : dark && S.dark ? S.dark.base : S.base;
+  const labels = tiles === "osm" ? null : dark && S.dark ? S.dark.labels : S.labels ?? null;
   return (
     <div className="relative h-full isolate">
+      <div className="absolute top-3 right-3 z-[500] inline-flex p-0.5 rounded-full border border-rule bg-surface shadow-sm" role="radiogroup" aria-label="Map style">
+        {(Object.keys(STYLES) as Style[]).map((k) => (
+          <button
+            key={k}
+            role="radio"
+            aria-checked={style === k}
+            onClick={() => setStyle(k)}
+            className={`h-7 px-3 rounded-full text-xs font-medium transition-colors ${style === k ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}
+          >
+            {STYLES[k].label}
+          </button>
+        ))}
+      </div>
       <MapContainer center={[13.5, 76.4]} zoom={7} className="h-full w-full" style={{ background: dark ? "#1B1F27" : "#EEF2EF" }} zoomControl>
         <TileLayer
-          key={layer}
-          url={TILES[layer].url}
-          attribution={TILES[layer].attribution}
-          maxZoom={TILES[layer].maxZoom}
+          key={base}
+          url={base}
+          attribution={tiles === "osm" ? OSM.attribution : ATTR}
+          maxZoom={tiles === "osm" ? OSM.maxZoom : S.maxZoom}
           eventHandlers={{
             tileerror: () => {
               errors.current += 1;
-              if (errors.current > 6 && tiles === "primary") setTiles("osm");
+              if (errors.current > 6 && tiles === "esri") setTiles("osm");
             },
           }}
         />
+        <Pane name="labels" style={{ zIndex: 450, pointerEvents: "none" }}>
+          {labels && <TileLayer key={labels} url={labels} maxZoom={S.maxZoom} />}
+        </Pane>
+        <TerritoryLabels shapes={terShapes} />
         <FitBounds points={all} focus={focus} />
         {terShapes.map((t) => {
           const isSel = !!sel && (sel.territoryId === t.id || (!sel.territoryId && sel.territoryIds.includes(t.id)));

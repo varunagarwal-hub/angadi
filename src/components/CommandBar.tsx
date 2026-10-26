@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, CornerDownLeft, Loader2, Sparkles, Undo2, X, ChevronDown, ChevronUp, Info, AlertTriangle, Eye, Check } from "lucide-react";
+import { ArrowUp, CornerDownLeft, Loader2, Sparkles, Undo2, ChevronDown, ChevronUp, MessageSquareText, Info, AlertTriangle, Eye, Check } from "lucide-react";
 import { useStore } from "../state/store";
 import { parseMessage, type Intent } from "../engine/intent";
 import { respond, suggestions, type Card } from "../commands/respond";
@@ -89,19 +89,28 @@ export function CommandBar() {
   return (
     <div className="relative">
       {open && latest && (
-        <div className="absolute left-0 right-0 bottom-full z-[700] max-h-[min(60vh,560px)] overflow-y-auto bg-surface border-t border-rule shadow-[0_-16px_40px_rgba(27,42,74,0.14)]" role="region" aria-label="Answer" aria-live="polite">
-          <div key={latest.message + cards.length} className="max-w-[820px] mx-auto px-4 lg:px-5 py-4 rise-in">
-            <div className="flex items-start justify-between gap-3">
-              <p className="text-xs text-ink-2 truncate">
-                {t("youAsked")}: “{latest.message}”
-              </p>
-              <button className="p-1 -mr-1 text-ink-2 hover:text-ink shrink-0" onClick={() => setOpen(false)} aria-label="Close answer">
-                <X size={16} aria-hidden="true" />
-              </button>
-            </div>
+        <div
+          className="answer-bubble absolute z-[700] bottom-[calc(100%+10px)] left-3 right-3 md:right-auto md:left-[84px] md:w-[min(520px,calc(100vw-120px))] max-h-[min(56vh,540px)] flex flex-col rounded-[16px] border border-rule bg-surface shadow-[0_24px_60px_-20px_rgba(10,15,26,0.45)]"
+          role="region"
+          aria-label="Answer"
+          aria-live="polite"
+        >
+          <div className="flex items-center gap-2 px-4 pt-3 pb-2 border-b border-rule shrink-0">
+            <span className="w-6 h-6 rounded-full bg-ink text-white flex items-center justify-center shrink-0" aria-hidden="true">
+              <Sparkles size={13} />
+            </span>
+            <p className="flex-1 min-w-0 text-xs text-ink-2 truncate">
+              {t("youAsked")}: “{latest.message}”
+            </p>
+            <button className="p-1 text-ink-2 hover:text-ink shrink-0" onClick={() => setOpen(false)} aria-label="Minimise answer" title="Minimise (Esc)">
+              <ChevronDown size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <div key={latest.message + cards.length} className="flex-1 min-h-0 overflow-y-auto px-4 pb-4 rise-in">
             <CardView card={latest} onSend={send} />
             {cards.length > 1 && <Earlier cards={cards.slice(1)} />}
           </div>
+          <span className="absolute -bottom-[7px] left-8 w-3 h-3 rotate-45 bg-surface border-r border-b border-rule" aria-hidden="true" />
         </div>
       )}
       <form
@@ -131,8 +140,13 @@ export function CommandBar() {
           />
         </div>
         {cards.length > 0 && !open && (
-          <button type="button" className="btn-ghost px-2" onClick={() => setOpen(true)} aria-label="Show the last answer">
-            <ChevronUp size={17} aria-hidden="true" />
+          <button
+            type="button"
+            className="shrink-0 inline-flex items-center gap-1.5 h-9 pl-2.5 pr-3 rounded-full border border-rule bg-surface text-sm text-ink-2 hover:text-ink hover:border-ink-2 rise-in"
+            onClick={() => setOpen(true)}
+            aria-label="Show the last answer"
+          >
+            <MessageSquareText size={15} aria-hidden="true" /> <span className="hidden sm:inline">Last answer</span>
           </button>
         )}
         <VoiceButton disabled={busy} onInterim={(t) => setText(t)} onText={(t) => void send(t)} />

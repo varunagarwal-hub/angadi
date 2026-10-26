@@ -61,7 +61,7 @@ details > summary::-webkit-details-marker { display: none; }
   0% { transform: translateY(-14px); opacity: 0; }
   100% { transform: translateY(0); opacity: 1; }
 }
-.leaflet-container { font-family: "Instrument Sans", system-ui, sans-serif; }
+.leaflet-container { font-family: "Figtree", system-ui, sans-serif; }
 .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 8px 30px rgba(27, 42, 74, 0.14); }
 .leaflet-popup-content { margin: 12px 14px; }
 .leaflet-control-attribution { font-size: 10px; }
@@ -242,3 +242,18 @@ details > summary::-webkit-details-marker { display: none; }
 .theme-dark .leaflet-control-attribution a { color: #9fb6e0; }
 .theme-dark select, .theme-dark input[type="date"] { color-scheme: dark; }
 .theme-dark .bg-approved.text-white, .theme-dark .bg-postal.text-white { color: #0a0f1a; }
+
+/* Territory IDs drawn on the map when zoomed in. */
+.ter-label span {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1b2a4a;
+  font: 600 11px/1.2 "Figtree", system-ui, sans-serif;
+  box-shadow: 0 1px 4px rgba(27, 42, 74, 0.2);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.theme-dark .ter-label span { background: rgba(17, 26, 43, 0.92); color: #e8edf5; }

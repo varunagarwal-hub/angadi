@@ -73,3 +73,8 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **Later uploads:** a partner confirmed in another upload becomes a store with code `CP-xx` on its pin, so the pin rule blocks it like an existing store. By default each one also uses one open slot of its territory; if the team's file already subtracts confirmed stores, one click ("My file already counts them") gives the slots back. A row in a new file that is the same person (same name, and same pin or application ID) is not decided again and is listed in the banner.
 - **Why not merge files:** IDs restart in every export (APP-007 can be a different person next week), so matching is by name and pin, never by ID alone.
 - **Tracking:** each task has a status (To do, In progress, Done, Blocked), an owner and a due date; every change and every note is written to the partner's log with a timestamp. "Store opens" marked done turns the partner to Open.
+
+## Fonts and map detail (26 Oct)
+
+- **Fonts:** Bricolage Grotesque and Instrument Sans are now common in other teams' demos, so headings use **Sora** and body text **Figtree**. Both are free Google fonts and both keep figures the same width, so scores and pins line up. Kannada and Hindi still use Noto Sans.
+- **Map:** the default style is now Esri World Street Map, which shows town and area names at every zoom level. "Simple" (light grey with a labels layer on top) and "Satellite" (imagery with places and boundaries) are one click away, and the choice is remembered. Territory IDs are written on the map from zoom 11. Dark mode uses Esri Dark Gray with its labels layer. OpenStreetMap is still the fallback if Esri tiles fail.

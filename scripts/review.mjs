@@ -25,7 +25,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   await p.waitForTimeout(300); await shot("10-territories");
   await p.fill("#command-input", "APP-017 has withdrawn"); await p.keyboard.press("Enter"); await p.waitForTimeout(800); await shot("11-answer-update");
   await p.fill("#command-input", "Why did TER-01 go to these applicants?"); await p.keyboard.press("Enter"); await p.waitForTimeout(800); await shot("12-answer-territory");
-  await p.click('button[aria-label="Close answer"]');
+  await p.click('button[aria-label="Minimise answer"]');
   await p.click('button[aria-label^="History"]'); await p.waitForTimeout(300); await shot("13-history"); await p.keyboard.press("Escape");
   await p.click('button[aria-label^="Settings"]'); await p.waitForTimeout(300); await shot("14-settings"); await p.keyboard.press("Escape");
   await p.click('button[aria-label^="Guide"]'); await p.waitForTimeout(300); await shot("15-legend"); await p.keyboard.press("Escape");
