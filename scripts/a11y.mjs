@@ -27,7 +27,7 @@ await p.waitForTimeout(300);
 await report("Settings");
 await p.keyboard.press("Escape");
 await p.click('[data-id="APP-002"]');
-await p.click('role=button[name="Confirm"]');
+await p.click('role=button[name="Confirm partner"]');
 await p.click('role=tab[name=/Onboarding/]');
 await p.click("text=Priya Sharma >> nth=1").catch(() => {});
 await p.waitForTimeout(500);

@@ -200,7 +200,7 @@ export const UI = S({
   },
 
   // Confirming and onboarding
-  confirm: { en: "Confirm", hi: "पक्का करें", kn: "ದೃಢೀಕರಿಸಿ" },
+  confirm: { en: "Confirm partner", hi: "पार्टनर पक्का करें", kn: "ಪಾಲುದಾರ ದೃಢೀಕರಿಸಿ" },
   confirmed: { en: "Confirmed", hi: "पक्का", kn: "ದೃಢೀಕರಿಸಲಾಗಿದೆ" },
   confirmHelp: {
     en: "Lock this decision and start tracking the partner's onboarding. Their pin stays taken in every later upload.",
