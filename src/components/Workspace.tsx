@@ -1,5 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X } from "lucide-react";
+import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X, Rocket } from "lucide-react";
+import { OnboardingBoard, useOnboardingFocus } from "./Onboarding";
+import { useDesk } from "../desk/desk";
 import { useStore, type CenterTab, type DossierTab } from "../state/store";
 import { Header } from "./Header";
 import { Queue } from "./Queue";
@@ -10,6 +12,8 @@ import { Sheet, Tabs, useMediaQuery } from "./ui";
 import { StatusLegend } from "./StatusLegend";
 import { Tour, tourSeen, useTour } from "./Tour";
 import type { Decision } from "../engine/types";
+import { useT } from "../i18n/ui";
+import { LangSwitch } from "./LangSwitch";
 
 export interface WorkspaceSlots {
   map: ReactNode;
@@ -34,13 +38,17 @@ export function Workspace(slots: WorkspaceSlots) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [mobileTab, setMobileTab] = useState<"queue" | CenterTab>("queue");
+  const t = useT();
   const mobileTabs: ["queue" | CenterTab, string, typeof List][] = [
-    ["queue", "Queue", List],
-    ["map", "Map", MapIcon],
-    ["territories", "Territories", LayoutGrid],
-    ...(slots.actions ? ([["actions", "Actions", ListChecks]] as ["queue" | CenterTab, string, typeof List][]) : []),
-    ...(slots.pipeline ? ([["pipeline", "Pipeline", BarChart3]] as ["queue" | CenterTab, string, typeof List][]) : []),
+    ["queue", t("queue"), List],
+    ["map", t("map"), MapIcon],
+    ["territories", t("territoriesTab"), LayoutGrid],
+    ...(slots.actions ? ([["actions", t("actions"), ListChecks]] as ["queue" | CenterTab, string, typeof List][]) : []),
+    ...(slots.pipeline ? ([["pipeline", t("pipeline"), BarChart3]] as ["queue" | CenterTab, string, typeof List][]) : []),
+    ["onboarding", t("onboarding"), Rocket],
   ];
+  const focus = useOnboardingFocus((s) => s.key);
+  const deskCount = useDesk((s) => s.partners.length);
 
   // Global shortcuts: Ctrl/⌘K focuses the command bar.
   useEffect(() => {
@@ -54,13 +62,15 @@ export function Workspace(slots: WorkspaceSlots) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const centerTabs: { id: CenterTab; label: string }[] = [
-    { id: "map", label: "Map" },
-    { id: "territories", label: "Territories" },
-    ...(slots.actions ? [{ id: "actions" as CenterTab, label: "Actions" }] : []),
-    ...(slots.pipeline ? [{ id: "pipeline" as CenterTab, label: "Pipeline" }] : []),
+  const centerTabs: { id: CenterTab; label: string; badge?: number }[] = [
+    { id: "map", label: t("map") },
+    { id: "territories", label: t("territoriesTab") },
+    ...(slots.actions ? [{ id: "actions" as CenterTab, label: t("actions") }] : []),
+    ...(slots.pipeline ? [{ id: "pipeline" as CenterTab, label: t("pipeline") }] : []),
+    { id: "onboarding" as CenterTab, label: t("onboarding"), badge: deskCount || undefined },
   ];
-  const center = (tab: CenterTab) => (tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : <TerritoryBoard />);
+  const center = (tab: CenterTab) =>
+    tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : tab === "onboarding" ? <OnboardingBoard key={focus ?? "all"} focus={focus} /> : <TerritoryBoard />;
 
   const header = <Header onSettings={() => setSettingsOpen(true)} onExport={slots.onExport} onHelp={() => setHelpOpen(true)} />;
   // First visit: start the tour once the processing moment is over.
@@ -77,7 +87,11 @@ export function Workspace(slots: WorkspaceSlots) {
       <Sheet open={settingsOpen} onClose={() => setSettingsOpen(false)} title="How we decide" width="w-[min(100vw,640px)]">
         {slots.settings ?? <p className="p-5 text-sm text-ink-2">Settings are being prepared.</p>}
       </Sheet>
-      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title="Guide">
+      <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title={t("guide")}>
+        <div className="px-5 pt-4 flex items-center justify-between gap-3">
+          <span className="text-sm text-ink-2">{t("language")}</span>
+          <LangSwitch />
+        </div>
         <StatusLegend
           onTour={() => {
             setHelpOpen(false);
@@ -93,7 +107,9 @@ export function Workspace(slots: WorkspaceSlots) {
       <div className="h-[100dvh] flex flex-col bg-paper">
         {header}
         {slots.banners}
-        <main className="flex-1 min-h-0 bg-surface" data-tour="center">{mobileTab === "queue" ? <Queue /> : center(mobileTab)}</main>
+        <main className="flex-1 min-h-0 bg-surface" data-tour="center">
+          <div key={mobileTab} className="h-full rise-in">{mobileTab === "queue" ? <Queue /> : center(mobileTab)}</div>
+        </main>
         <div className="border-t border-rule bg-surface" data-tour="command">{slots.commandBar}</div>
         <nav className="grid border-t border-rule bg-surface" style={{ gridTemplateColumns: `repeat(${mobileTabs.length}, minmax(0, 1fr))` }} aria-label="Views">
           {mobileTabs.map(([id, label, Icon]) => (
@@ -133,12 +149,12 @@ export function Workspace(slots: WorkspaceSlots) {
           <div className="flex items-center gap-2 px-3 border-b border-rule bg-surface">
             {!desktop && (
               <button className="btn-ghost px-2 shrink-0" onClick={() => setQueueOpen(true)} aria-label="Open the applications queue" title="Applications queue">
-                <List size={17} aria-hidden="true" /> <span className="hidden min-[900px]:inline">Queue</span>
+                <List size={17} aria-hidden="true" /> <span className="hidden min-[900px]:inline">{t("queue")}</span>
               </button>
             )}
             <Tabs tabs={centerTabs} value={centerTab} onChange={setCenterTab} label="Views" size={desktop ? "md" : "sm"} />
           </div>
-          <div className="flex-1 min-h-0">{center(centerTab)}</div>
+          <div key={centerTab} className="flex-1 min-h-0 rise-in">{center(centerTab)}</div>
         </section>
         <aside className="min-h-0 border-l border-rule" data-tour="dossier">
           <Dossier extraTabs={slots.dossierTabs} />

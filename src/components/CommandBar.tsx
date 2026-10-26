@@ -7,6 +7,7 @@ import { aiIntents, aiProse } from "../ai/bridge";
 import { aiAvailable, useAi } from "../ai/client";
 import { StatusChange } from "./StatusChange";
 import { VoiceButton } from "./VoiceButton";
+import { useT } from "../i18n/ui";
 
 export function CommandBar() {
   const result = useStore((s) => s.result)!;
@@ -18,6 +19,7 @@ export function CommandBar() {
   const aiStatus = useAi((s) => s.status);
   const inputRef = useRef<HTMLInputElement>(null);
   const chips = useMemo(() => suggestions(result), [result]);
+  const t = useT();
 
   async function send(raw: string) {
     const message = raw.trim().slice(0, 1000);
@@ -87,10 +89,12 @@ export function CommandBar() {
   return (
     <div className="relative">
       {open && latest && (
-        <div className="absolute left-0 right-0 bottom-full z-[700] max-h-[min(60vh,560px)] overflow-y-auto bg-surface border-t border-rule shadow-[0_-12px_30px_rgba(27,42,74,0.10)]" role="region" aria-label="Answer" aria-live="polite">
-          <div className="max-w-[820px] mx-auto px-4 lg:px-5 py-4">
+        <div className="absolute left-0 right-0 bottom-full z-[700] max-h-[min(60vh,560px)] overflow-y-auto bg-surface border-t border-rule shadow-[0_-16px_40px_rgba(27,42,74,0.14)]" role="region" aria-label="Answer" aria-live="polite">
+          <div key={latest.message + cards.length} className="max-w-[820px] mx-auto px-4 lg:px-5 py-4 rise-in">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-xs text-ink-2 truncate">You asked: “{latest.message}”</p>
+              <p className="text-xs text-ink-2 truncate">
+                {t("youAsked")}: “{latest.message}”
+              </p>
               <button className="p-1 -mr-1 text-ink-2 hover:text-ink shrink-0" onClick={() => setOpen(false)} aria-label="Close answer">
                 <X size={16} aria-hidden="true" />
               </button>
@@ -111,25 +115,28 @@ export function CommandBar() {
           Ctrl K
         </span>
         <label className="sr-only" htmlFor="command-input">
-          Ask about a decision or tell me something new
+          {t("askPlaceholder")}
         </label>
-        <input
+        <div className={`ask-glow relative flex-1 min-w-0 rounded-full p-[1.5px] ${busy ? "is-busy" : ""}`}>
+          <Sparkles size={16} className={`absolute left-3.5 top-1/2 -translate-y-1/2 z-[1] ${busy ? "text-waitlist animate-pulse" : "text-ink-2"}`} aria-hidden="true" />
+          <input
           id="command-input"
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, 1000))}
           onFocus={() => cards.length && setOpen(true)}
-          placeholder="Ask about a decision or tell me something new…"
+          placeholder={busy ? "" : t("askPlaceholder")}
           autoComplete="off"
-          className="flex-1 min-w-0 h-10 px-3 rounded-ctl border border-rule bg-paper text-[15px] placeholder:text-[#8A95AB] focus:outline-none focus:border-ink focus:bg-surface"
-        />
+            className="relative w-full h-10 pl-9 pr-3 rounded-full bg-paper text-[15px] placeholder:text-[#8A95AB] focus:outline-none focus:bg-surface"
+          />
+        </div>
         {cards.length > 0 && !open && (
           <button type="button" className="btn-ghost px-2" onClick={() => setOpen(true)} aria-label="Show the last answer">
             <ChevronUp size={17} aria-hidden="true" />
           </button>
         )}
         <VoiceButton disabled={busy} onInterim={(t) => setText(t)} onText={(t) => void send(t)} />
-        <button type="submit" className="btn-primary w-10 px-0 shrink-0" disabled={busy || !text.trim()} aria-label="Send">
+        <button type="submit" className="btn-primary w-10 px-0 shrink-0 rounded-full transition-transform active:scale-95" disabled={busy || !text.trim()} aria-label={t("send")}>
           {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
         </button>
       </form>
@@ -137,11 +144,11 @@ export function CommandBar() {
         {aiStatus === "off" && (
           <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-ink-2 bg-[#1B2A4A0A] rounded-ctl px-2 h-6" title="Answers come from the rules engine. Messy phrasing may need rewording.">
             <span className="sm:hidden">Rules only</span>
-            <span className="hidden sm:inline">AI assist offline — rules engine running</span>
+            <span className="hidden sm:inline">{t("aiOffline")}</span>
           </span>
         )}
         {chips.map((c) => (
-          <button key={c} type="button" onClick={() => send(c)} disabled={busy} className="shrink-0 h-7 px-2.5 rounded-full border border-rule text-[13px] text-ink-2 hover:text-ink hover:border-ink-2 bg-surface">
+          <button key={c} type="button" onClick={() => send(c)} disabled={busy} className="shrink-0 h-7 px-2.5 rounded-full border border-rule text-[13px] text-ink-2 hover:text-ink hover:border-ink-2 hover:-translate-y-px transition-all bg-surface">
             {c}
           </button>
         ))}

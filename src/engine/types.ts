@@ -85,6 +85,8 @@ export interface Store {
   pin: string;
   opened: number | null;
   added?: boolean;
+  /** A partner store confirmed in an earlier upload (kept on the desk). */
+  confirmed?: { appId: string; name: string; at: string };
 }
 
 export interface SkippedRow {
@@ -313,6 +315,13 @@ export interface TerritoryResult {
   pins: { pin: string; state: PinState; storeId?: string; appId?: string; contenders: string[] }[];
 }
 
+/** Partners confirmed in earlier uploads and what they take in this one (set by the desk, not the engine). */
+export interface DeskCarry {
+  stores: { code: string; pin: string; name: string }[];
+  slotNotes: { territoryId: string; fileSlots: number; taken: number; codes: string[] }[];
+  skipped: { appId: string; name: string; code: string; at: string }[];
+}
+
 export interface InvariantCheck {
   key: string;
   label: string;
@@ -338,6 +347,7 @@ export interface EngineResult {
   refusedOverrides: { appId: string; reason: string }[];
   /** Close calls and stability (SPEC §16.2); filled in by sensitivity.ts, not by runEngine. */
   stability?: Record<string, StabilityInfo>;
+  desk?: DeskCarry;
 }
 
 export interface StabilityInfo {

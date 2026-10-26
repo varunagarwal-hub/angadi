@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { useT } from "../i18n/ui";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
 import { useStore } from "../state/store";
 import { fileHealth } from "../engine/health";
@@ -12,6 +13,7 @@ export function HealthPanel({ exampleNote }: { exampleNote?: ReactNode }) {
   const dismiss = useStore((s) => s.dismissHealth);
   const setIdFilter = useStore((s) => s.setIdFilter);
   const [open, setOpen] = useState(false);
+  const t = useT();
   const h = useMemo(() => fileHealth(result, skipped), [result, skipped]);
   if (dismissed) return null;
 
@@ -31,7 +33,7 @@ export function HealthPanel({ exampleNote }: { exampleNote?: ReactNode }) {
     <section className="px-4 lg:px-5 py-2.5 border-b border-rule bg-surface text-sm" aria-label="File health">
       <div className="flex items-center gap-3">
         <p className="flex-1 min-w-0">
-          <span className="font-semibold">File health:</span> {h.rowsRead} rows read
+          <span className="font-semibold">{t("fileHealthLabel")}</span> {h.rowsRead} rows read
           {h.skipped.length ? `, ${h.skipped.length} skipped` : ""}. {h.appsWithProblems} need{h.appsWithProblems === 1 ? "s" : ""} information
           <span className="hidden sm:inline"> before a decision</span>
           {h.structure.length ? (

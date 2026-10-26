@@ -1,5 +1,6 @@
+import { SendButtons } from "../components/SendButtons";
 import { useEffect, useState } from "react";
-import { Check, Copy, Loader2, MapPin, MessageCircle } from "lucide-react";
+import { Loader2, MapPin } from "lucide-react";
 import { addWeeks } from "../engine/dates";
 import { LANG_FONT, LANG_LABEL, MODULE_NOTES, PARTNER_PAGE, READINESS, STAGE_TEXT, WHO, cityName, dateIn, moduleTitle, statusWord, type Lang } from "../i18n/templates";
 import { defaultLang, type PartnerViewData } from "../partner/view";
@@ -13,7 +14,6 @@ export function PartnerView({ token }: { token: string }) {
   const [view, setView] = useState<PartnerViewData | null>(null);
   const [state, setState] = useState<"loading" | "ok" | "missing" | "error">("loading");
   const [lang, setLang] = useState<Lang>("en");
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -86,24 +86,8 @@ export function PartnerView({ token }: { token: string }) {
         <section>
           <h2 className="text-lg font-semibold">{t("message")}</h2>
           <div className="mt-3 rounded-panel bg-[#E7F3EC] border border-[#CFE5D8] p-4 text-[15px] leading-relaxed whitespace-pre-wrap">{msg}</div>
-          <div className="mt-3 flex gap-2 font-sans">
-            <button
-              className="btn-secondary btn-sm"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(msg);
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                } catch {
-                  /* blocked */
-                }
-              }}
-            >
-              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {copied ? "Copied" : "Copy"}
-            </button>
-            <a className="btn-primary btn-sm" href={`https://wa.me/?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
-              <MessageCircle size={14} aria-hidden="true" /> WhatsApp
-            </a>
+          <div className="mt-3 font-sans">
+            <SendButtons text={msg} email={{ lang, name: view.name, kind: view.status, id: view.appId }} />
           </div>
         </section>
 

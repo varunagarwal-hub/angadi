@@ -8,6 +8,8 @@ import { lazy, Suspense } from "react";
 import { CommandBar } from "./components/CommandBar";
 import { Settings } from "./components/Settings";
 import { HealthPanel } from "./components/HealthPanel";
+import { DeskBanner } from "./components/Onboarding";
+import { startDeskSync } from "./desk/desk";
 import { ActionsTab } from "./components/ActionsTab";
 import { PipelineTab } from "./components/PipelineTab";
 import { PartnerView } from "./pages/PartnerView";
@@ -20,6 +22,7 @@ import { Loader2 } from "lucide-react";
 // Start write-behind saving and open /w/{id} links once, before the first render.
 startSync();
 void openFromUrl();
+void startDeskSync();
 import { MessageTab, PlanTab, TrainingTab } from "./components/PlanTabs";
 
 export default function App() {
@@ -131,7 +134,12 @@ function WorkspaceScreen() {
       </>
     )
   ) : null;
-  const banners = <HealthPanel exampleNote={exampleNote} />;
+  const banners = (
+    <>
+      <DeskBanner />
+      <HealthPanel exampleNote={exampleNote} />
+    </>
+  );
 
   return (
     <Workspace

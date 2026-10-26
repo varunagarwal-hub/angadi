@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { z } from "zod";
 
-export type AiTask = "enrich" | "intent" | "prose" | "message";
+export type AiTask = "enrich" | "intent" | "prose" | "message" | "translate";
 
 interface AiState {
   status: "unknown" | "on" | "off";
@@ -57,6 +57,8 @@ export async function callAi<T>(task: AiTask, payload: unknown, schema: z.ZodTyp
 }
 
 // ---------- schemas ----------
+
+export const TranslateSchema = z.object({ lines: z.array(z.string()) });
 
 export const EnrichSchema = z.object({
   items: z.array(
