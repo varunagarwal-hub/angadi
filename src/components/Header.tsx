@@ -88,7 +88,7 @@ export function DecisionBar() {
   const label = useStatusLabel();
   return (
     <div>
-      <div className="flex h-2.5 rounded-full overflow-hidden bg-rule" aria-hidden="true">
+      <div className="flex h-3 rounded-full overflow-hidden bg-rule" aria-hidden="true">
         {STATUS_ORDER.map((s) =>
           counts[s] ? (
             <div
@@ -99,21 +99,24 @@ export function DecisionBar() {
           ) : null,
         )}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1" aria-label="Decisions by status. Select one to filter the queue.">
+      <ul className="mt-2.5 grid grid-cols-5 gap-2" aria-label="Decisions by status. Select one to filter the queue.">
         {STATUS_ORDER.map((s: Status) => {
           const M = STATUS_META[s];
           const Icon = M.icon;
           const on = filter.includes(s);
           return (
-            <li key={s}>
+            <li key={s} className="min-w-0">
               <button
                 onClick={() => toggle(s)}
                 aria-pressed={on}
-                className={`inline-flex items-center gap-1.5 text-sm rounded-full px-2 -mx-1 h-7 border transition-colors ${on ? "bg-[#1B2A4A0D] border-ink" : "border-transparent hover:border-rule"} ${filter.length && !on ? "opacity-60" : ""}`}
+                style={{ borderLeftColor: M.color, background: on ? M.tint : undefined }}
+                className={`w-full text-left rounded-panel border border-rule border-l-4 bg-paper px-3 py-1.5 transition-colors hover:border-ink ${on ? "border-ink" : ""} ${filter.length && !on ? "opacity-55" : ""}`}
               >
-                <Icon size={14} color={M.color} aria-hidden="true" />
-                <span className="text-ink-2">{label(s)}</span>
-                <Ticker value={counts[s]} className="font-semibold text-ink" />
+                <span className="flex items-center gap-1.5 text-xs sm:text-sm text-ink-2 truncate">
+                  <Icon size={14} color={M.color} aria-hidden="true" className="shrink-0" />
+                  {label(s)}
+                </span>
+                <Ticker value={counts[s]} className="block font-display text-2xl sm:text-[28px] leading-tight font-semibold text-ink" />
               </button>
             </li>
           );

@@ -2,7 +2,7 @@
 import type { EngineConfig } from "./config";
 import { addDays, addMonthsISO, addWeeks, daysBetween, fmtDate } from "./dates";
 import { detectDeadline } from "./signals";
-import type { Application, BusinessCategory, Condition, OnboardingPlan, Payback, PlanStage, Step, Store, Territory, Tier, TrainingModule, TrainingPlan } from "./types";
+import type { Application, BusinessCategory, Condition, Economics, OnboardingPlan, Payback, PlanStage, Step, Store, Territory, Tier, TrainingModule, TrainingPlan } from "./types";
 
 export interface PlanInput {
   app: Application;
@@ -144,6 +144,36 @@ export function buildPayback(app: Application, tier: Tier | null, mall: boolean,
     months: Math.round(months),
     low: Math.round(months * (1 - band)),
     high: Math.round(months * (1 + band)),
+  };
+}
+
+const SPLIT_LABEL = { franchiseFee: "Franchise fee", fitOut: "Fit-out and fixtures", firstStock: "First stock", deposit: "Rent deposit", workingCapital: "Working capital" } as const;
+
+/** The money side of one application: project cost, what the partner earns, what the brand earns, payback. */
+export function buildEconomics(app: Application, tier: Tier | null, mall: boolean, config: EngineConfig): Economics | null {
+  if (!tier) return null;
+  const r1 = (n: number) => Math.round(n * 10) / 10;
+  const cost = config.tierRecommended[tier];
+  const split = (Object.keys(SPLIT_LABEL) as (keyof typeof SPLIT_LABEL)[]).map((k) => ({ label: SPLIT_LABEL[k], lakh: r1((cost * config.setupSplitPct[k]) / 100) }));
+  const sales = config.monthlyRevenueLakh[tier];
+  const margin = mall ? config.marginMallPct : config.marginStreetPct;
+  const monthly = (sales * margin) / 100;
+  const inv = app.investmentLakh && app.investmentLakh > 0 ? app.investmentLakh : null;
+  return {
+    tier,
+    projectCostLakh: cost,
+    split,
+    minimumLakh: config.tierMinimum[tier],
+    investmentLakh: inv,
+    gapToMinimumLakh: inv === null ? null : r1(inv - config.tierMinimum[tier]),
+    monthlySalesLakh: sales,
+    marginPct: margin,
+    partnerMonthlyLakh: r1(monthly),
+    partnerYearLakh: r1(monthly * 12),
+    royaltyPct: config.royaltyPct,
+    brandRoyaltyYearLakh: r1((sales * 12 * config.royaltyPct) / 100),
+    brandSalesYearLakh: r1(sales * 12),
+    paybackMonths: Math.round((inv ?? cost) / monthly),
   };
 }
 

@@ -10,7 +10,7 @@ import { CONFIRM_REASON, alreadyConfirmed, buildTasks, fromOtherUploads, randomI
 
 export type Phase = "landing" | "processing" | "workspace" | "error";
 export type CenterTab = "map" | "territories" | "actions" | "pipeline" | "onboarding";
-export type DossierTab = "why" | "next" | "plan" | "training" | "message" | "data";
+export type DossierTab = "why" | "next" | "money" | "plan" | "training" | "message" | "data";
 
 export interface HistoryEntry {
   id: number;

@@ -103,6 +103,9 @@ export interface EngineConfig {
   marginStreetPct: number;
   marginMallPct: number;
   paybackBandPct: number;
+  /** Economics tab: how a typical store's project cost splits (% of the tier's recommended capital) and the brand's royalty on sales. */
+  setupSplitPct: { franchiseFee: number; fitOut: number; firstStock: number; deposit: number; workingCapital: number };
+  royaltyPct: number;
   /** Days given to meet each kind of condition. */
   conditionDays: { funding: number; space: number; floor: number; info: number; training: number; operator: number; timeline: number };
   /** Kickoff delay for Low-priority territories (weeks). */
@@ -126,6 +129,8 @@ export const DEFAULT_CONFIG: EngineConfig = {
   marginStreetPct: 14,
   marginMallPct: 12,
   paybackBandPct: 20,
+  setupSplitPct: { franchiseFee: 15, fitOut: 35, firstStock: 25, deposit: 10, workingCapital: 15 },
+  royaltyPct: 4,
   conditionDays: { funding: 30, space: 45, floor: 45, info: 14, training: 60, operator: 21, timeline: 14 },
   lowPriorityDelayWeeks: 4,
 };
