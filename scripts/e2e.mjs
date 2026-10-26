@@ -84,6 +84,11 @@ for (const [label, path, expectWorkspace] of [
   ["Headers in capitals with blank rows above", "test-files/odd-headers.xlsx", true],
   ["Text file renamed to .xlsx", "test-files/not-excel.xlsx", false],
   ["Workbook without the right sheets", "test-files/wrong-sheets.xlsx", false],
+  ["Hand-off sheet 01 (clean, 120)", "stress-test-sheets/01_clean_120_applicants.xlsx", true],
+  ["Hand-off sheet 02 (messy, 90)", "stress-test-sheets/02_messy_real_world_90.xlsx", true],
+  ["Hand-off sheet 03 (capacity crunch, 70)", "stress-test-sheets/03_capacity_crunch_70.xlsx", true],
+  ["Hand-off sheet 04 (1,500)", "stress-test-sheets/04_volume_1500.xlsx", true],
+  ["Hand-off sheet 05 (next week, 32)", "stress-test-sheets/05_next_week_followup_32.xlsx", true],
 ]) {
   await step(`Upload: ${label}`, async () => {
     const p = await fresh();

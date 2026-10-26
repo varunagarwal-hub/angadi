@@ -187,3 +187,15 @@ describe("value parsers", () => {
     expect(parseLanguage("हिंदी")).toBe("Hindi");
   });
 });
+
+describe("values typed in words or as years", () => {
+  it("reads English number words", async () => {
+    const { parseNumber, numberWordsToDigits } = await import("../normalize");
+    expect(parseNumber("twenty lakh", "investmentLakh", "Investment").value).toBe(20);
+    expect(parseNumber("twenty five lakh", "investmentLakh", "Investment").value).toBe(25);
+    expect(parseNumber("twelve", "experienceYears", "Experience").value).toBe(12);
+    expect(parseNumber("one hundred and fifty", "sizeSqft", "Size").value).toBe(150);
+    expect(numberWordsToDigits("owned and rented")).toBe("owned and rented");
+    expect(parseNumber("often", "experienceYears", "Experience").unreadable).toBe(true);
+  });
+});

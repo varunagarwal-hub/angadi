@@ -15,6 +15,14 @@ export const CITIES: Record<City, { prefix: string; tier: Tier }> = {
 };
 export const CITY_LIST = Object.keys(CITIES) as City[];
 
+/** Data sanity checks used while reading the sheet (not decision rules). */
+export const SANITY = {
+  /** An investment above this many lakh (₹5 crore) is almost certainly a typing slip; it is flagged for a check. */
+  investmentMaxLakh: 500,
+  /** Experience written as a year ("since 2012") is counted up to this year. */
+  experienceYearFrom: 1950,
+};
+
 export const CITY_ALIASES: Record<string, City> = {
   bengaluru: "Bengaluru",
   bangalore: "Bengaluru",
