@@ -21,7 +21,7 @@ await p.fill("#command-input", "Compare APP-024 and APP-025");
 await p.keyboard.press("Enter");
 await p.waitForTimeout(800);
 await report("Answer card");
-await p.click('button[aria-label="Close answer"]');
+await p.click('button[aria-label="Minimise answer"]');
 await p.click('button[aria-label^="Settings"]');
 await p.waitForTimeout(300);
 await report("Settings");
