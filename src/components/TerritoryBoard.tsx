@@ -196,8 +196,8 @@ function Capacity({ territories }: { territories: TerritoryResult[] }) {
           {counted ? " Your file's slots already count partners confirmed earlier." : ""}
         </p>
       </div>
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-sm min-w-[620px]">
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Capacity by territory">
+        <table className="w-full text-sm min-w-[720px]">
           <thead>
             <tr className="text-left text-xs text-ink-2 border-b border-rule">
               <th className="font-medium py-1.5 pr-2">Territory</th>
@@ -224,7 +224,7 @@ function Capacity({ territories }: { territories: TerritoryResult[] }) {
                 <td className="py-2 px-2 text-right tabular">{r.approved || ""}</td>
                 <td className={`py-2 px-2 text-right tabular font-semibold ${r.left === 0 ? "text-declined" : "text-ink"}`}>{r.left}</td>
                 <td className="py-2 px-2 text-right tabular text-ink-2">{r.waiting || ""}</td>
-                <td className="py-2 pl-2">
+                <td className="py-2 pl-2 min-w-[160px]">
                   <CapBar r={r} />
                 </td>
               </tr>

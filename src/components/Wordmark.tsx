@@ -1,13 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap, reducedMotion } from "../motion/gsap";
 import { BRAND, UI, useUiLang, type UiLang } from "../i18n/ui";
+import { useTheme } from "../ui/theme";
 
 const ORDER: UiLang[] = ["en", "hi", "kn"];
 const FONT: Record<UiLang, string> = { en: "font-display", hi: "font-hi", kn: "font-kn" };
 
 /** The brand mark: a pin-code tile, and the name cycling through English, Hindi and Kannada. */
-export function Wordmark({ compact = false, tone = "ink" }: { compact?: boolean; tone?: "ink" | "light" }) {
+export function Wordmark({ compact = false, tone: toneProp }: { compact?: boolean; tone?: "ink" | "light" }) {
   const lang = useUiLang((s) => s.lang);
+  const dark = useTheme((s) => s.theme === "dark");
+  const tone = toneProp ?? (dark ? "light" : "ink");
   const [i, setI] = useState(() => ORDER.indexOf(lang));
 
   useEffect(() => setI(ORDER.indexOf(lang)), [lang]);
