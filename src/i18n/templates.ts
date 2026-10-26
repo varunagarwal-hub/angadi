@@ -555,6 +555,11 @@ export const READINESS: { key: string; text: T3 }[] = [
 ];
 
 export const PARTNER_PAGE: Record<string, T3> = {
+  checklistHelp: {
+    en: "Tick each item when it's done. Our team sees your ticks straight away.",
+    kn: "ಪ್ರತಿ ಕೆಲಸ ಮುಗಿದಾಗ ಗುರುತು ಹಾಕಿ. ನಮ್ಮ ತಂಡಕ್ಕೆ ತಕ್ಷಣ ಕಾಣುತ್ತದೆ.",
+    hi: "हर काम पूरा होने पर टिक करें। हमारी टीम को तुरंत दिख जाता है।",
+  },
   yourApplication: { en: "Your application", kn: "ನಿಮ್ಮ ಅರ್ಜಿ", hi: "आपका आवेदन" },
   decision: { en: "Decision", kn: "ನಿರ್ಧಾರ", hi: "निर्णय" },
   message: { en: "Our message to you", kn: "ನಿಮಗೆ ನಮ್ಮ ಸಂದೇಶ", hi: "आपके लिए हमारा संदेश" },

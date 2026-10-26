@@ -173,7 +173,7 @@ function GapCard({ g }: { g: Gap }) {
           {post}
         </div>
         <div className="mt-2">
-          <SendButtons text={post} copyLabel="Copy post" waLabel="Share on WhatsApp" email={{ lang, kind: "post" }} />
+          <SendButtons text={post} copyLabel="Copy post" email={{ lang, kind: "post" }} />
         </div>
       </div>
     </li>

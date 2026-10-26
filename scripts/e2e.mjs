@@ -7,6 +7,7 @@ const b = await chromium.launch();
 const results = [];
 const errors = [];
 let page;
+let partnerPage;
 
 async function fresh(opts = {}) {
   const ctx = await b.newContext({ acceptDownloads: true, ...opts });
@@ -346,8 +347,22 @@ if (live) {
     await p2.waitForSelector("text=Priya Sharma", { timeout: 15000 });
     const body = await p2.locator("body").innerText();
     must(!/score|APP-003/i.test(body), "partner page leaks scores or other applicants");
-    await p2.close();
+    partnerPage = p2;
     return link.replace(base, "/");
+  });
+  await step("Live: partner ticks a checklist item, the team sees it", async () => {
+    await partnerPage.locator('input[id$="-agreement_signed"]').check();
+    await page.click('role=tab[name="Plan"]');
+    await page.waitForFunction(() => document.querySelector('#ready-APP-002-agreement_signed')?.checked === true, null, { timeout: 40000 });
+    must(await page.locator("text=ticked by the partner").count(), "who ticked it");
+    return "seen by the team";
+  });
+  await step("Live: team ticks an item, the partner sees it", async () => {
+    await page.locator("#ready-APP-002-fitout_done").check();
+    await partnerPage.waitForFunction(() => [...document.querySelectorAll('input[type=checkbox]')].find((i) => i.id.endsWith("-fitout_done"))?.checked === true, null, { timeout: 40000 });
+    must(await partnerPage.locator("text=ticked by the team").count(), "who ticked it");
+    await partnerPage.close();
+    return "seen by the partner";
   });
 }
 

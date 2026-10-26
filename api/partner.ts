@@ -1,5 +1,7 @@
-// POST create a partner link · GET the partner-facing view by token (SPEC §16.9).
+// POST create a partner link · GET the partner-facing view by token · PATCH tick or untick a checklist item (SPEC §16.9).
 // The link stores only what that partner may see (their decision, plan, training, message), never the whole file.
+// The pre-opening checklist is shared: the partner ticks items on their page, the team ticks them in the desk,
+// and both see the same state. Each item records who ticked it and when.
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { z } from "zod";
 import { ID_RE, body, db, guarded, newId, send, tooLarge, writeLimited } from "./_db.js";
@@ -10,15 +12,34 @@ const Create = z.object({
   view: z.record(z.unknown()),
 });
 
+const Check = z.object({
+  token: z.string().regex(ID_RE),
+  key: z.string().regex(/^[a-z_]{2,40}$/),
+  done: z.boolean(),
+  by: z.enum(["partner", "team"]),
+});
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === "GET") {
     const token = String(req.query.token ?? "");
     if (!ID_RE.test(token)) return send(res, 400, { ok: false, error: "That link isn't valid." });
-    const rows = await guarded(res, () => db()!`select app_id, view, created_at from partner_links where token = ${token}`);
+    const rows = await guarded(res, () => db()!`select app_id, view, checks, created_at from partner_links where token = ${token}`);
     if (rows === undefined) return;
     if (!rows.length) return send(res, 404, { ok: false, error: "This link has expired or doesn't exist." });
     const r = rows[0] as Record<string, unknown>;
-    return send(res, 200, { ok: true, appId: r.app_id, view: r.view, createdAt: r.created_at });
+    if (req.query.checks === "1") return send(res, 200, { ok: true, checks: r.checks ?? {} });
+    return send(res, 200, { ok: true, appId: r.app_id, view: r.view, checks: r.checks ?? {}, createdAt: r.created_at });
+  }
+  if (req.method === "PATCH") {
+    if (writeLimited(req)) return send(res, 429, { ok: false, error: "Too many changes; try again shortly." });
+    const parsed = Check.safeParse(body(req));
+    if (!parsed.success) return send(res, 400, { ok: false, error: "Invalid request." });
+    const c = parsed.data;
+    const item = JSON.stringify({ done: c.done, by: c.by, at: new Date().toISOString() });
+    const rows = await guarded(res, () => db()!`update partner_links set checks = jsonb_set(checks, ${[c.key]}::text[], ${item}::jsonb, true) where token = ${c.token} returning checks`);
+    if (rows === undefined) return;
+    if (!rows.length) return send(res, 404, { ok: false, error: "This link has expired or doesn't exist." });
+    return send(res, 200, { ok: true, checks: (rows[0] as Record<string, unknown>).checks });
   }
   if (req.method === "POST") {
     if (writeLimited(req)) return send(res, 429, { ok: false, error: "Too many requests; try again shortly." });

@@ -4,6 +4,8 @@ import { useStore } from "../state/store";
 import { READINESS, LANG_FONT, type Lang } from "../i18n/templates";
 import { PASS_MARK, QUIZ, QUIZ_TEXT, TRUE_FALSE, scoreQuiz } from "../i18n/quiz";
 import { logEvent } from "../persist/sync";
+import { setCheck, useLinkChecks } from "../partner/checks";
+import { fmtDate } from "../engine/dates";
 import { SectionTitle } from "./ui";
 import type { Decision } from "../engine/types";
 
@@ -16,10 +18,13 @@ export function ReadinessGate({ d }: { d: Decision }) {
   const ticks = useStore((s) => s.readiness[d.appId] ?? {});
   const quiz = useStore((s) => s.quiz[d.appId] ?? {});
   const toggle = useStore((s) => s.toggleReadiness);
+  const token = useStore((s) => s.partnerLinks[d.appId]);
+  const remote = useLinkChecks((s) => (token ? s.byToken[token] : undefined));
   const mods = quizModules(d);
   const passed = mods.filter((m) => (quiz[m] ?? 0) >= PASS_MARK).length;
   const trainingAuto = mods.length > 0 && passed === mods.length;
-  const isOn = (k: string) => (k === "training_passed" ? trainingAuto || !!ticks[k] : !!ticks[k]);
+  const manual = (k: string) => (remote ? !!remote[k]?.done : !!ticks[k]);
+  const isOn = (k: string) => (k === "training_passed" ? trainingAuto || manual(k) : manual(k));
   const done = READINESS.filter((r) => isOn(r.key)).length;
   const go = done === READINESS.length;
   return (
@@ -27,6 +32,9 @@ export function ReadinessGate({ d }: { d: Decision }) {
       <SectionTitle aside={<span className={`text-sm font-semibold ${go ? "text-approved" : "text-ink-2"}`}>{go ? "Go: ready to open" : `Not yet: ${done} of ${READINESS.length}`}</span>}>
         Pre-opening readiness
       </SectionTitle>
+      <p className="text-xs text-ink-2 mb-2">
+        {token ? "Shared with the partner through their link: their ticks show up here, and yours show on their page." : "Create a partner link in the Message tab to let the partner tick these too."}
+      </p>
       <ul className="space-y-1.5">
         {READINESS.map((r) => {
           const id = `ready-${d.appId}-${r.key}`;
@@ -39,13 +47,21 @@ export function ReadinessGate({ d }: { d: Decision }) {
                 checked={isOn(r.key)}
                 disabled={auto && trainingAuto}
                 onChange={() => {
+                  const next = !manual(r.key);
                   toggle(d.appId, r.key);
-                  logEvent("readiness", { appId: d.appId, key: r.key, done: !ticks[r.key] }, `${d.appId}: ${r.text.en}`);
+                  if (token) void setCheck(token, r.key, next, "team");
+                  logEvent("readiness", { appId: d.appId, key: r.key, done: next }, `${d.appId}: ${r.text.en}`);
                 }}
                 className="mt-0.5 w-4 h-4 accent-[var(--ink)]"
               />
               <label htmlFor={id}>
                 {r.text.en}
+                {remote?.[r.key]?.done && (
+                  <span className="text-xs text-ink-2">
+                    {" "}
+                    ({remote[r.key].by === "partner" ? "ticked by the partner" : "ticked by the team"}, {fmtDate(remote[r.key].at.slice(0, 10))})
+                  </span>
+                )}
                 {auto && (
                   <span className="text-xs text-ink-2">
                     {" "}

@@ -56,6 +56,8 @@ export interface ConfirmedPartner {
   planMonthlyLakh?: number | null;
   /** Actual monthly sales in ₹ lakh for months 1, 2 and 3 after opening. */
   sales?: (number | null)[];
+  /** The partner link, if one was created; its checklist is shared with the partner. */
+  partnerToken?: string;
 }
 
 export type DocStatus = "Not requested" | "Requested" | "Received" | "Verified";
@@ -109,6 +111,7 @@ interface DeskState {
   setAssignee: (key: string, name: string) => void;
   setDoc: (key: string, docKey: string, status: DocStatus) => void;
   setSales: (key: string, month: number, lakh: number | null) => void;
+  setPartnerToken: (key: string, token: string) => void;
   confirm: (p: Omit<ConfirmedPartner, "key" | "code" | "log" | "confirmedAt">, note?: string) => ConfirmedPartner;
   unconfirm: (key: string) => void;
   setTask: (key: string, taskId: string, patch: Partial<Pick<PartnerTask, "status" | "due" | "note">>) => void;
@@ -166,6 +169,8 @@ export const useDesk = create<DeskState>()(
             };
           }),
         })),
+      setPartnerToken: (key, token) =>
+        set((s) => ({ updatedAt: now(), partners: s.partners.map((p) => (p.key === key && p.partnerToken !== token ? { ...p, partnerToken: token, log: [...p.log, { at: now(), kind: "status", text: "Partner link created; the checklist is shared with the partner" }] } : p)) })),
       setSales: (key, month, lakh) =>
         set((s) => ({
           updatedAt: now(),

@@ -22,7 +22,7 @@ const STYLES: Record<Style, { label: string; base: string; labels?: string; dark
   streets: {
     label: "Streets",
     base: `${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`,
-    dark: { base: `${ESRI}/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}`, labels: `${ESRI}/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}` },
+    // In dark mode the street map is shown darkened (see .map-darken in index.css), keeping all its detail.
     maxZoom: 18,
   },
   simple: {
@@ -265,8 +265,9 @@ export function MapView() {
       </div>
       <MapContainer center={[13.5, 76.4]} zoom={7} className="h-full w-full" style={{ background: dark ? "#1B1F27" : "#EEF2EF" }} zoomControl>
         <TileLayer
-          key={base}
+          key={`${base}|${dark && style === "streets" ? "dark" : "light"}`}
           url={base}
+          className={dark && style === "streets" && tiles === "esri" ? "map-darken" : undefined}
           attribution={tiles === "osm" ? OSM.attribution : ATTR}
           maxZoom={tiles === "osm" ? OSM.maxZoom : S.maxZoom}
           eventHandlers={{

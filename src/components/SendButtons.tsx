@@ -42,7 +42,7 @@ export function SendButtons({
       <a className={`btn${sm} bg-[#117A43] text-white hover:bg-[#0D6537]`} href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
         <MessageCircle size={icon} aria-hidden="true" /> {waLabel ?? t("whatsapp")}
       </a>
-      <a className={`btn-primary${sm}`} href={mail} title="Opens your email app with a formal version of this message">
+      <a className={`btn-primary${sm}`} href={mail} title="Sends a formal version of this message, with a subject, greeting and signature">
         <Mail size={icon} aria-hidden="true" /> {t("email")}
       </a>
     </div>

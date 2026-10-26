@@ -89,7 +89,7 @@ export function Landing({
                 </a>
               </div>
               <dl data-rise className="mt-10 grid grid-cols-3 gap-6 max-w-[480px]">
-                <Stat value={500} suffix="+" label={t("statDecided")} />
+                <Stat value={500} label={t("statDecided")} />
                 <Stat value={0} label={t("statRules")} />
                 <Stat value={3} label={t("statLangs")} />
               </dl>
