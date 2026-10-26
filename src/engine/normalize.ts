@@ -1,5 +1,5 @@
 // Raw rows → typed records, reading messy values without ever throwing (SPEC §4.3–4.5).
-import { BUILTIN_STORES, CITIES, CITY_ALIASES, CITY_LIST, TEMPLATE_EXAMPLE_APP, TEMPLATE_EXAMPLE_TERRITORY, cityTier } from "./config";
+import { BUILTIN_STORES, CITIES, CITY_ALIASES, CITY_LIST, SANITY, TEMPLATE_EXAMPLE_APP, TEMPLATE_EXAMPLE_TERRITORY, cityTier } from "./config";
 import type { AppColumn, ColumnMap, RawSheet, StoreColumn, TerritoryColumn } from "./parse";
 
 // Kept here (not in parse.ts) so code that only needs value parsing doesn't pull in the Excel reader.
@@ -23,7 +23,29 @@ export interface NumResult {
 const NUMBER_NOISE =
   /(₹|rs\.?|inr|rupees?|approx(imately)?\.?|about|around|nearly|roughly|lakhs?|lacs?|sq\.?\s*ft\.?|sqft|square\s*feet|sft|years?|yrs?|months?|mos?|~|\+)/gi;
 
-/** Reads numbers written as text: "₹35 lakh", "approx 400 sqft", "~3", "6-8", "3.5 crore". */
+const UNITS: Record<string, number> = {
+  zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19,
+};
+const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+
+/** "twenty five lakh" → "25 lakh", "twelve" → "12" (English number words up to 999). */
+export function numberWordsToDigits(s: string): string {
+  return s.replace(/\b((?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|and)(?:[\s-]+|\b))+/g, (m) => {
+    let total = 0;
+    let cur = 0;
+    let any = false;
+    for (const w of m.trim().split(/[\s-]+/)) {
+      if (w in UNITS) (cur += UNITS[w]), (any = true);
+      else if (w in TENS) (cur += TENS[w]), (any = true);
+      else if (w === "hundred") (cur = (cur || 1) * 100), (any = true);
+    }
+    total += cur;
+    return any ? `${total} ` : m;
+  });
+}
+
+/** Reads numbers written as text: "₹35 lakh", "approx 400 sqft", "~3", "6-8", "3.5 crore", "twenty lakh". */
 export function parseNumber(raw: Cell | undefined, field: AppField, label: string): NumResult {
   if (raw === null || raw === undefined || (typeof raw === "string" && raw.trim() === "")) {
     return { value: null, issues: [], unreadable: false };
@@ -31,7 +53,7 @@ export function parseNumber(raw: Cell | undefined, field: AppField, label: strin
   if (typeof raw === "number") return { value: Number.isFinite(raw) ? raw : null, issues: [], unreadable: !Number.isFinite(raw) };
   if (typeof raw === "boolean") return { value: null, issues: [], unreadable: true };
   const issues: Issue[] = [];
-  let s = String(raw).trim().toLowerCase();
+  let s = numberWordsToDigits(String(raw).trim().toLowerCase());
   let multiplier = 1;
   if (/\bcr(ore)?s?\b/.test(s)) {
     multiplier = 100; // crore → lakh
@@ -237,11 +259,38 @@ export function normalizeApplicationRow(
     });
     investmentLakh = lakh;
   }
+  if (investmentLakh !== null && investmentLakh > SANITY.investmentMaxLakh) {
+    issues.push({
+      code: "INVESTMENT_VERY_HIGH",
+      severity: "block",
+      field: "investmentLakh",
+      message: `An investment of ₹${investmentLakh} lakh is far more than a store needs, so it may be a typing slip.`,
+      fix: "Confirm the amount with the applicant before going ahead.",
+      source: "rules",
+    });
+  }
 
-  const exp = parseNumber(get(cells, f.experienceYears), "experienceYears", "Retail experience");
   raw.experienceYears = cellText(get(cells, f.experienceYears));
+  const expText = raw.experienceYears.trim().toLowerCase();
+  const thisYear = new Date().getUTCFullYear();
+  const yearMatch = expText.match(/\b(19[5-9]\d|20\d\d)\b/);
+  const exp = /^(fresher|none|nil|no experience|new|no)$/.test(expText)
+    ? { value: 0, issues: [] as Issue[], unreadable: false }
+    : parseNumber(get(cells, f.experienceYears), "experienceYears", "Retail experience");
   issues.push(...exp.issues);
   let experienceYears = exp.value;
+  // "since 2012", "from 2015" or a bare year: count the years from then.
+  if (yearMatch && Number(yearMatch[1]) >= SANITY.experienceYearFrom && Number(yearMatch[1]) <= thisYear && (experienceYears === null || experienceYears >= SANITY.experienceYearFrom)) {
+    experienceYears = thisYear - Number(yearMatch[1]);
+    issues.push({
+      code: "EXPERIENCE_FROM_YEAR",
+      severity: "info",
+      field: "experienceYears",
+      message: `Retail experience "${raw.experienceYears}" read as about ${experienceYears} years.`,
+      fix: "Confirm the number of years with the applicant.",
+      source: "rules",
+    });
+  }
   if (experienceYears !== null && experienceYears < 0) experienceYears = null;
   if (exp.unreadable || (exp.value !== null && exp.value < 0)) {
     issues.push({

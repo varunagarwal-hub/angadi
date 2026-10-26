@@ -78,3 +78,11 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 
 - **Fonts:** Bricolage Grotesque and Instrument Sans are now common in other teams' demos, so headings use **Sora** and body text **Figtree**. Both are free Google fonts and both keep figures the same width, so scores and pins line up. Kannada and Hindi still use Noto Sans.
 - **Map:** the default style is now Esri World Street Map, which shows town and area names at every zoom level. "Simple" (light grey with a labels layer on top) and "Satellite" (imagery with places and boundaries) are one click away, and the choice is remembered. Territory IDs are written on the map from zoom 11. Dark mode uses Esri Dark Gray with its labels layer. OpenStreetMap is still the fallback if Esri tiles fail.
+
+## Shared partner checklist, value reading, fonts (27 Oct)
+
+- **Shared checklist:** the pre-opening checklist behind a partner link is stored with the link (`partner_links.checks`). The partner ticks items on their page and the team ticks them in the Plan tab or the Onboarding tracker; both sides poll every 15 seconds and on focus, and each tick records who ticked it and when. The partner's ticks are also written to the confirmed partner's action log. The link token is the partner's only key, the same as viewing the page.
+- **Reading values:** English number words ("forty lakh", "twelve") are read as numbers; experience written as a year ("since 2012", "2015") counts the years since then; "fresher", "none" and "nil" mean 0 years. An investment above ₹5 crore (`SANITY.investmentMaxLakh`) puts the application on hold as a probable typing slip, rather than approving it.
+- **Fonts:** Archivo at 112% width for headings and IBM Plex Sans for text (IBM Plex Sans Devanagari for Hindi), replacing Sora and Figtree, which still looked too similar to other demos.
+- **Dark map:** in dark mode the Streets style is the street map darkened with a CSS filter, so it keeps its detail and looks different from Simple (dark grey canvas).
+- **Stress-test sheets:** `scripts/make-stress-sheets.mjs` builds five hand-off workbooks on top of the official template in `stress-test-sheets/`, each with a "What to expect" sheet.
