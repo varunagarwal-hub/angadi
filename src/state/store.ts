@@ -408,6 +408,7 @@ export const useStore = create<State>()(
           uploadId: s.uploadId,
           workspaceId: s.workspaceId,
           tasks: buildTasks(d2),
+          planMonthlyLakh: d2.payback?.monthlyRevenueLakh ?? null,
         });
       },
 

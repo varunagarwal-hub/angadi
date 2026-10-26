@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { create } from "zustand";
-import { AlertTriangle, BellRing, CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, FileDown, History, Link2, Loader, Mail, NotebookPen, Store as StoreIcon, Undo2, UserRound } from "lucide-react";
-import { TASK_STATUSES, deskLink, digestText, progress, reminders, useDesk, type Reminder, type ConfirmedPartner, type PartnerState, type PartnerTask, type TaskStatus } from "../desk/desk";
+import { Activity, FileCheck2, AlertTriangle, BellRing, CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, FileDown, History, Link2, Loader, Mail, NotebookPen, Store as StoreIcon, Undo2, UserRound } from "lucide-react";
+import { DOC_STATUSES, TASK_STATUSES, deskLink, digestText, docsOf, progress, reminders, storeHealth, useDesk, type DocStatus, type HealthState, type Reminder, type ConfirmedPartner, type PartnerState, type PartnerTask, type TaskStatus } from "../desk/desk";
 import { daysBetween, fmtDate, todayIST } from "../engine/dates";
 import { useStore } from "../state/store";
 import { PinBox } from "./PinBox";
@@ -45,7 +45,7 @@ export function OnboardingBoard({ focus }: { focus?: string | null }) {
   const rows = useMemo(() => partners.map((p) => ({ p, g: progress(p, today) })).sort((a, b) => (a.g.next?.due ?? "9") < (b.g.next?.due ?? "9") ? -1 : 1), [partners, today]);
   const counts = {
     all: rows.length,
-    attention: rows.filter((r) => r.g.state === "Overdue" || r.g.state === "Blocked").length,
+    attention: rows.filter((r) => needsAttention(r.p, r.g.state)).length,
     open: rows.filter((r) => r.g.state === "Open" || r.g.state === "Done").length,
     mine: rows.filter((r) => !!me && (r.p.assignee ?? "").toLowerCase() === me.toLowerCase()).length,
   };
@@ -54,7 +54,7 @@ export function OnboardingBoard({ focus }: { focus?: string | null }) {
     filter === "all"
       ? true
       : filter === "attention"
-        ? r.g.state === "Overdue" || r.g.state === "Blocked"
+        ? needsAttention(r.p, r.g.state)
         : filter === "mine"
           ? !!me && (r.p.assignee ?? "").toLowerCase() === me.toLowerCase()
           : r.g.state === "Open" || r.g.state === "Done",
@@ -135,6 +135,22 @@ export function OnboardingBoard({ focus }: { focus?: string | null }) {
                         {g.done}/{g.total} {t("tasksDone")}
                       </span>
                     </div>
+                    <p className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
+                      <span className="inline-flex items-center gap-1">
+                        <FileCheck2 size={13} aria-hidden="true" /> {docsOf(p).filter((x) => x.status === "Verified").length}/{docsOf(p).length} documents verified
+                      </span>
+                      {storeHealth(p).state !== "Not open yet" && (
+                        <span className={`inline-flex items-center gap-1 font-medium ${HEALTH_TONE[storeHealth(p).state]}`}>
+                          <Activity size={13} aria-hidden="true" /> {storeHealth(p).state}
+                          {storeHealth(p).pct !== null ? ` (${storeHealth(p).pct}% of plan)` : ""}
+                        </span>
+                      )}
+                      {p.assignee && (
+                        <span className="inline-flex items-center gap-1">
+                          <UserRound size={13} aria-hidden="true" /> {p.assignee}
+                        </span>
+                      )}
+                    </p>
                     {g.next && w && (
                       <p className={`mt-2 text-sm ${w.late ? "text-[#A12020]" : "text-ink"}`}>
                         <span className="text-ink-2">{t("nextUp")}:</span> {g.next.label} <span className={`tabular ${w.late ? "font-semibold" : "text-ink-2"}`}>({fmtDate(g.next.due)}, {w.text})</span>
@@ -251,6 +267,11 @@ export function PartnerTracker({ p }: { p: ConfirmedPartner }) {
             {t("assignToMe")}
           </button>
         )}
+      </div>
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        <DocsSection p={p} />
+        <HealthSection p={p} />
       </div>
 
       <section aria-label={t("tasks")}>
@@ -603,6 +624,159 @@ function Reminders({ onOpen }: { onOpen: (key: string) => void }) {
           )}
         </div>
       )}
+    </section>
+  );
+}
+
+const HEALTH_TONE: Record<HealthState, string> = {
+  "Not open yet": "text-ink-2",
+  "Waiting for sales": "text-ink-2",
+  Healthy: "text-approved",
+  Watch: "text-conditional-text",
+  "Needs help": "text-declined",
+};
+
+function needsAttention(p: ConfirmedPartner, state: PartnerState): boolean {
+  const h = storeHealth(p).state;
+  return state === "Overdue" || state === "Blocked" || h === "Needs help" || h === "Watch";
+}
+
+const DOC_TONE: Record<DocStatus, string> = {
+  "Not requested": "bg-rule",
+  Requested: "bg-conditional",
+  Received: "bg-waitlist",
+  Verified: "bg-approved",
+};
+
+/** The partner's documents: requested, received and verified, with a ready message asking for the missing ones. */
+function DocsSection({ p }: { p: ConfirmedPartner }) {
+  const setDoc = useDesk((s) => s.setDoc);
+  const docs = docsOf(p);
+  const [ask, setAsk] = useState(false);
+  const missing = docs.filter((d) => d.status === "Not requested" || d.status === "Requested");
+  const verified = docs.filter((d) => d.status === "Verified").length;
+  const lang = p.language ? LANG_OF[p.language] : "en";
+  const NL = String.fromCharCode(10);
+  const intro = { en: `Namaste ${p.name},${NL}${NL}To keep your onboarding (${p.appId}) moving, please send us:`, hi: `नमस्ते ${p.name} जी,${NL}${NL}आपकी ऑनबोर्डिंग (${p.appId}) आगे बढ़ाने के लिए कृपया ये दस्तावेज़ भेजें:`, kn: `ನಮಸ್ಕಾರ ${p.name} ಅವರೇ,${NL}${NL}ನಿಮ್ಮ ಆನ್‌ಬೋರ್ಡಿಂಗ್ (${p.appId}) ಮುಂದುವರಿಸಲು ದಯವಿಟ್ಟು ಈ ದಾಖಲೆಗಳನ್ನು ಕಳುಹಿಸಿ:` }[lang];
+  const sign = { en: "— Expansion team", hi: "— विस्तार टीम", kn: "— ವಿಸ್ತರಣಾ ತಂಡ" }[lang];
+  const msg = [intro, missing.map((d) => `- ${d.label}`).join(NL), sign].join(NL + NL);
+  return (
+    <section className="rounded-panel border border-rule bg-surface p-3.5" aria-labelledby={`docs-${p.key}`}>
+      <div className="flex items-center gap-2">
+        <FileCheck2 size={15} aria-hidden="true" />
+        <h3 id={`docs-${p.key}`} className="font-sans text-sm font-semibold tracking-normal">
+          Documents
+        </h3>
+        <span className="ml-auto text-xs text-ink-2 tabular">
+          {verified}/{docs.length} verified
+        </span>
+      </div>
+      <div className="mt-2 flex h-1.5 gap-[2px] rounded-full overflow-hidden" aria-hidden="true">
+        {docs.map((d) => (
+          <span key={d.key} className={`flex-1 ${DOC_TONE[d.status]}`} />
+        ))}
+      </div>
+      <ul className="mt-2.5 space-y-1">
+        {docs.map((d) => (
+          <li key={d.key} className="flex items-center gap-2 text-sm">
+            <span className={`w-2 h-2 rounded-full shrink-0 ${DOC_TONE[d.status]}`} aria-hidden="true" />
+            <span className={`flex-1 min-w-0 truncate ${d.status === "Verified" ? "text-ink-2" : ""}`}>{d.label}</span>
+            <label className="sr-only" htmlFor={`doc-${p.key}-${d.key}`}>
+              Status of {d.label}
+            </label>
+            <select
+              id={`doc-${p.key}-${d.key}`}
+              value={d.status}
+              onChange={(e) => setDoc(p.key, d.key, e.target.value as DocStatus)}
+              className="h-7 px-1.5 rounded-ctl border border-rule bg-surface text-xs"
+            >
+              {DOC_STATUSES.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </li>
+        ))}
+      </ul>
+      {missing.length > 0 && (
+        <div className="mt-3">
+          <button
+            className="btn-secondary btn-sm"
+            aria-expanded={ask}
+            onClick={() => {
+              setAsk((v) => !v);
+              for (const d of missing) if (d.status === "Not requested") setDoc(p.key, d.key, "Requested");
+            }}
+          >
+            Ask for the {missing.length} missing
+          </button>
+          {ask && (
+            <div className="mt-2 rounded-panel border border-rule bg-paper p-3 space-y-2 rise-in">
+              <p className="text-sm whitespace-pre-wrap">{msg}</p>
+              <SendButtons text={msg} email={{ lang, name: p.name, kind: "reminder", id: p.appId }} />
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** Sales in the first three months after opening, against the plan, with what to do next. */
+function HealthSection({ p }: { p: ConfirmedPartner }) {
+  const setSales = useDesk((s) => s.setSales);
+  const h = storeHealth(p);
+  const sales = p.sales ?? [null, null, null];
+  const plan = p.planMonthlyLakh ?? null;
+  const max = Math.max(plan ?? 0, ...sales.map((x) => x ?? 0), 1);
+  return (
+    <section className="rounded-panel border border-rule bg-surface p-3.5" aria-labelledby={`health-${p.key}`}>
+      <div className="flex items-center gap-2">
+        <Activity size={15} aria-hidden="true" />
+        <h3 id={`health-${p.key}`} className="font-sans text-sm font-semibold tracking-normal">
+          Store health
+        </h3>
+        <span className={`ml-auto text-xs font-semibold ${HEALTH_TONE[h.state]}`}>
+          {h.state}
+          {h.pct !== null ? `, ${h.pct}% of plan` : ""}
+        </span>
+      </div>
+      <p className="mt-1 text-xs text-ink-2">
+        {plan ? `Plan: about ₹${plan} lakh sales a month.` : "No sales plan for this partner."} Enter actual monthly sales in ₹ lakh.
+      </p>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {[1, 2, 3].map((m) => {
+          const v = sales[m - 1];
+          const pct = v !== null && v !== undefined && plan ? Math.round((v / plan) * 100) : null;
+          return (
+            <div key={m} className="rounded-ctl border border-rule p-2">
+              <label htmlFor={`sales-${p.key}-${m}`} className="block text-[11px] text-ink-2">
+                Month {m} ({m * 30} days)
+              </label>
+              <input
+                id={`sales-${p.key}-${m}`}
+                type="number"
+                min={0}
+                step={0.1}
+                inputMode="decimal"
+                defaultValue={v ?? ""}
+                onBlur={(e) => setSales(p.key, m, e.target.value === "" ? null : Math.max(0, Number(e.target.value)))}
+                className="mt-1 w-full h-8 px-2 rounded-ctl border border-rule bg-surface text-sm tabular"
+                placeholder="₹ lakh"
+              />
+              <div className="mt-2 h-10 flex items-end gap-1" aria-hidden="true">
+                <span className="flex-1 rounded-t-sm bg-rule" style={{ height: `${plan ? (plan / max) * 100 : 0}%` }} title="Plan" />
+                <span
+                  className={`flex-1 rounded-t-sm ${pct === null ? "" : pct >= 90 ? "bg-approved" : pct >= 70 ? "bg-conditional" : "bg-declined"}`}
+                  style={{ height: `${v ? (v / max) * 100 : 0}%` }}
+                  title="Actual"
+                />
+              </div>
+              <p className="mt-1 text-[11px] text-ink-2 tabular">{pct !== null ? `${pct}% of plan` : "Plan / actual"}</p>
+            </div>
+          );
+        })}
+      </div>
+      <p className={`mt-2.5 text-sm ${h.state === "Needs help" ? "text-declined" : h.state === "Watch" ? "text-conditional-text" : "text-ink-2"}`}>{h.advice}</p>
     </section>
   );
 }
