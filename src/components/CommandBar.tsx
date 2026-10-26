@@ -162,7 +162,15 @@ export function CommandBar() {
             <MessageSquareText size={15} aria-hidden="true" /> <span className="hidden sm:inline">Last answer</span>
           </button>
         )}
-        <VoiceButton disabled={busy} onInterim={(t) => setText(t)} onText={(t) => void send(t)} />
+        <VoiceButton
+          disabled={busy}
+          onInterim={(t) => setText(t)}
+          onText={(t) => {
+            setText(t);
+            void send(t);
+          }}
+          choose={(alts) => alts.find((a) => /APP[-\s]?\d/i.test(a) || parseMessage(a, result).intents[0]?.kind !== "unknown") ?? alts[0]}
+        />
         <button type="submit" className="btn-primary w-10 px-0 shrink-0 rounded-full transition-transform active:scale-95" disabled={busy || !text.trim()} aria-label={t("send")}>
           {busy ? <Loader2 size={17} className="animate-spin" aria-hidden="true" /> : <ArrowUp size={17} aria-hidden="true" />}
         </button>

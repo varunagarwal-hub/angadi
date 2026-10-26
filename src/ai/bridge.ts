@@ -86,6 +86,8 @@ export async function aiIntents(message: string, r: EngineResult): Promise<Inten
     {
       message: message.slice(0, 1000),
       validAppIds: r.appOrder.slice(0, 600),
+      // Names, so "Suresh Gowda" (in any script or spelling) can be mapped to an ID.
+      applicants: r.appOrder.slice(0, 250).map((id) => `${id} ${r.applications[id]?.name ?? ""}`).join("; "),
       validTerritoryIds: Object.keys(r.territoryById),
       records,
     },

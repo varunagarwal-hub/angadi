@@ -3,6 +3,7 @@
 import { CITIES, CITY_ALIASES, cityForPin } from "./config";
 import { parseFloor } from "./normalize";
 import type { AppFields, City, EngineResult, Priority, Status, TerritoryChange } from "./types";
+import { findNamedApplicants, normaliseDigits } from "./names";
 
 export type QueryKind = "list_status" | "territory" | "pin" | "next_in_line" | "summary" | "gaps" | "actions";
 
@@ -22,6 +23,7 @@ export type Intent =
   | { kind: "clear_override"; appId: string }
   | { kind: "undo" }
   | { kind: "not_found"; id: string; suggestion: string | null }
+  | { kind: "lookup"; appIds: string[]; asked: string }
   | { kind: "unknown"; clarification: string };
 
 export interface ParseResult {
@@ -97,7 +99,12 @@ function findCity(text: string): City | null {
   return null;
 }
 
-const QUESTION = /^(why|what|how|who|which|when|where|tell|explain|show|list|is|are|does|did|can|could|should|give)\b|\?\s*$/i;
+const QUESTION =
+  /^(why|what|how|who|which|when|where|tell|explain|show|list|is|are|does|did|can|could|should|give|find|kya|kyu|kyon|kaise|kab|kaun|kahan|batao|bataiye|bata)\b|\b(kyu|kyon|kyun|kya|kaise|batao|bataiye|bata do|bata sakte|bataa|yaake|yaak|enu|yaaru|heli|helu|status)\b|(क्या|क्यों|क्यूं|कैसे|कौन|बताओ|बताइए|बता|ಯಾಕೆ|ಏನು|ಯಾರು|ಹೇಳಿ|ಏಕೆ)|\?\s*$/i;
+
+/** "What's the application number of …", "… ka application number", "ID of …": asking who someone is. */
+const LOOKUP =
+  /\b(application|app|aavedan|arji)\s*(number|no\.?|id|sankhya|nambar|#)|\bid of\b|\bnumber of\b|\bwhich application\b|\b(find|search|look up|lookup|dhundo|dhoondo)\b|(आवेदन|एप्लीकेशन|ऐप्लिकेशन)\s*(नंबर|संख्या)|नंबर|ಅರ್ಜಿ\s*ಸಂಖ್ಯೆ|ಸಂಖ್ಯೆ/i;
 
 /** Field changes described in free text, relative to the application's current values. */
 export function extractChanges(text: string, current: Partial<AppFields> | null, opts: { forNewApp?: boolean } = {}): { changes: Partial<AppFields>; notes: string[]; resolve: string[] } {
@@ -207,8 +214,24 @@ function splitClauses(text: string): string[] {
 }
 
 export function parseMessage(raw: string, result: EngineResult): ParseResult {
-  const text = raw.trim().slice(0, 1000);
+  // Spoken or typed in Hindi or Kannada digits, or "application 7" instead of "APP-007".
+  const text = normaliseDigits(raw.trim().slice(0, 1000)).replace(/\b(?:application|app)\s*(?:number|no\.?|id|#)?\s*(\d{1,4})\b/gi, "APP-$1");
   const t = text.toLowerCase();
+
+  // Applicants named instead of numbered: "Why is Suresh Gowda on hold?", "Suresh Gowda ka application number kya hai?"
+  if (text && !APP_RE.test(text)) {
+    APP_RE.lastIndex = 0;
+    const named = findNamedApplicants(text, result);
+    if (named.length) {
+      const leftover = named.reduce((s, m) => s.replace(m.span, " "), text).replace(/[\s?.!,]+/g, " ").trim();
+      if (LOOKUP.test(text) || !leftover || named.length > 1 && !/\b(compare|vs|versus|better|difference)\b/i.test(text)) {
+        return { intents: [{ kind: "lookup", appIds: named.map((m) => m.appId), asked: named.map((m) => m.span).join(", ") }], confidence: "high" };
+      }
+      const withIds = named.reduce((s, m) => s.replace(m.span, m.appId), text);
+      return parseMessage(withIds, result);
+    }
+  }
+  APP_RE.lastIndex = 0;
   if (!text) return { intents: [{ kind: "unknown", clarification: "Type a question about a decision, or tell me something new about an applicant." }], confidence: "high" };
 
   if (/^(undo|undo (that|the last (change|update))|revert|go back)\b/.test(t)) return { intents: [{ kind: "undo" }], confidence: "high" };

@@ -343,6 +343,25 @@ export function respond(message: string, allIntents: Intent[], deps: Deps): Card
         suggestions: first.suggestion ? [message.replace(new RegExp(first.id.replace(/[-]/g, "[-\\s]?"), "i"), first.suggestion)] : [],
       });
     }
+    case "lookup": {
+      const ids = first.appIds.filter((id) => r.decisions[id]);
+      if (!ids.length) return card(message, { tone: "clarify", title: "No match", paragraphs: [`I couldn't find an applicant called ${first.asked}.`], suggestions: suggestions(r) });
+      const line = (id: string) => {
+        const a = r.applications[id];
+        const d = r.decisions[id];
+        const where = [a.city, d.assignedPin ? `pin ${d.assignedPin}` : a.pin ? `pin ${a.pin}` : null].filter(Boolean).join(", ");
+        return `${id}: ${a.name ?? "Unnamed applicant"}${where ? `, ${where}` : ""}. ${d.status}${d.territoryId ? ` in ${d.territoryId}` : ""}, score ${d.score}.`;
+      };
+      const one = ids.length === 1;
+      const d0 = r.decisions[ids[0]];
+      return card(message, {
+        tone: "answer",
+        title: one ? `${r.applications[ids[0]].name ?? ids[0]} is ${ids[0]}` : `${ids.length} applicants match “${first.asked}”`,
+        paragraphs: one ? [line(ids[0]), d0.headline] : ids.map(line),
+        openIds: ids,
+        suggestions: ids.slice(0, 2).flatMap((id) => [`Why is ${id} ${r.decisions[id].status.toLowerCase()}?`, `What does ${id} need to do?`]).slice(0, 3),
+      });
+    }
     case "unknown":
       return card(message, {
         tone: "clarify",

@@ -3,7 +3,7 @@ import { Mic, MicOff } from "lucide-react";
 
 // Minimal typing for the browser's Web Speech API (not in TypeScript's DOM lib).
 interface SpeechResultEvent {
-  results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
+  results: ArrayLike<ArrayLike<{ transcript: string; confidence?: number }> & { isFinal: boolean }>;
 }
 interface Recognition {
   lang: string;
@@ -28,7 +28,18 @@ const LANGS = [
 ];
 
 /** Voice input (SPEC §16.12). Hidden when the browser has no speech recognition. */
-export function VoiceButton({ onText, onInterim, disabled }: { onText: (t: string) => void; onInterim: (t: string) => void; disabled?: boolean }) {
+export function VoiceButton({
+  onText,
+  onInterim,
+  disabled,
+  choose,
+}: {
+  onText: (t: string) => void;
+  onInterim: (t: string) => void;
+  disabled?: boolean;
+  /** Picks the transcription the desk understands best from the browser's alternatives. */
+  choose?: (alternatives: string[]) => string;
+}) {
   const [supported] = useState(() => typeof window !== "undefined" && !!recognitionCtor());
   const [listening, setListening] = useState(false);
   const [lang, setLang] = useState(() => {
@@ -51,18 +62,33 @@ export function VoiceButton({ onText, onInterim, disabled }: { onText: (t: strin
     const r = new Ctor();
     r.lang = lang;
     r.interimResults = true;
-    r.maxAlternatives = 1;
+    r.maxAlternatives = 3;
     r.onresult = (e) => {
       let text = "";
       let final = false;
+      // Build each alternative sentence (the browser offers up to 3 guesses for every phrase).
+      const alts = ["", "", ""];
       for (let i = 0; i < e.results.length; i++) {
-        text += e.results[i][0].transcript;
-        if (e.results[i].isFinal) final = true;
+        const res = e.results[i];
+        text += res[0].transcript;
+        for (let k = 0; k < 3; k++) alts[k] += (res[k] ?? res[0]).transcript;
+        if (res.isFinal) final = true;
       }
-      if (final) onText(text.trim());
-      else onInterim(text);
+      if (final) {
+        const options = [...new Set(alts.map((a) => a.trim()).filter(Boolean))];
+        onText((choose ? choose(options) : options[0] ?? text).trim());
+      } else onInterim(text);
     };
-    r.onerror = (e) => setError(e.error === "not-allowed" ? "Microphone access was blocked." : "Didn't catch that. Try again.");
+    r.onerror = (e) =>
+      setError(
+        e.error === "not-allowed"
+          ? "Microphone access was blocked. Allow it in the browser's address bar."
+          : e.error === "no-speech"
+            ? "No speech heard. Press the mic and speak right away."
+            : e.error === "network"
+              ? "Voice needs an internet connection in this browser."
+              : "Didn't catch that. Try again, or type it.",
+      );
     r.onend = () => setListening(false);
     rec.current = r;
     r.start();
@@ -82,6 +108,7 @@ export function VoiceButton({ onText, onInterim, disabled }: { onText: (t: strin
           }
         }}
         aria-label="Voice language"
+        title="The language you will speak in. Speaking Hinglish? Choose EN."
         className="h-10 pl-2 pr-1 rounded-l-ctl border border-r-0 border-rule bg-surface text-xs text-ink-2"
       >
         {LANGS.map((l) => (
