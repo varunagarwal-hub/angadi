@@ -85,12 +85,25 @@ export function CommandBar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
+  // Clicking anywhere outside the answer (or the bar) tucks it away; "Last answer" brings it back.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (rootRef.current?.contains(t) || (t as Element).closest?.('[aria-modal="true"]')) return;
+      setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
   const latest = cards[0];
   return (
-    <div className="relative">
+    <div className="relative" ref={rootRef}>
       {open && latest && (
         <div
-          className="answer-bubble absolute z-[700] bottom-[calc(100%+10px)] left-3 right-3 md:right-auto md:left-[84px] md:w-[min(520px,calc(100vw-120px))] max-h-[min(56vh,540px)] flex flex-col rounded-[16px] border border-rule bg-surface shadow-[0_24px_60px_-20px_rgba(10,15,26,0.45)]"
+          className="answer-bubble absolute z-[700] bottom-[calc(100%+10px)] left-3 right-3 md:right-auto md:left-[84px] xl:left-[376px] md:w-[min(520px,calc(100vw-120px))] xl:w-[min(560px,calc(100vw-880px))] max-h-[min(56vh,540px)] flex flex-col rounded-[16px] border border-rule bg-surface shadow-[0_24px_60px_-20px_rgba(10,15,26,0.45)]"
           role="region"
           aria-label="Answer"
           aria-live="polite"
