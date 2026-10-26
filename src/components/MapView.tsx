@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, Pane, TileLayer, Polygon, Circle, Marker, Polyline, Popup, Tooltip, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -284,23 +284,37 @@ export function MapView() {
         <FitBounds points={all} focus={focus} />
         {terShapes.map((t) => {
           const isSel = !!sel && (sel.territoryId === t.id || (!sel.territoryId && sel.territoryIds.includes(t.id)));
-          const style = { color: "#1B2A4A", weight: isSel ? 2 : 1, opacity: isSel ? 0.8 : 0.45, fillColor: "#1B2A4A", fillOpacity: isSel ? 0.07 : 0.035, dashArray: isSel ? undefined : "4 4" };
+          // Outlines must stand out on every base map: deep indigo on light maps, bright amber on dark and satellite,
+          // each with a soft halo underneath so they read even over busy streets.
+          const onDark = dark || style === "satellite";
+          const line = onDark ? "#FFD166" : "#3730A3";
+          const halo = onDark ? "rgba(10,15,26,0.75)" : "rgba(255,255,255,0.9)";
+          const weight = isSel ? 4 : 2.5;
+          const main = { color: line, weight, opacity: isSel ? 1 : 0.85, fillColor: line, fillOpacity: isSel ? 0.14 : 0.06, dashArray: isSel ? undefined : "8 5" };
+          const under = { color: halo, weight: weight + 4, opacity: 0.9, fill: false, interactive: false };
           if (t.pts.length >= 3) {
+            const pts = pad(hull(t.pts));
             return (
-              <Polygon key={t.id} positions={pad(hull(t.pts))} pathOptions={style}>
-                <Tooltip sticky>{t.id}</Tooltip>
-              </Polygon>
+              <Fragment key={t.id}>
+                <Polygon positions={pts} pathOptions={under} />
+                <Polygon positions={pts} pathOptions={main}>
+                  <Tooltip sticky>{t.id}</Tooltip>
+                </Polygon>
+              </Fragment>
             );
           }
           const c: LatLng = [t.pts.reduce((s, p) => s + p[0], 0) / t.pts.length, t.pts.reduce((s, p) => s + p[1], 0) / t.pts.length];
           return (
-            <Circle key={t.id} center={c} radius={1500} pathOptions={style}>
-              <Tooltip sticky>{t.id}</Tooltip>
-            </Circle>
+            <Fragment key={t.id}>
+              <Circle center={c} radius={1500} pathOptions={under} />
+              <Circle center={c} radius={1500} pathOptions={main}>
+                <Tooltip sticky>{t.id}</Tooltip>
+              </Circle>
+            </Fragment>
           );
         })}
         {lines.map((l) => (
-          <Polyline key={l.pin} positions={l.pts} pathOptions={{ color: "#1B2A4A", weight: 1.5, dashArray: "3 4", opacity: 0.7 }}>
+          <Polyline key={l.pin} positions={l.pts} pathOptions={{ color: dark || style === "satellite" ? "#F5F5F5" : "#1B2A4A", weight: 2, dashArray: "4 4", opacity: 0.9 }}>
             <Tooltip sticky>Competing for pin {l.pin}</Tooltip>
           </Polyline>
         ))}

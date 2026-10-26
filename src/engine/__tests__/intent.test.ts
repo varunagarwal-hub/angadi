@@ -82,3 +82,38 @@ describe("rules-based intent parser (judge simulation prompts)", () => {
     expect(p("hello").confidence).toBe("low");
   });
 });
+
+describe("applicants named instead of numbered, in any wording or script", () => {
+  const first = (m: string) => p(m).intents[0] as { kind: string; appId?: string; appIds?: string[] };
+  it("answers 'what is the application number of …' in English, Hinglish, Hindi and Kannada", () => {
+    for (const m of [
+      "Can you find the application number of Suresh Gowda?",
+      "kya aap Suresh Gowda ka application number bata sakte ho?",
+      "सुरेश गौड़ा का एप्लीकेशन नंबर क्या है?",
+      "ಸುರೇಶ್ ಗೌಡ ಅವರ ಅರ್ಜಿ ಸಂಖ್ಯೆ ಏನು?",
+      "suresh gouda",
+    ]) {
+      const i = first(m);
+      expect(i.kind, m).toBe("lookup");
+      expect(i.appIds, m).toEqual(["APP-007"]);
+    }
+  });
+  it("turns a name into the application in any question", () => {
+    expect(first("Why is Suresh Gowda on hold?")).toMatchObject({ kind: "explain", appId: "APP-007" });
+    expect(first("Suresh Gowda hold pe kyu hai?")).toMatchObject({ kind: "explain", appId: "APP-007" });
+    expect(first("What does Arjun Rao need to do next?")).toMatchObject({ kind: "explain", appId: "APP-005" });
+  });
+  it("lists everyone who shares a name", () => {
+    const i = first("Priya Sharma ka number?");
+    expect(i.kind).toBe("lookup");
+    expect(i.appIds).toEqual(["APP-002", "APP-028"]);
+  });
+  it("reads 'application 7' and Hindi digits as APP-007", () => {
+    expect(first("Why is application 7 on hold?")).toMatchObject({ kind: "explain", appId: "APP-007" });
+    expect(first("APP-००७ क्यों रुका है?")).toMatchObject({ kind: "explain", appId: "APP-007" });
+  });
+  it("does not see names in ordinary questions", () => {
+    expect(kinds("Which territories still need partners?")).toEqual(["query"]);
+    expect(kinds("What should the team do today?")).toEqual(["query"]);
+  });
+});

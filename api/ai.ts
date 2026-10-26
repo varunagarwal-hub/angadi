@@ -41,6 +41,7 @@ Allowed kinds: explain, update_app, withdraw, update_terr, add_store, what_if, q
 Use only application IDs from validAppIds and territory IDs from validTerritoryIds. Values: space Owned|Rented|Not yet identified; floor Ground|Upper|Mall unit|Not known; status Approved|Conditional|On hold|Waitlisted|Declined; query list_status|territory|pin|next_in_line|summary|gaps|actions.
 Amounts are in ₹ lakh. If more money is "added", give the new total using the record. The message may be in English, Hindi, Kannada or a mix.
 For update_app and what_if, put new values in "changes". For override, "reason" is the manager's reason in their words, or null.
+Applicants may be named instead of numbered, in any spelling or script (for example "सुरेश गौड़ा" or "suresh gouda"); use the applicants list ("APP-007 Suresh Gowda; …") to find the ID. A question asking for someone's application number is an explain intent for that ID.
 If you are unsure, return one intent of kind "unknown" with a short clarifying question in "clarification".
 Return JSON: {"intents":[...]}.`,
   prose: `You write for a franchise expansion manager. ${DATA_RULE}
