@@ -23,6 +23,7 @@ const SUBJECT: Record<string, T3> = {
   Waitlisted: { en: "Your franchise application {id}: waitlist update", hi: "आपका फ्रैंचाइज़ी आवेदन {id}: प्रतीक्षा सूची की जानकारी", kn: "ನಿಮ್ಮ ಫ್ರಾಂಚೈಸಿ ಅರ್ಜಿ {id}: ಕಾಯುವ ಪಟ್ಟಿಯ ಮಾಹಿತಿ" },
   Declined: { en: "Your franchise application {id}: our decision", hi: "आपका फ्रैंचाइज़ी आवेदन {id}: हमारा निर्णय", kn: "ನಿಮ್ಮ ಫ್ರಾಂಚೈಸಿ ಅರ್ಜಿ {id}: ನಮ್ಮ ನಿರ್ಧಾರ" },
   link: { en: "Your Namma Angadi partner page", hi: "आपका नम्मा अंगडी पार्टनर पेज", kn: "ನಿಮ್ಮ ನಮ್ಮ ಅಂಗಡಿ ಪಾಲುದಾರ ಪುಟ" },
+  reminder: { en: "Reminder: your Namma Angadi onboarding ({id})", hi: "याद दिलाना: आपकी नम्मा अंगडी ऑनबोर्डिंग ({id})", kn: "ನೆನಪಿಗೆ: ನಿಮ್ಮ ನಮ್ಮ ಅಂಗಡಿ ಆನ್‌ಬೋರ್ಡಿಂಗ್ ({id})" },
   post: { en: "Franchise opportunity: open a Namma Angadi store", hi: "फ्रैंचाइज़ी अवसर: नम्मा अंगडी स्टोर खोलें", kn: "ಫ್ರಾಂಚೈಸಿ ಅವಕಾಶ: ನಮ್ಮ ಅಂಗಡಿ ಅಂಗಡಿ ತೆರೆಯಿರಿ" },
 };
 
@@ -41,4 +42,23 @@ export function emailFrom(text: string, opts: { lang: Lang; name?: string | null
 export function mailtoHref(e: { subject: string; body: string }, to = ""): string {
   // encodeURIComponent keeps line breaks as %0A, which mail apps turn into new lines.
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(e.subject)}&body=${encodeURIComponent(e.body)}`;
+}
+
+/** A short, polite nudge to a partner about one task, in their language (same shape as the other partner messages). */
+export function nudgeText(lang: Lang, name: string, task: string, due: string, late: boolean): string {
+  const NL2 = String.fromCharCode(10, 10);
+  const body: Record<Lang, string> = {
+    en: late
+      ? `A gentle reminder: "${task}" was due on ${due}. Could you let us know when it will be done, or if you need any help from our side?`
+      : `A gentle reminder: "${task}" is due on ${due}. Reply here if you need any help from our side.`,
+    hi: late
+      ? `एक विनम्र याद: "${task}" की तारीख़ ${due} थी। कृपया बताएँ यह कब तक हो जाएगा, या हमारी तरफ़ से कोई मदद चाहिए तो बताएँ।`
+      : `एक विनम्र याद: "${task}" की तारीख़ ${due} है। हमारी तरफ़ से कोई मदद चाहिए तो इसी संदेश का जवाब दें।`,
+    kn: late
+      ? `ಒಂದು ವಿನಮ್ರ ನೆನಪು: "${task}" ${due} ರಂದು ಆಗಬೇಕಿತ್ತು. ಅದು ಯಾವಾಗ ಮುಗಿಯುತ್ತದೆ ಅಥವಾ ನಮ್ಮಿಂದ ಏನಾದರೂ ಸಹಾಯ ಬೇಕೇ ಎಂದು ತಿಳಿಸಿ.`
+      : `ಒಂದು ವಿನಮ್ರ ನೆನಪು: "${task}" ${due} ರೊಳಗೆ ಆಗಬೇಕು. ನಮ್ಮಿಂದ ಸಹಾಯ ಬೇಕಿದ್ದರೆ ಈ ಸಂದೇಶಕ್ಕೆ ಉತ್ತರಿಸಿ.`,
+  };
+  const hello: Record<Lang, string> = { en: `Namaste ${name},`, hi: `नमस्ते ${name} जी,`, kn: `ನಮಸ್ಕಾರ ${name} ಅವರೇ,` };
+  const sign: Record<Lang, string> = { en: "— Expansion team", hi: "— विस्तार टीम", kn: "— ವಿಸ್ತರಣಾ ತಂಡ" };
+  return [hello[lang], body[lang], sign[lang]].join(NL2);
 }

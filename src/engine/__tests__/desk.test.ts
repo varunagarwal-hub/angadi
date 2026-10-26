@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { runEngine, toEngineInput } from "../run";
 import { EMPTY_OVERRIDES, type EngineInput } from "../types";
-import { alreadyConfirmed, buildTasks, progress, withDesk, type ConfirmedPartner } from "../../desk/desk";
+import { alreadyConfirmed, buildTasks, digestText, progress, reminders, withDesk, type ConfirmedPartner } from "../../desk/desk";
+import { buildTrackerWorkbook } from "../../export/exportTracker";
+import { nudgeText } from "../../i18n/email";
 import { stress } from "./helpers";
 
 const TODAY = "2026-10-25";
@@ -79,5 +81,41 @@ describe("confirmed partners carry over to the next upload", () => {
     expect(late.state).toBe("Overdue");
     const opened = progress({ ...p, tasks: p.tasks.map((t) => (t.id === "open" ? { ...t, status: "Done" as const } : t)) }, TODAY);
     expect(opened.state).toBe("Open");
+  });
+});
+
+describe("reminders, assignment and the tracker export", () => {
+  const p = partner();
+  const first = p.tasks[0];
+
+  it("sorts open tasks into overdue, due today and due this week", () => {
+    const r = reminders([p], first.due);
+    expect(r.today.map((x) => x.t.id)).toContain(first.id);
+    const late = reminders([p], "2030-01-01");
+    expect(late.overdue.length).toBe(p.tasks.length);
+    expect(late.today.length + late.week.length).toBe(0);
+  });
+
+  it("filters to one person's partners", () => {
+    const mine = { ...p, assignee: "Asha" };
+    expect(reminders([mine], "2030-01-01", "asha").overdue.length).toBe(p.tasks.length);
+    expect(reminders([mine], "2030-01-01", "Ravi").overdue.length).toBe(0);
+  });
+
+  it("writes an email digest with counts and partner codes", () => {
+    const d = digestText(reminders([p], "2030-01-01"), "2030-01-01");
+    expect(d.subject).toBe(`Onboarding reminders: ${p.tasks.length} overdue, 0 due today`);
+    expect(d.body).toContain(p.code);
+    expect(d.body).toContain("late");
+  });
+
+  it("drafts a partner reminder in their language", () => {
+    expect(nudgeText("kn", "Ravi", "Send KYC", "30 Oct 2026", true)).toContain("ನಮಸ್ಕಾರ Ravi");
+    expect(nudgeText("en", "Ravi", "Send KYC", "30 Oct 2026", false)).toContain('"Send KYC" is due on 30 Oct 2026');
+  });
+
+  it("exports partners, tasks and the action log", () => {
+    const wb = buildTrackerWorkbook([{ ...p, log: [{ at: "2026-10-25T10:00:00.000Z", kind: "note", text: "Called" }] }], TODAY);
+    expect(wb.SheetNames).toEqual(["Partners", "Tasks", "Action log"]);
   });
 });

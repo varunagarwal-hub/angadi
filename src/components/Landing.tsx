@@ -69,7 +69,7 @@ export function Landing({
           <div className="grid lg:grid-cols-[1fr_480px] gap-10 lg:gap-16 items-center">
             <section>
               <p data-rise className="inline-flex items-center gap-2 min-h-8 py-1 pl-1.5 pr-3 rounded-[16px] border border-rule bg-surface text-xs text-ink-2 shadow-[0_1px_2px_rgba(27,42,74,0.06)]">
-                <span className="inline-flex items-center gap-1.5 h-5 px-2 rounded-full bg-postal text-white text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 h-5 px-2 rounded-full bg-[#C62828] text-white text-[11px] font-semibold">
                   <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" aria-hidden="true" />
                   Karnataka
                 </span>

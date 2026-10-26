@@ -1,13 +1,16 @@
 import { useMemo, useState } from "react";
 import { create } from "zustand";
-import { AlertTriangle, CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, History, Link2, Loader, NotebookPen, Store as StoreIcon, Undo2 } from "lucide-react";
-import { TASK_STATUSES, deskLink, progress, useDesk, type ConfirmedPartner, type PartnerState, type PartnerTask, type TaskStatus } from "../desk/desk";
+import { AlertTriangle, BellRing, CalendarClock, Check, CheckCircle2, ChevronDown, ChevronRight, CircleDashed, FileDown, History, Link2, Loader, Mail, NotebookPen, Store as StoreIcon, Undo2, UserRound } from "lucide-react";
+import { TASK_STATUSES, deskLink, digestText, progress, reminders, useDesk, type Reminder, type ConfirmedPartner, type PartnerState, type PartnerTask, type TaskStatus } from "../desk/desk";
 import { daysBetween, fmtDate, todayIST } from "../engine/dates";
 import { useStore } from "../state/store";
 import { PinBox } from "./PinBox";
 import { StatusChip } from "./StatusChip";
 import { useT } from "../i18n/ui";
 import type { Status } from "../engine/types";
+import { mailtoHref, nudgeText } from "../i18n/email";
+import { LANG_OF } from "../i18n/templates";
+import { SendButtons } from "./SendButtons";
 
 const STATE_TONE: Record<PartnerState, { text: string; bg: string; icon: typeof Check }> = {
   Onboarding: { text: "text-ink", bg: "bg-[#1B2A4A0D]", icon: Loader },
@@ -35,7 +38,8 @@ function when(due: string, today: string): { text: string; late: boolean } {
 export function OnboardingBoard({ focus }: { focus?: string | null }) {
   const partners = useDesk((s) => s.partners);
   const today = todayIST();
-  const [filter, setFilter] = useState<"all" | "attention" | "open">("all");
+  const [filter, setFilter] = useState<"all" | "attention" | "open" | "mine">("all");
+  const me = useDesk((s) => s.me);
   const [openKey, setOpenKey] = useState<string | null>(focus ?? null);
   const t = useT();
   const rows = useMemo(() => partners.map((p) => ({ p, g: progress(p, today) })).sort((a, b) => (a.g.next?.due ?? "9") < (b.g.next?.due ?? "9") ? -1 : 1), [partners, today]);
@@ -43,9 +47,18 @@ export function OnboardingBoard({ focus }: { focus?: string | null }) {
     all: rows.length,
     attention: rows.filter((r) => r.g.state === "Overdue" || r.g.state === "Blocked").length,
     open: rows.filter((r) => r.g.state === "Open" || r.g.state === "Done").length,
+    mine: rows.filter((r) => !!me && (r.p.assignee ?? "").toLowerCase() === me.toLowerCase()).length,
   };
   const overdueTasks = rows.reduce((n, r) => n + r.g.overdue.length, 0);
-  const shown = rows.filter((r) => (filter === "all" ? true : filter === "attention" ? r.g.state === "Overdue" || r.g.state === "Blocked" : r.g.state === "Open" || r.g.state === "Done"));
+  const shown = rows.filter((r) =>
+    filter === "all"
+      ? true
+      : filter === "attention"
+        ? r.g.state === "Overdue" || r.g.state === "Blocked"
+        : filter === "mine"
+          ? !!me && (r.p.assignee ?? "").toLowerCase() === me.toLowerCase()
+          : r.g.state === "Open" || r.g.state === "Done",
+  );
 
   if (!partners.length)
     return (
@@ -71,18 +84,26 @@ export function OnboardingBoard({ focus }: { focus?: string | null }) {
         </dl>
 
         <div className="flex flex-wrap items-center gap-2">
-          {(["all", "attention", "open"] as const).map((f) => (
+          {(["all", "attention", "open", "mine"] as const).map((f) => (f === "mine" && !me ? null : (
             <button
               key={f}
               onClick={() => setFilter(f)}
               aria-pressed={filter === f}
               className={`h-8 px-3 rounded-full border text-sm transition-colors ${filter === f ? "bg-ink text-white border-ink" : "border-rule text-ink-2 hover:text-ink hover:border-ink-2 bg-surface"}`}
             >
-              {f === "all" ? t("filterAll") : f === "attention" ? t("filterAttention") : t("filterOpen")} <span className="tabular opacity-80">{counts[f]}</span>
+              {f === "all" ? t("filterAll") : f === "attention" ? t("filterAttention") : f === "mine" ? t("filterMine") : t("filterOpen")} <span className="tabular opacity-80">{counts[f]}</span>
             </button>
-          ))}
-          <DeskLinkButton />
+          )))}
+          <MyName />
+          <span className="ml-auto flex flex-wrap gap-1">
+            <button className="btn-ghost btn-sm" onClick={() => void import("../export/exportTracker").then((m) => m.downloadTracker(partners, today))} title={t("exportTrackerHelp")}>
+              <FileDown size={14} aria-hidden="true" /> {t("exportTracker")}
+            </button>
+            <DeskLinkButton />
+          </span>
         </div>
+
+        <Reminders onOpen={(key) => setOpenKey(key)} />
 
         <ul className="space-y-2.5">
           {shown.map(({ p, g }, i) => {
@@ -153,7 +174,7 @@ function DeskLinkButton() {
   const t = useT();
   return (
     <button
-      className="ml-auto btn-ghost btn-sm"
+      className="btn-ghost btn-sm"
       title={t("deskLinkHelp")}
       onClick={async () => {
         try {
@@ -184,6 +205,10 @@ export function PartnerTracker({ p }: { p: ConfirmedPartner }) {
   const [askRemove, setAskRemove] = useState(false);
   const t = useT();
   const here = p.uploadId === uploadId || (!!workspaceId && p.workspaceId === workspaceId);
+  const setAssignee = useDesk((s) => s.setAssignee);
+  const me = useDesk((s) => s.me);
+  const names = useDesk((s) => [...new Set([s.me, ...s.partners.map((x) => x.assignee ?? "")].filter(Boolean))]);
+  const [who, setWho] = useState(p.assignee ?? "");
 
   return (
     <div className="space-y-5">
@@ -193,6 +218,39 @@ export function PartnerTracker({ p }: { p: ConfirmedPartner }) {
           {t("confirmedOn")} {fmtDate(p.confirmedAt.slice(0, 10))}
           {p.sourceFile ? `, from ${p.sourceFile}` : ""}
         </span>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <UserRound size={15} className="text-ink-2" aria-hidden="true" />
+        <label htmlFor={`who-${p.key}`} className="text-ink-2">
+          {t("lookedAfterBy")}
+        </label>
+        <input
+          id={`who-${p.key}`}
+          list={`names-${p.key}`}
+          value={who}
+          onChange={(e) => setWho(e.target.value)}
+          onBlur={() => setAssignee(p.key, who)}
+          onKeyDown={(e) => e.key === "Enter" && setAssignee(p.key, who)}
+          placeholder={t("nobodyYet")}
+          className="h-8 w-44 px-2.5 rounded-ctl border border-rule bg-surface text-sm focus:outline-none focus:border-ink"
+        />
+        <datalist id={`names-${p.key}`}>
+          {names.map((n) => (
+            <option key={n} value={n} />
+          ))}
+        </datalist>
+        {me && (p.assignee ?? "") !== me && (
+          <button
+            className="btn-ghost btn-sm"
+            onClick={() => {
+              setWho(me);
+              setAssignee(p.key, me);
+            }}
+          >
+            {t("assignToMe")}
+          </button>
+        )}
       </div>
 
       <section aria-label={t("tasks")}>
@@ -411,6 +469,140 @@ export function DeskBanner() {
           ))}
         </div>
       </div>
+    </section>
+  );
+}
+
+/** "Your name" for this browser, so the team can filter to their own partners and assign quickly. */
+function MyName() {
+  const me = useDesk((s) => s.me);
+  const setMe = useDesk((s) => s.setMe);
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState(me);
+  const t = useT();
+  if (!edit)
+    return (
+      <button className="h-8 px-3 rounded-full border border-dashed border-rule text-sm text-ink-2 hover:text-ink hover:border-ink-2" onClick={() => setEdit(true)}>
+        <UserRound size={13} className="inline -mt-0.5 mr-1" aria-hidden="true" />
+        {me ? `${t("youAre")} ${me}` : t("setYourName")}
+      </button>
+    );
+  return (
+    <form
+      className="flex items-center gap-1.5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        setMe(v);
+        setEdit(false);
+      }}
+    >
+      <label className="sr-only" htmlFor="my-name">
+        {t("setYourName")}
+      </label>
+      <input id="my-name" autoFocus value={v} onChange={(e) => setV(e.target.value)} placeholder="Your name" className="h-8 w-36 px-2.5 rounded-ctl border border-rule bg-surface text-sm focus:outline-none focus:border-ink" />
+      <button className="btn-primary btn-sm">{t("save")}</button>
+    </form>
+  );
+}
+
+/** Late, due today and due this week, across every partner, with one-click done and a ready reminder for the partner. */
+function Reminders({ onOpen }: { onOpen: (key: string) => void }) {
+  const partners = useDesk((s) => s.partners);
+  const me = useDesk((s) => s.me);
+  const setTask = useDesk((s) => s.setTask);
+  const today = todayIST();
+  const [mineOnly, setMineOnly] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [nudge, setNudge] = useState<string | null>(null);
+  const t = useT();
+  const r = reminders(partners, today, mineOnly && me ? me : undefined);
+  const groups: [string, Reminder[], string][] = [
+    [t("overdue"), r.overdue, "text-[#A12020]"],
+    [t("dueToday"), r.today, "text-[#8A5D00]"],
+    [t("dueThisWeek"), r.week, "text-ink-2"],
+  ];
+  const total = r.overdue.length + r.today.length + r.week.length;
+  const digest = digestText(r, today);
+  return (
+    <section className="panel overflow-hidden" aria-labelledby="rem-h">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 border-b border-rule bg-[linear-gradient(90deg,rgba(198,40,40,0.06),transparent)]">
+        <BellRing size={16} className="text-postal" aria-hidden="true" />
+        <h3 id="rem-h" className="font-sans text-sm font-semibold tracking-normal">
+          {t("reminders")}
+        </h3>
+        <span className="text-xs text-ink-2 tabular">
+          {r.overdue.length} {t("overdue").toLowerCase()}, {r.today.length} {t("dueToday").toLowerCase()}, {r.week.length} {t("dueThisWeek").toLowerCase()}
+        </span>
+        <span className="ml-auto flex items-center gap-1">
+          {me && (
+            <label className="inline-flex items-center gap-1.5 text-xs text-ink-2 mr-2">
+              <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} className="accent-[var(--ink)]" /> {t("onlyMine")}
+            </label>
+          )}
+          <a className="btn-ghost btn-sm" href={mailtoHref(digest)} title={t("emailListHelp")}>
+            <Mail size={14} aria-hidden="true" /> {t("emailList")}
+          </a>
+        </span>
+      </div>
+      {total === 0 ? (
+        <p className="px-4 py-3 text-sm text-ink-2">{t("nothingDue")}</p>
+      ) : (
+        <div className="divide-y divide-rule">
+          {groups.map(([label, list, tone]) =>
+            list.length ? (
+              <div key={label} className="px-4 py-2.5">
+                <p className={`text-xs font-semibold mb-1.5 ${tone}`}>
+                  {label} <span className="tabular">({list.length})</span>
+                </p>
+                <ul className="space-y-1.5">
+                  {(showAll ? list : list.slice(0, 4)).map((x) => {
+                    const id = `${x.p.key}:${x.t.id}`;
+                    const lang = x.p.language ? LANG_OF[x.p.language] : "en";
+                    const msg = nudgeText(lang, x.p.name, x.t.label, fmtDate(x.t.due), x.days < 0);
+                    return (
+                      <li key={id} className="text-sm">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <button className="font-medium hover:underline" onClick={() => onOpen(x.p.key)}>
+                            {x.p.name}
+                          </button>
+                          <span className="text-xs text-ink-2 tabular">{x.p.code}</span>
+                          <span className="min-w-0">{x.t.label}</span>
+                          <span className={`text-xs tabular ${x.days < 0 ? "text-[#A12020] font-semibold" : "text-ink-2"}`}>
+                            {fmtDate(x.t.due)}
+                            {x.days < 0 ? `, ${-x.days} ${t("daysLate")}` : ""}
+                          </span>
+                          {x.p.assignee && <span className="text-xs text-ink-2">({x.p.assignee})</span>}
+                          <span className="ml-auto flex gap-1">
+                            {x.t.owner === "Partner" && (
+                              <button className="btn-ghost btn-sm h-7" onClick={() => setNudge(nudge === id ? null : id)} aria-expanded={nudge === id}>
+                                {t("remindPartner")}
+                              </button>
+                            )}
+                            <button className="btn-secondary btn-sm h-7" onClick={() => setTask(x.p.key, x.t.id, { status: "Done" })}>
+                              <Check size={13} aria-hidden="true" /> {t("markDone")}
+                            </button>
+                          </span>
+                        </div>
+                        {nudge === id && (
+                          <div className="mt-2 rounded-panel border border-rule bg-paper p-3 space-y-2 rise-in">
+                            <p className="text-sm whitespace-pre-wrap">{msg}</p>
+                            <SendButtons text={msg} email={{ lang, name: x.p.name, kind: "reminder", id: x.p.appId }} />
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null,
+          )}
+          {!showAll && groups.some(([, l]) => l.length > 4) && (
+            <button className="w-full px-4 py-2 text-sm text-ink-2 hover:text-ink" onClick={() => setShowAll(true)}>
+              {t("showAll")}
+            </button>
+          )}
+        </div>
+      )}
     </section>
   );
 }

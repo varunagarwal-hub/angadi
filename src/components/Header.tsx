@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Check, AlertTriangle, History, Settings, Download, FilePlus2, HelpCircle } from "lucide-react";
+import { Check, AlertTriangle, History, Settings, Download, FilePlus2, HelpCircle, BellRing } from "lucide-react";
+import { reminders, useDesk } from "../desk/desk";
+import { todayIST } from "../engine/dates";
 import { useStore } from "../state/store";
 import { useSync } from "../persist/sync";
 import { CloudOff, Cloud } from "lucide-react";
@@ -42,6 +44,7 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
           <LangSwitch />
         </span>
         <nav className="flex items-center gap-0.5" aria-label="Workspace">
+          <ReminderBell />
           <button className="btn-ghost px-2 sm:px-2.5" onClick={onHelp} aria-label="Guide: where things are and what decisions mean" title="Guide: where things are and what decisions mean">
             <HelpCircle size={17} aria-hidden="true" />
           </button>
@@ -180,4 +183,26 @@ function SaveChip() {
       </span>
     );
   return null;
+}
+
+function ReminderBell() {
+  const partners = useDesk((s) => s.partners);
+  const setCenterTab = useStore((s) => s.setCenterTab);
+  const t = useT();
+  if (!partners.length) return null;
+  const r = reminders(partners, todayIST());
+  const n = r.overdue.length + r.today.length;
+  return (
+    <button
+      className="btn-ghost px-2 sm:px-2.5 relative"
+      onClick={() => setCenterTab("onboarding")}
+      aria-label={`${t("remindersBell")}: ${r.overdue.length} ${t("overdue").toLowerCase()}, ${r.today.length} ${t("dueToday").toLowerCase()}`}
+      title={t("remindersBell")}
+    >
+      <BellRing size={17} aria-hidden="true" className={n ? "text-postal" : ""} />
+      {n > 0 && (
+        <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full bg-postal text-white text-[11px] tabular stamp-in">{n}</span>
+      )}
+    </button>
+  );
 }

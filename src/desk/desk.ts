@@ -48,6 +48,8 @@ export interface ConfirmedPartner {
   workspaceId: string | null;
   tasks: PartnerTask[];
   log: LogEntry[];
+  /** Who on the team looks after this partner. */
+  assignee?: string;
 }
 
 interface DeskState {
@@ -56,6 +58,10 @@ interface DeskState {
   /** True when the team's file already subtracts confirmed stores from its open slots. */
   slotsAlreadyCounted: boolean;
   updatedAt: string;
+  /** The name of the person using this browser, for "My partners". */
+  me: string;
+  setMe: (name: string) => void;
+  setAssignee: (key: string, name: string) => void;
   confirm: (p: Omit<ConfirmedPartner, "key" | "code" | "log" | "confirmedAt">, note?: string) => ConfirmedPartner;
   unconfirm: (key: string) => void;
   setTask: (key: string, taskId: string, patch: Partial<Pick<PartnerTask, "status" | "due" | "note">>) => void;
@@ -87,6 +93,17 @@ export const useDesk = create<DeskState>()(
       partners: [],
       slotsAlreadyCounted: false,
       updatedAt: now(),
+      me: "",
+      setMe: (name) => set({ me: name.trim().slice(0, 60) }),
+      setAssignee: (key, name) =>
+        set((s) => ({
+          updatedAt: now(),
+          partners: s.partners.map((p) => {
+            const n = name.trim().slice(0, 60);
+            if (p.key !== key || (p.assignee ?? "") === n) return p;
+            return { ...p, assignee: n || undefined, log: [...p.log, { at: now(), kind: "status", text: n ? `Assigned to ${n}` : "No one assigned" }] };
+          }),
+        })),
       confirm: (p, note) => {
         const entry: ConfirmedPartner = {
           ...p,
@@ -124,7 +141,7 @@ export const useDesk = create<DeskState>()(
     {
       name: "angadi-desk",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ deskId: s.deskId, partners: s.partners, slotsAlreadyCounted: s.slotsAlreadyCounted, updatedAt: s.updatedAt }),
+      partialize: (s) => ({ deskId: s.deskId, partners: s.partners, slotsAlreadyCounted: s.slotsAlreadyCounted, updatedAt: s.updatedAt, me: s.me }),
     },
   ),
 );
@@ -176,6 +193,38 @@ export function progress(p: ConfirmedPartner, today: string): Progress {
   const opened = p.tasks.find((t) => t.id === "open")?.status === "Done";
   const state: PartnerState = !open.length ? "Done" : opened ? "Open" : blocked.length ? "Blocked" : overdue.length ? "Overdue" : "Onboarding";
   return { done, total, pct: total ? Math.round((done / total) * 100) : 0, next, overdue, blocked, state, nextInDays: next ? daysBetween(today, next.due) : null };
+}
+
+// ---------- reminders ----------
+
+export interface Reminder {
+  p: ConfirmedPartner;
+  t: PartnerTask;
+  days: number; // days until due; negative = late
+}
+
+/** Open tasks that are late, due today, or due in the next 7 days, across every confirmed partner. */
+export function reminders(partners: ConfirmedPartner[], today: string, who?: string): { overdue: Reminder[]; today: Reminder[]; week: Reminder[] } {
+  const all: Reminder[] = [];
+  for (const p of partners) {
+    if (who && (p.assignee ?? "").toLowerCase() !== who.toLowerCase()) continue;
+    for (const t of p.tasks) if (t.status !== "Done") all.push({ p, t, days: daysBetween(today, t.due) });
+  }
+  all.sort((a, b) => a.days - b.days);
+  return { overdue: all.filter((r) => r.days < 0), today: all.filter((r) => r.days === 0), week: all.filter((r) => r.days > 0 && r.days <= 7) };
+}
+
+/** A plain-text reminder list for email. */
+export function digestText(r: ReturnType<typeof reminders>, today: string): { subject: string; body: string } {
+  const line = (x: Reminder) => `- ${x.p.name} (${x.p.code}, pin ${x.p.pin}): ${x.t.label}. ${x.t.owner}${x.p.assignee ? `, looked after by ${x.p.assignee}` : ""}. Due ${x.t.due}${x.days < 0 ? `, ${-x.days} day${x.days === -1 ? "" : "s"} late` : ""}.`;
+  const parts = [`Onboarding reminders for ${today}`];
+  const NL = String.fromCharCode(10);
+  if (r.overdue.length) parts.push(`Overdue (${r.overdue.length})${NL}${r.overdue.map(line).join(NL)}`);
+  if (r.today.length) parts.push(`Due today (${r.today.length})${NL}${r.today.map(line).join(NL)}`);
+  if (r.week.length) parts.push(`Due in the next 7 days (${r.week.length})${NL}${r.week.map(line).join(NL)}`);
+  if (parts.length === 1) parts.push("Nothing is late or due this week.");
+  parts.push("Sent from Namma Angadi, franchise expansion desk.");
+  return { subject: `Onboarding reminders: ${r.overdue.length} overdue, ${r.today.length} due today`, body: parts.join(NL + NL) };
 }
 
 // ---------- carrying confirmed stores into later uploads ----------
