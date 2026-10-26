@@ -320,8 +320,8 @@ An **expansion desk drawn from survey maps and the Indian postal system.** The m
 Status chips: 10 % tint background + full-colour icon + dark text. Check contrast ≥ 4.5:1.
 
 ### 10.3 Type
-- Display: **Archivo**, semi-expanded (width 112%), 600–800, for page titles, decision headlines and the PIN box digits (tabular figures). (Changed on 27 Oct, see DECISIONS_LOG.)
-- UI and body: **IBM Plex Sans** 400/500/600, with IBM Plex Sans Devanagari for Hindi and Noto Sans Kannada for Kannada.
+- Display: **Fraunces** (soft modern serif, SOFT 50) 600–700 for page titles and decision headlines. PIN box digits use the body font with tabular figures. (Changed on 27 Oct, see DECISIONS_LOG.)
+- UI and body: **Onest** 400/500/600, with IBM Plex Sans Devanagari for Hindi and Noto Sans Kannada for Kannada.
 - Scripts: **Noto Sans Kannada** and **Noto Sans Devanagari** for messages and training plans.
 - Scale: 12 / 14 / 16 / 20 / 28 / 40. Body 15–16 px, line-height 1.5, line length < 75 characters in the dossier.
 - Do not: put labels in ALL CAPS, add eyebrow labels above headings, accent one word of a headline in a different colour, join metadata with middle dots, or use monospace for labels.
