@@ -78,6 +78,11 @@ interface State {
   uploadedAt: number | null;
   /** Identifies this upload on the desk, so its own confirmed partners aren't treated as earlier stores. */
   uploadId: string | null;
+  /** Partner link token per application, so the shared checklist stays in sync. */
+  partnerLinks: Record<string, string>;
+  setPartnerLink: (appId: string, token: string) => void;
+  /** Set the readiness ticks for one application (used when the partner's ticks arrive). */
+  setReadiness: (appId: string, ticks: Record<string, boolean>) => void;
   /** Rows of this file that are partners confirmed earlier (not decided again). */
   carriedOut: { appId: string; name: string; code: string; at: string }[];
 
@@ -184,6 +189,14 @@ export const useStore = create<State>()(
       uploadedAt: null,
       uploadId: null,
       carriedOut: [],
+      partnerLinks: {},
+      setPartnerLink: (appId, token) => {
+        set((s) => ({ partnerLinks: { ...s.partnerLinks, [appId]: token } }));
+        const s = get();
+        const p = useDesk.getState().partners.find((x) => x.appId === appId && (x.uploadId === s.uploadId || (!!s.workspaceId && x.workspaceId === s.workspaceId)));
+        if (p) useDesk.getState().setPartnerToken(p.key, token);
+      },
+      setReadiness: (appId, ticks) => set((s) => ({ readiness: { ...s.readiness, [appId]: ticks } })),
 
       loadFile: async (buf, name) => {
         try {
@@ -230,6 +243,7 @@ export const useStore = create<State>()(
             uploadedAt: Date.now(),
             uploadId,
             carriedOut: carriedOutNow,
+            partnerLinks: {},
           });
         } catch (e) {
           if (e instanceof ParseError) {
@@ -409,6 +423,7 @@ export const useStore = create<State>()(
           workspaceId: s.workspaceId,
           tasks: buildTasks(d2),
           planMonthlyLakh: d2.payback?.monthlyRevenueLakh ?? null,
+          partnerToken: s.partnerLinks[appId],
         });
       },
 
@@ -508,6 +523,7 @@ export const useStore = create<State>()(
         workspaceId: s.workspaceId,
         uploadId: s.uploadId,
         carriedOut: s.carriedOut,
+        partnerLinks: s.partnerLinks,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;

@@ -23,7 +23,7 @@
     @apply bg-paper text-ink font-sans text-body antialiased;
     font-feature-settings: "ss01";
   }
-  h1, h2, h3 { @apply font-display; letter-spacing: -0.02em; }
+  h1, h2, h3 { @apply font-display; letter-spacing: -0.015em; font-stretch: 112%; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
   ::selection { background: #1b2a4a22; }
 }
@@ -38,6 +38,7 @@
   .btn-sm { @apply h-8 px-3 text-xs; }
   .hairline { @apply border-rule; }
   .tabular { font-variant-numeric: tabular-nums; }
+  .font-display { font-stretch: 112%; }
   .panel { @apply bg-surface border border-rule rounded-panel; }
 }
 
@@ -61,7 +62,7 @@ details > summary::-webkit-details-marker { display: none; }
   0% { transform: translateY(-14px); opacity: 0; }
   100% { transform: translateY(0); opacity: 1; }
 }
-.leaflet-container { font-family: "Figtree", system-ui, sans-serif; }
+.leaflet-container { font-family: "IBM Plex Sans", system-ui, sans-serif; }
 .leaflet-popup-content-wrapper { border-radius: 10px; box-shadow: 0 8px 30px rgba(27, 42, 74, 0.14); }
 .leaflet-popup-content { margin: 12px 14px; }
 .leaflet-control-attribution { font-size: 10px; }
@@ -251,9 +252,12 @@ details > summary::-webkit-details-marker { display: none; }
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.92);
   color: #1b2a4a;
-  font: 600 11px/1.2 "Figtree", system-ui, sans-serif;
+  font: 600 11px/1.2 "IBM Plex Sans", system-ui, sans-serif;
   box-shadow: 0 1px 4px rgba(27, 42, 74, 0.2);
   white-space: nowrap;
   pointer-events: none;
 }
 .theme-dark .ter-label span { background: rgba(17, 26, 43, 0.92); color: #e8edf5; }
+
+/* Dark mode, Streets style: the detailed street map turned dark, so it stays different from the Simple style. */
+.map-darken { filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.6); }

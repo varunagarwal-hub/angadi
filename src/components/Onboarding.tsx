@@ -11,6 +11,7 @@ import type { Status } from "../engine/types";
 import { mailtoHref, nudgeText } from "../i18n/email";
 import { LANG_OF } from "../i18n/templates";
 import { SendButtons } from "./SendButtons";
+import { SharedChecklist } from "./SharedChecklist";
 
 const STATE_TONE: Record<PartnerState, { text: string; bg: string; icon: typeof Check }> = {
   Onboarding: { text: "text-ink", bg: "bg-[#1B2A4A0D]", icon: Loader },
@@ -273,6 +274,13 @@ export function PartnerTracker({ p }: { p: ConfirmedPartner }) {
         <DocsSection p={p} />
         <HealthSection p={p} />
       </div>
+
+      <section className="rounded-panel border border-rule bg-surface p-3.5" aria-labelledby={`chk-${p.key}`}>
+        <h3 id={`chk-${p.key}`} className="font-sans text-sm font-semibold tracking-normal mb-2">
+          Pre-opening checklist, shared with the partner
+        </h3>
+        <SharedChecklist token={p.partnerToken} who="team" />
+      </section>
 
       <section aria-label={t("tasks")}>
         <h3 className="font-sans text-sm font-semibold tracking-normal mb-2 flex items-center gap-2">

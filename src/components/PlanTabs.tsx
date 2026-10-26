@@ -218,9 +218,11 @@ function SharePartner({ d }: { d: Decision }) {
   const result = useStore((s) => s.result)!;
   const config = useStore((s) => s.config);
   const workspaceId = useStore((s) => s.workspaceId);
+  const saved = useStore((s) => s.partnerLinks[d.appId]);
+  const setPartnerLink = useStore((s) => s.setPartnerLink);
   const [state, setState] = useState<{ link?: string; error?: string; busy?: boolean }>({});
   const t = useT();
-  useEffect(() => setState({}), [d.appId, d.status]);
+  useEffect(() => setState(saved ? { link: `${location.origin}/p/${saved}` } : {}), [d.appId, d.status, saved]);
   async function create() {
     if (!workspaceId) return setState({ error: "Partner links need saving to be on. Wait for “Saved” in the header and try again." });
     setState({ busy: true });
@@ -228,7 +230,10 @@ function SharePartner({ d }: { d: Decision }) {
       const view = buildPartnerView(d, result, config);
       const r = await fetch("/api/partner", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ workspaceId, appId: d.appId, view }) });
       const j = await r.json().catch(() => null);
-      if (r.status === 201 && j?.token) setState({ link: `${location.origin}/p/${j.token}` });
+      if (r.status === 201 && j?.token) {
+        setPartnerLink(d.appId, j.token);
+        setState({ link: `${location.origin}/p/${j.token}` });
+      }
       else setState({ error: j?.error ?? "We couldn't create the link right now. Try again in a moment." });
     } catch {
       setState({ error: "We couldn't create the link right now. Try again in a moment." });
@@ -248,7 +253,7 @@ function SharePartner({ d }: { d: Decision }) {
           <a href={state.link} target="_blank" rel="noopener noreferrer" className="block text-sm underline break-all">
             {state.link}
           </a>
-          <SendButtons text={text} copyLabel="Copy link and message" waLabel="Send with message" email={{ lang: LANG_OF[result.applications[d.appId].language], name: result.applications[d.appId].name, kind: "link", id: d.appId }} />
+          <SendButtons text={text} copyLabel="Copy link and message" email={{ lang: LANG_OF[result.applications[d.appId].language], name: result.applications[d.appId].name, kind: "link", id: d.appId }} />
         </div>
       )}
       {state.error && <p className="text-sm text-declined mt-2">{state.error}</p>}
@@ -276,7 +281,7 @@ export function MessageTab({ d }: { d: Decision }) {
       <div className={`rounded-panel bg-[#E7F3EC] border border-[#CFE5D8] p-4 text-[15px] leading-relaxed whitespace-pre-wrap ${LANG_FONT[lang]}`} lang={lang}>
         {text}
       </div>
-      <SendButtons text={text} size="md" waLabel="Open in WhatsApp" email={{ lang, name: a.name, kind: d.status, id: d.appId }} />
+      <SendButtons text={text} size="md" email={{ lang, name: a.name, kind: d.status, id: d.appId }} />
       <p className="text-xs text-ink-2">{t("messageNote")}</p>
     </div>
   );

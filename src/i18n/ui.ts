@@ -42,18 +42,66 @@ const S = <K extends string>(o: Record<K, T3>) => o;
 export const UI = S({
   // Brand and landing
   tagline: { en: "Franchise expansion desk", hi: "फ्रैंचाइज़ी विस्तार डेस्क", kn: "ಫ್ರಾಂಚೈಸಿ ವಿಸ್ತರಣಾ ಡೆಸ್ಕ್" },
-  pill: { en: "Rules decide. AI assists. Managers confirm.", hi: "नियम तय करते हैं। AI मदद करता है। मैनेजर पक्का करते हैं।", kn: "ನಿಯಮಗಳು ನಿರ್ಧರಿಸುತ್ತವೆ. AI ಸಹಾಯ ಮಾಡುತ್ತದೆ. ವ್ಯವಸ್ಥಾಪಕರು ದೃಢಪಡಿಸುತ್ತಾರೆ." },
-  heroA: { en: "Turn franchise applications into", hi: "फ्रैंचाइज़ी आवेदनों को", kn: "ಫ್ರಾಂಚೈಸಿ ಅರ್ಜಿಗಳನ್ನು" },
-  heroB: { en: "decided, ready-to-open stores.", hi: "तय, खुलने को तैयार स्टोर में बदलें।", kn: "ನಿರ್ಧಾರಗೊಂಡ, ತೆರೆಯಲು ಸಿದ್ಧ ಅಂಗಡಿಗಳಾಗಿ ಬದಲಿಸಿ." },
-  bentoTitle: { en: "From a spreadsheet to opening day", hi: "स्प्रेडशीट से उद्घाटन के दिन तक", kn: "ಸ್ಪ್ರೆಡ್‌ಶೀಟ್‌ನಿಂದ ಉದ್ಘಾಟನಾ ದಿನದವರೆಗೆ" },
-  b1: { en: "Reads the file you already use", hi: "वही फ़ाइल पढ़ता है जो आप इस्तेमाल करते हैं", kn: "ನೀವು ಬಳಸುವ ಫೈಲ್ ಅನ್ನೇ ಓದುತ್ತದೆ" },
-  b1Body: { en: "Messy amounts, cities and dates are cleaned, and every gap is named.", hi: "गड़बड़ रकम, शहर और तारीख़ें ठीक होती हैं, और हर कमी का नाम बताया जाता है।", kn: "ಗೊಂದಲದ ಮೊತ್ತ, ನಗರ, ದಿನಾಂಕಗಳನ್ನು ಸರಿಪಡಿಸಿ, ಪ್ರತಿ ಕೊರತೆಯನ್ನು ಹೆಸರಿಸಲಾಗುತ್ತದೆ." },
-  b2: { en: "Rules decide in under a second", hi: "नियम एक सेकंड से कम में तय करते हैं", kn: "ನಿಯಮಗಳು ಒಂದು ಸೆಕೆಂಡಿನೊಳಗೆ ನಿರ್ಧರಿಸುತ್ತವೆ" },
-  b2Body: { en: "Same file, same answer. Every point has a reason you can read.", hi: "एक ही फ़ाइल, एक ही नतीजा। हर अंक का कारण पढ़ा जा सकता है।", kn: "ಒಂದೇ ಫೈಲ್, ಒಂದೇ ಉತ್ತರ. ಪ್ರತಿ ಅಂಕಕ್ಕೂ ಓದಬಹುದಾದ ಕಾರಣವಿದೆ." },
-  b3: { en: "One store per pin, on the map", hi: "हर पिन में एक स्टोर, नक्शे पर", kn: "ಪ್ರತಿ ಪಿನ್‌ಗೆ ಒಂದು ಅಂಗಡಿ, ನಕ್ಷೆಯಲ್ಲಿ" },
-  b3Body: { en: "Slots, existing stores and confirmed partners are respected in every upload.", hi: "हर अपलोड में स्लॉट, मौजूदा स्टोर और पक्के पार्टनर का ध्यान रखा जाता है।", kn: "ಪ್ರತಿ ಅಪ್‌ಲೋಡ್‌ನಲ್ಲೂ ಸ್ಥಾನಗಳು, ಈಗಿರುವ ಅಂಗಡಿಗಳು ಮತ್ತು ದೃಢೀಕರಿಸಿದ ಪಾಲುದಾರರನ್ನು ಗೌರವಿಸಲಾಗುತ್ತದೆ." },
-  b4: { en: "Onboarding tracked to opening day", hi: "उद्घाटन तक ऑनबोर्डिंग ट्रैक", kn: "ಉದ್ಘಾಟನೆಯವರೆಗೆ ಆನ್‌ಬೋರ್ಡಿಂಗ್ ಟ್ರ್ಯಾಕ್" },
-  b4Body: { en: "Confirm a partner and every task, due date and action is kept.", hi: "पार्टनर पक्का करें, और हर काम, तारीख़ और कार्रवाई दर्ज रहती है।", kn: "ಪಾಲುದಾರರನ್ನು ದೃಢೀಕರಿಸಿ, ಪ್ರತಿ ಕೆಲಸ, ದಿನಾಂಕ ಮತ್ತು ಕ್ರಮ ದಾಖಲಾಗುತ್ತದೆ." },
+  pill: {
+    en: "For the Karnataka expansion team",
+    hi: "कर्नाटक विस्तार टीम के लिए",
+    kn: "ಕರ್ನಾಟಕ ವಿಸ್ತರಣಾ ತಂಡಕ್ಕಾಗಿ",
+  },
+  heroA: {
+    en: "One pin code, one store.",
+    hi: "एक पिन कोड, एक स्टोर।",
+    kn: "ಒಂದು ಪಿನ್ ಕೋಡ್, ಒಂದು ಅಂಗಡಿ.",
+  },
+  heroB: {
+    en: "Every applicant decided before lunch.",
+    hi: "हर आवेदक का फ़ैसला दोपहर से पहले।",
+    kn: "ಪ್ರತಿ ಅರ್ಜಿದಾರರ ನಿರ್ಧಾರ ಮಧ್ಯಾಹ್ನದೊಳಗೆ.",
+  },
+  bentoTitle: {
+    en: "What happens to the sheet",
+    hi: "शीट के साथ क्या होता है",
+    kn: "ಶೀಟ್‌ಗೆ ಏನಾಗುತ್ತದೆ",
+  },
+  b1: {
+    en: "Read the way it was filled in",
+    hi: "जैसे भरी गई, वैसे पढ़ी गई",
+    kn: "ತುಂಬಿದಂತೆಯೇ ಓದಲಾಗುತ್ತದೆ",
+  },
+  b1Body: {
+    en: "₹8,00,000, 10L and \"twelve lakh\" all become numbers. Blank cells and contradictions are named, never guessed.",
+    hi: "₹8,00,000, 10L और \"बारह लाख\" सब संख्या बन जाते हैं। ख़ाली खाने और विरोधाभास बताए जाते हैं, अंदाज़ा नहीं लगाया जाता।",
+    kn: "₹8,00,000, 10L ಮತ್ತು \"ಹನ್ನೆರಡು ಲಕ್ಷ\" ಎಲ್ಲವೂ ಸಂಖ್ಯೆಗಳಾಗುತ್ತವೆ. ಖಾಲಿ ಕೋಶಗಳು ಮತ್ತು ವಿರೋಧಾಭಾಸಗಳನ್ನು ಹೆಸರಿಸಲಾಗುತ್ತದೆ, ಊಹಿಸುವುದಿಲ್ಲ.",
+  },
+  b2: {
+    en: "Same sheet, same decision",
+    hi: "वही शीट, वही फ़ैसला",
+    kn: "ಅದೇ ಶೀಟ್, ಅದೇ ನಿರ್ಧಾರ",
+  },
+  b2Body: {
+    en: "Written rules decide, not a model. Every point on the score has a line saying where it came from.",
+    hi: "लिखे हुए नियम तय करते हैं, कोई मॉडल नहीं। स्कोर के हर अंक के साथ लिखा है कि वह कहाँ से आया।",
+    kn: "ಬರೆದ ನಿಯಮಗಳು ನಿರ್ಧರಿಸುತ್ತವೆ, ಮಾದರಿಯಲ್ಲ. ಅಂಕದ ಪ್ರತಿ ಪಾಯಿಂಟ್ ಎಲ್ಲಿಂದ ಬಂತು ಎಂದು ಬರೆದಿದೆ.",
+  },
+  b3: {
+    en: "No pin is ever given twice",
+    hi: "कोई पिन दो बार नहीं दिया जाता",
+    kn: "ಯಾವ ಪಿನ್ ಕೂಡ ಎರಡು ಬಾರಿ ಕೊಡುವುದಿಲ್ಲ",
+  },
+  b3Body: {
+    en: "Existing stores, open slots and partners confirmed last week are all respected, upload after upload.",
+    hi: "मौजूदा स्टोर, खुले स्लॉट और पिछले हफ़्ते पक्के हुए पार्टनर, हर अपलोड में सबका ध्यान रहता है।",
+    kn: "ಈಗಿರುವ ಅಂಗಡಿಗಳು, ಖಾಲಿ ಸ್ಥಾನಗಳು ಮತ್ತು ಕಳೆದ ವಾರ ದೃಢೀಕರಿಸಿದ ಪಾಲುದಾರರು, ಪ್ರತಿ ಅಪ್‌ಲೋಡ್‌ನಲ್ಲೂ ಗೌರವಿಸಲ್ಪಡುತ್ತಾರೆ.",
+  },
+  b4: {
+    en: "Followed until the shutter goes up",
+    hi: "शटर उठने तक साथ",
+    kn: "ಶಟರ್ ಏರುವವರೆಗೂ ಜೊತೆ",
+  },
+  b4Body: {
+    en: "Confirm a partner and the desk tracks KYC, fit-out, training and opening day, with the partner ticking their own checklist.",
+    hi: "पार्टनर पक्का करें, और डेस्क KYC, फिट-आउट, प्रशिक्षण और उद्घाटन का दिन ट्रैक करता है; पार्टनर अपनी चेकलिस्ट खुद टिक करते हैं।",
+    kn: "ಪಾಲುದಾರರನ್ನು ದೃಢೀಕರಿಸಿ, ಡೆಸ್ಕ್ KYC, ಒಳಾಂಗಣ ಕೆಲಸ, ತರಬೇತಿ ಮತ್ತು ಉದ್ಘಾಟನಾ ದಿನವನ್ನು ಟ್ರ್ಯಾಕ್ ಮಾಡುತ್ತದೆ; ಪಾಲುದಾರರು ತಮ್ಮ ಪಟ್ಟಿಯನ್ನು ತಾವೇ ಗುರುತಿಸುತ್ತಾರೆ.",
+  },
   deskPill: { en: "partners in onboarding", hi: "पार्टनर ऑनबोर्डिंग में", kn: "ಪಾಲುದಾರರು ಆನ್‌ಬೋರ್ಡಿಂಗ್‌ನಲ್ಲಿ" },
   overdueShort: { en: "overdue", hi: "देर से", kn: "ತಡವಾಗಿದೆ" },
   heroTitle: {
@@ -62,9 +110,9 @@ export const UI = S({
     kn: "ಫ್ರಾಂಚೈಸಿ ಅರ್ಜಿಗಳನ್ನು ನಿರ್ಧಾರಗೊಂಡ, ತೆರೆಯಲು ಸಿದ್ಧ ಅಂಗಡಿಗಳಾಗಿ ಬದಲಿಸಿ.",
   },
   heroBody: {
-    en: "Every application checked, every store placed pin by pin, and every decision explained, so your expansion team can act the same day.",
-    hi: "हर आवेदन की जाँच, हर स्टोर पिन कोड के हिसाब से, और हर निर्णय का कारण, ताकि आपकी टीम उसी दिन काम कर सके।",
-    kn: "ಪ್ರತಿ ಅರ್ಜಿಯ ಪರಿಶೀಲನೆ, ಪಿನ್ ಕೋಡ್ ಪ್ರಕಾರ ಪ್ರತಿ ಅಂಗಡಿ, ಮತ್ತು ಪ್ರತಿ ನಿರ್ಧಾರಕ್ಕೆ ಕಾರಣ, ನಿಮ್ಮ ತಂಡ ಅದೇ ದಿನ ಕೆಲಸ ಮಾಡಲು.",
+    en: "Drop in this week's applications sheet as it is. The desk checks each applicant against the brand's rules, places stores across Bengaluru, Mysuru, Mangaluru and beyond, and writes down why. Your afternoon goes to calling partners, not reading rows.",
+    hi: "इस हफ़्ते की आवेदन शीट जैसी है वैसी डालें। डेस्क हर आवेदक को ब्रांड के नियमों पर जाँचता है, बेंगलुरु, मैसूरु, मंगलुरु और आगे स्टोर तय करता है, और हर फ़ैसले का कारण लिखता है। दोपहर पार्टनरों से बात करने में जाए, पंक्तियाँ पढ़ने में नहीं।",
+    kn: "ಈ ವಾರದ ಅರ್ಜಿ ಶೀಟ್ ಅನ್ನು ಇದ್ದಂತೆಯೇ ಹಾಕಿ. ಡೆಸ್ಕ್ ಪ್ರತಿ ಅರ್ಜಿದಾರರನ್ನು ಬ್ರ್ಯಾಂಡ್ ನಿಯಮಗಳ ಮೇಲೆ ಪರಿಶೀಲಿಸಿ, ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಗಳೂರು ಮತ್ತು ಇತರೆಡೆ ಅಂಗಡಿಗಳನ್ನು ಇರಿಸಿ, ಕಾರಣವನ್ನು ಬರೆಯುತ್ತದೆ. ಮಧ್ಯಾಹ್ನ ಪಾಲುದಾರರಿಗೆ ಕರೆ ಮಾಡಲು, ಸಾಲುಗಳನ್ನು ಓದಲು ಅಲ್ಲ.",
   },
   step1: { en: "Upload", hi: "अपलोड करें", kn: "ಅಪ್‌ಲೋಡ್ ಮಾಡಿ" },
   step1Body: {
@@ -94,7 +142,11 @@ export const UI = S({
     hi: "आपकी फ़ाइल आपके ब्राउज़र में ही प्रोसेस होती है। एक निजी कॉपी सेव होती है ताकि आप उसे उसके लिंक से फिर खोल सकें। सिर्फ़ लिखित जवाब AI सहायक को भेजे जाते हैं।",
     kn: "ನಿಮ್ಮ ಫೈಲ್ ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಪ್ರಕ್ರಿಯೆಗೊಳ್ಳುತ್ತದೆ. ಅದರ ಲಿಂಕ್‌ನಿಂದ ಮತ್ತೆ ತೆರೆಯಲು ಖಾಸಗಿ ಪ್ರತಿ ಉಳಿಯುತ್ತದೆ. ಬರೆದ ಉತ್ತರಗಳನ್ನು ಮಾತ್ರ AI ಸಹಾಯಕನಿಗೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ.",
   },
-  rulesTitle: { en: "Rules we never break", hi: "नियम जो कभी नहीं टूटते", kn: "ಎಂದಿಗೂ ಮುರಿಯದ ನಿಯಮಗಳು" },
+  rulesTitle: {
+    en: "Three rules the desk never bends",
+    hi: "तीन नियम जिन्हें डेस्क कभी नहीं मोड़ता",
+    kn: "ಡೆಸ್ಕ್ ಎಂದಿಗೂ ಬಗ್ಗಿಸದ ಮೂರು ನಿಯಮಗಳು",
+  },
   rule1: { en: "One store per pin code", hi: "एक पिन कोड में एक ही स्टोर", kn: "ಒಂದು ಪಿನ್ ಕೋಡ್‌ಗೆ ಒಂದೇ ಅಂಗಡಿ" },
   rule1Body: { en: "Two new stores never share a pin.", hi: "दो नए स्टोर कभी एक पिन में नहीं।", kn: "ಎರಡು ಹೊಸ ಅಂಗಡಿಗಳು ಒಂದೇ ಪಿನ್‌ನಲ್ಲಿ ಎಂದಿಗೂ ಇಲ್ಲ." },
   rule2: { en: "No store on an existing store's pin", hi: "मौजूदा स्टोर के पिन पर कोई नया स्टोर नहीं", kn: "ಈಗಿರುವ ಅಂಗಡಿಯ ಪಿನ್‌ನಲ್ಲಿ ಹೊಸ ಅಂಗಡಿ ಇಲ್ಲ" },
@@ -102,13 +154,25 @@ export const UI = S({
   rule3: { en: "Never more stores than open slots", hi: "खुले स्लॉट से ज़्यादा स्टोर कभी नहीं", kn: "ಖಾಲಿ ಸ್ಥಾನಗಳಿಗಿಂತ ಹೆಚ್ಚು ಅಂಗಡಿಗಳು ಎಂದಿಗೂ ಇಲ್ಲ" },
   rule3Body: { en: "Each territory's slot count is a hard cap.", hi: "हर क्षेत्र की स्लॉट संख्या पक्की सीमा है।", kn: "ಪ್ರತಿ ಪ್ರದೇಶದ ಸ್ಥಾನಗಳ ಸಂಖ್ಯೆ ಕಟ್ಟುನಿಟ್ಟಿನ ಮಿತಿ." },
   rulesNote: {
-    en: "Decisions come from fixed rules, so the same file always gives the same answer. AI only helps read free text and write messages, and the app works fully without it.",
-    hi: "निर्णय तय नियमों से होते हैं, इसलिए एक ही फ़ाइल हमेशा एक ही नतीजा देती है। AI सिर्फ़ लिखा हुआ पढ़ने और संदेश लिखने में मदद करता है, और ऐप उसके बिना भी पूरी तरह चलता है।",
-    kn: "ನಿರ್ಧಾರಗಳು ನಿಗದಿತ ನಿಯಮಗಳಿಂದ ಬರುತ್ತವೆ, ಹಾಗಾಗಿ ಒಂದೇ ಫೈಲ್ ಯಾವಾಗಲೂ ಒಂದೇ ಉತ್ತರ ಕೊಡುತ್ತದೆ. AI ಬರಹ ಓದಲು ಮತ್ತು ಸಂದೇಶ ಬರೆಯಲು ಮಾತ್ರ ಸಹಾಯ ಮಾಡುತ್ತದೆ; ಅದಿಲ್ಲದೆಯೂ ಆ್ಯಪ್ ಸಂಪೂರ್ಣ ಕೆಲಸ ಮಾಡುತ್ತದೆ.",
+    en: "Decisions come from written rules, so the same sheet always gives the same answer. AI only reads free-text notes and drafts messages. Switch it off and the desk still decides everything.",
+    hi: "फ़ैसले लिखे हुए नियमों से होते हैं, इसलिए एक ही शीट हमेशा एक ही नतीजा देती है। AI सिर्फ़ लिखे नोट पढ़ता है और संदेश का मसौदा बनाता है। उसे बंद कर दें, तब भी डेस्क सब तय करता है।",
+    kn: "ನಿರ್ಧಾರಗಳು ಬರೆದ ನಿಯಮಗಳಿಂದ ಬರುತ್ತವೆ, ಹಾಗಾಗಿ ಒಂದೇ ಶೀಟ್ ಯಾವಾಗಲೂ ಒಂದೇ ಉತ್ತರ ಕೊಡುತ್ತದೆ. AI ಬರಹದ ಟಿಪ್ಪಣಿಗಳನ್ನು ಓದಿ ಸಂದೇಶಗಳ ಕರಡು ಮಾಡುತ್ತದೆ ಮಾತ್ರ. ಅದನ್ನು ಆಫ್ ಮಾಡಿದರೂ ಡೆಸ್ಕ್ ಎಲ್ಲವನ್ನೂ ನಿರ್ಧರಿಸುತ್ತದೆ.",
   },
-  statDecided: { en: "applications decided per second", hi: "आवेदन प्रति सेकंड तय", kn: "ಅರ್ಜಿಗಳು ಪ್ರತಿ ಸೆಕೆಂಡಿಗೆ ನಿರ್ಧಾರ" },
-  statRules: { en: "pin-rule breaks, ever", hi: "पिन-नियम कभी नहीं टूटा", kn: "ಪಿನ್ ನಿಯಮ ಮುರಿದದ್ದು, ಎಂದಿಗೂ" },
-  statLangs: { en: "languages for partners", hi: "पार्टनर के लिए भाषाएँ", kn: "ಪಾಲುದಾರರಿಗೆ ಭಾಷೆಗಳು" },
+  statDecided: {
+    en: "applications decided in under a second",
+    hi: "आवेदन एक सेकंड से कम में तय",
+    kn: "ಅರ್ಜಿಗಳು ಒಂದು ಸೆಕೆಂಡಿನೊಳಗೆ ನಿರ್ಧಾರ",
+  },
+  statRules: {
+    en: "pins ever given to two stores",
+    hi: "पिन जो कभी दो स्टोर को दिए गए",
+    kn: "ಎರಡು ಅಂಗಡಿಗಳಿಗೆ ಕೊಟ್ಟ ಪಿನ್‌ಗಳು",
+  },
+  statLangs: {
+    en: "languages partners hear from us in",
+    hi: "भाषाएँ जिनमें पार्टनर से बात होती है",
+    kn: "ಪಾಲುದಾರರೊಂದಿಗೆ ಮಾತನಾಡುವ ಭಾಷೆಗಳು",
+  },
   flowExcel: { en: "Excel", hi: "Excel", kn: "Excel" },
   flowRules: { en: "Rules engine", hi: "नियम इंजन", kn: "ನಿಯಮ ಎಂಜಿನ್" },
   flowStores: { en: "Ready-to-open stores", hi: "खुलने को तैयार स्टोर", kn: "ತೆರೆಯಲು ಸಿದ್ಧ ಅಂಗಡಿಗಳು" },
@@ -194,7 +258,7 @@ export const UI = S({
   creating: { en: "Creating…", hi: "बन रहा है…", kn: "ರಚಿಸಲಾಗುತ್ತಿದೆ…" },
   preferredLang: { en: "Preferred language", hi: "पसंदीदा भाषा", kn: "ಆದ್ಯತೆಯ ಭಾಷೆ" },
   messageNote: {
-    en: "Written from fixed templates, so it always matches the decision. Email opens your mail app with a formal version (subject, greeting and signature). Nothing is sent until you choose to.",
+    en: "Written from fixed templates, so it always matches the decision. Send email uses a formal version (subject, greeting and signature). Nothing goes out until you press send.",
     hi: "तय टेम्पलेट से लिखा गया, इसलिए हमेशा निर्णय से मेल खाता है। ईमेल आपके मेल ऐप में औपचारिक रूप (विषय, अभिवादन और हस्ताक्षर) के साथ खुलता है। आप भेजें तभी कुछ जाता है।",
     kn: "ನಿಗದಿತ ಮಾದರಿಗಳಿಂದ ಬರೆಯಲಾಗಿದೆ, ಹಾಗಾಗಿ ಯಾವಾಗಲೂ ನಿರ್ಧಾರಕ್ಕೆ ಹೊಂದುತ್ತದೆ. ಇಮೇಲ್ ನಿಮ್ಮ ಮೇಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಔಪಚಾರಿಕ ರೂಪದಲ್ಲಿ (ವಿಷಯ, ಶುಭಾಶಯ ಮತ್ತು ಸಹಿ) ತೆರೆಯುತ್ತದೆ. ನೀವು ಕಳುಹಿಸುವವರೆಗೆ ಏನೂ ಹೋಗುವುದಿಲ್ಲ.",
   },
@@ -271,8 +335,8 @@ export const UI = S({
   // Messages
   copy: { en: "Copy", hi: "कॉपी करें", kn: "ನಕಲಿಸಿ" },
   copied: { en: "Copied", hi: "कॉपी हो गया", kn: "ನಕಲಿಸಲಾಗಿದೆ" },
-  whatsapp: { en: "WhatsApp", hi: "WhatsApp", kn: "WhatsApp" },
-  email: { en: "Email", hi: "ईमेल", kn: "ಇಮೇಲ್" },
+  whatsapp: { en: "Send on WhatsApp", hi: "WhatsApp पर भेजें", kn: "WhatsApp ನಲ್ಲಿ ಕಳುಹಿಸಿ" },
+  email: { en: "Send email", hi: "ईमेल भेजें", kn: "ಇಮೇಲ್ ಕಳುಹಿಸಿ" },
 });
 
 export type UiKey = keyof typeof UI;

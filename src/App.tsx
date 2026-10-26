@@ -9,7 +9,9 @@ import { CommandBar } from "./components/CommandBar";
 import { Settings } from "./components/Settings";
 import { HealthPanel } from "./components/HealthPanel";
 import { DeskBanner } from "./components/Onboarding";
-import { startDeskSync } from "./desk/desk";
+import { startDeskSync, useDesk } from "./desk/desk";
+import { onChecksChanged, pollChecks } from "./partner/checks";
+import { READINESS } from "./i18n/templates";
 import { ActionsTab } from "./components/ActionsTab";
 import { PipelineTab } from "./components/PipelineTab";
 import { PartnerView } from "./pages/PartnerView";
@@ -48,6 +50,28 @@ function DeskApp() {
   const reset = useStore((s) => s.reset);
   const result = useStore((s) => s.result);
   const [busy, setBusy] = useState(false);
+
+  // Keep partner-link checklists in sync both ways: the partner's ticks update this workspace and the desk log.
+  useEffect(() => {
+    const off = onChecksChanged((token, before, after) => {
+      const s = useStore.getState();
+      const appId = Object.keys(s.partnerLinks).find((id) => s.partnerLinks[id] === token);
+      if (appId) s.setReadiness(appId, Object.fromEntries(Object.entries(after).map(([k, v]) => [k, v.done])));
+      if (!before) return; // first load: nothing new to log
+      const p = useDesk.getState().partners.find((x) => x.partnerToken === token);
+      if (!p) return;
+      for (const [k, v] of Object.entries(after)) {
+        if (v.by !== "partner" || before[k]?.at === v.at) continue;
+        const label = READINESS.find((r) => r.key === k)?.text.en ?? k;
+        useDesk.getState().addLog(p.key, `The partner ${v.done ? "ticked" : "unticked"} "${label}" on their page`);
+      }
+    });
+    const stop = pollChecks(() => [...Object.values(useStore.getState().partnerLinks), ...useDesk.getState().partners.map((x) => x.partnerToken ?? "").filter(Boolean)]);
+    return () => {
+      off();
+      stop();
+    };
+  }, []);
 
   // Fetch the Excel reader in the background once the page is idle, so the first upload is instant.
   useEffect(() => {

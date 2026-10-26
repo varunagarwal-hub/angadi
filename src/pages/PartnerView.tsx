@@ -1,8 +1,10 @@
 import { SendButtons } from "../components/SendButtons";
+import { SharedChecklist } from "../components/SharedChecklist";
+import { pollChecks, useLinkChecks } from "../partner/checks";
 import { useEffect, useState } from "react";
 import { Loader2, MapPin } from "lucide-react";
 import { addWeeks } from "../engine/dates";
-import { LANG_FONT, LANG_LABEL, MODULE_NOTES, PARTNER_PAGE, READINESS, STAGE_TEXT, WHO, cityName, dateIn, moduleTitle, statusWord, type Lang } from "../i18n/templates";
+import { LANG_FONT, LANG_LABEL, MODULE_NOTES, PARTNER_PAGE, STAGE_TEXT, WHO, cityName, dateIn, moduleTitle, statusWord, type Lang } from "../i18n/templates";
 import { defaultLang, type PartnerViewData } from "../partner/view";
 import { StatusChip } from "../components/StatusChip";
 import { PinBox } from "../components/PinBox";
@@ -23,12 +25,15 @@ export function PartnerView({ token }: { token: string }) {
         const j = await r.json();
         if (!j.ok) return setState("error");
         setView(j.view);
+        if (j.checks) useLinkChecks.getState().set(token, j.checks);
         setLang(defaultLang(j.view));
         setState("ok");
       })
       .catch(() => setState("error"));
     return () => ctrl.abort();
   }, [token]);
+  // The team can tick items too; refresh so the partner sees their ticks.
+  useEffect(() => pollChecks(() => [token]), [token]);
 
   if (state !== "ok" || !view) {
     return (
@@ -144,14 +149,10 @@ export function PartnerView({ token }: { token: string }) {
         {view.plan && (
           <section>
             <h2 className="text-lg font-semibold">{t("checklist")}</h2>
-            <ul className="mt-3 space-y-1.5">
-              {READINESS.map((r) => (
-                <li key={r.key} className="flex gap-2 text-sm">
-                  <span className="mt-1 w-3.5 h-3.5 rounded-[3px] border border-ink-2 shrink-0" aria-hidden="true" />
-                  {r.text[lang]}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-1 text-sm text-ink-2">{t("checklistHelp")}</p>
+            <div className="mt-3">
+              <SharedChecklist token={token} who="partner" lang={lang} />
+            </div>
           </section>
         )}
 
