@@ -213,6 +213,7 @@ export const UI = S({
   // Dossier
   why: { en: "Why", hi: "क्यों", kn: "ಏಕೆ" },
   whatNext: { en: "What next", hi: "आगे क्या", kn: "ಮುಂದೇನು" },
+  economics: { en: "Economics", hi: "लागत व कमाई", kn: "ವೆಚ್ಚ ಮತ್ತು ಗಳಿಕೆ" },
   plan: { en: "Plan", hi: "योजना", kn: "ಯೋಜನೆ" },
   training: { en: "Training", hi: "प्रशिक्षण", kn: "ತರಬೇತಿ" },
   message: { en: "Message", hi: "संदेश", kn: "ಸಂದೇಶ" },

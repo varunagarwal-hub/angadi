@@ -6,7 +6,7 @@ import { addDays, addMonthsISO, fmtDate } from "./dates";
 import { detectDeadline } from "./signals";
 import { businessPhrase, displayName, firstName, headline, joinAnd, lowerFirst, spaceDescription } from "./explain";
 import { nearestStore, pinDistanceKm } from "./geo";
-import { buildNextSteps, buildPayback, buildPlan, buildTraining, deadlineSentence } from "./plan";
+import { buildEconomics, buildNextSteps, buildPayback, buildPlan, buildTraining, deadlineSentence } from "./plan";
 import type { ScoreResult } from "./score";
 import type {
   Application,
@@ -352,6 +352,7 @@ export function buildDecision(ctx: DecideContext, appId: string): Decision {
     plan,
     training,
     payback,
+    economics: buildEconomics(app, c.tier, app.floor === "Mall unit", cfg),
     flags: dedupeIssues(flags),
     issues: dedupeIssues(allIssues),
     headline: finalHeadline,

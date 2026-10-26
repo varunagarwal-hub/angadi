@@ -261,6 +261,26 @@ export interface Payback {
   high: number;
 }
 
+export interface Economics {
+  tier: Tier;
+  /** Typical project cost for this tier, ₹ lakh, and how it splits. */
+  projectCostLakh: number;
+  split: { label: string; lakh: number }[];
+  minimumLakh: number;
+  /** What the applicant says they can invest, and the gap to the minimum (negative = short). */
+  investmentLakh: number | null;
+  gapToMinimumLakh: number | null;
+  monthlySalesLakh: number;
+  marginPct: number;
+  partnerMonthlyLakh: number;
+  partnerYearLakh: number;
+  royaltyPct: number;
+  brandRoyaltyYearLakh: number;
+  brandSalesYearLakh: number;
+  /** Months to earn back the project cost (or the applicant's investment when given). */
+  paybackMonths: number;
+}
+
 export interface Decision {
   appId: string;
   name: string;
@@ -286,6 +306,7 @@ export interface Decision {
   plan: OnboardingPlan | null;
   training: TrainingPlan | null;
   payback: Payback | null;
+  economics: Economics | null;
   flags: Issue[];
   issues: Issue[];
   headline: string;

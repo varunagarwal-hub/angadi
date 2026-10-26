@@ -14,11 +14,13 @@ import { UI, useT, useUiLang, type UiKey } from "../i18n/ui";
 import { aiTranslate } from "../ai/bridge";
 import { useAi } from "../ai/client";
 import { ConfirmControl } from "./Onboarding";
+import { EconomicsTab } from "./EconomicsTab";
 import { isConfirmReason } from "../desk/desk";
 
 const TABS: { id: DossierTab; key: UiKey }[] = [
   { id: "why", key: "why" },
   { id: "next", key: "whatNext" },
+  { id: "money", key: "economics" },
   { id: "plan", key: "plan" },
   { id: "training", key: "training" },
   { id: "message", key: "message" },
@@ -98,6 +100,7 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
         {tab === "why" && <WhyTab d={d} />}
         {tab === "next" && <NextTab d={d} />}
         {tab === "data" && <DataTab d={d} />}
+        {tab === "money" && <EconomicsTab d={d} />}
         {(tab === "plan" || tab === "training" || tab === "message") &&
           (extraTabs?.[tab] ? extraTabs[tab]!(d) : <p className="text-ink-2 text-sm">This section is being prepared.</p>)}
       </div>
