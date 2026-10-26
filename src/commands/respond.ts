@@ -298,9 +298,32 @@ function buildApplication(i: Extract<Intent, { kind: "add_app" }>): Application 
 }
 
 /** Respond to one message's intents. Updates in one message are applied together, with one engine run. */
-export function respond(message: string, intents: Intent[], deps: Deps): Card {
+export function respond(message: string, allIntents: Intent[], deps: Deps): Card {
   const r = deps.result;
+  // Withdrawing someone who has already withdrawn changes nothing, so it's dropped (the rest of the message still applies).
+  const repeatWithdraw = allIntents.filter((i) => i.kind === "withdraw" && !r.decisions[i.appId] && r.withdrawn.some((w) => w.id === i.appId));
+  const intents = allIntents.filter((i) => !repeatWithdraw.includes(i));
+  if (!intents.length) {
+    const id = (repeatWithdraw[0] as { appId: string }).appId;
+    return card(message, { tone: "clarify", title: `${id} has already withdrawn`, paragraphs: ["Nothing changed. Undo it from History if they're back."] });
+  }
   const first = intents[0];
+
+  // An applicant can be named in a message after they've withdrawn (or vanished after an update): answer that
+  // plainly instead of looking up a decision that no longer exists.
+  const named = intents.flatMap((i) => (i.kind === "compare" ? i.appIds : "appId" in i && i.kind !== "reinstate" ? [i.appId] : []));
+  const gone = named.find((id) => !r.decisions[id]);
+  if (gone) {
+    const w = r.withdrawn.find((x) => x.id === gone);
+    return card(message, {
+      tone: "clarify",
+      title: w ? `${gone} has withdrawn` : `I can't find ${gone}`,
+      paragraphs: [w ? `${w.name} (${gone}) withdrew earlier in this workspace, so there's no decision to show. Say “${gone} is back” or undo it from History to bring them back.` : `There's no application ${gone} in this file.`],
+      suggestions: w ? [`${gone} is back`] : suggestions(r),
+    });
+  }
+  if (first.kind === "compare" && first.appIds[0] === first.appIds[1])
+    return card(message, { tone: "clarify", title: "Pick two different applicants", paragraphs: [`Both names point to ${first.appIds[0]}. Try “Compare ${first.appIds[0]} and APP-…”.`] });
 
   switch (first.kind) {
     case "undo": {
