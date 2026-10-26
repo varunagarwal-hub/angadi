@@ -41,7 +41,7 @@ export function PinBox({
         <span
           key={i}
           aria-hidden="true"
-          className="inline-flex items-end justify-center font-display tabular"
+          className="inline-flex items-end justify-center font-sans tabular"
           style={{
             width: d.w,
             height: d.h,

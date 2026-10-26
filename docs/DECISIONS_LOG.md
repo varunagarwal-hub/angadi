@@ -86,3 +86,5 @@ Festival dates were checked online on 25 Oct 2026: Diwali (Lakshmi Puja) 8 Nov 2
 - **Fonts:** Archivo at 112% width for headings and IBM Plex Sans for text (IBM Plex Sans Devanagari for Hindi), replacing Sora and Figtree, which still looked too similar to other demos.
 - **Dark map:** in dark mode the Streets style is the street map darkened with a CSS filter, so it keeps its detail and looks different from Simple (dark grey canvas).
 - **Stress-test sheets:** `scripts/make-stress-sheets.mjs` builds five hand-off workbooks on top of the official template in `stress-test-sheets/`, each with a "What to expect" sheet.
+
+- **Fonts, again (27 Oct):** Archivo and IBM Plex Sans still read as basic, so headings are now **Fraunces** (a soft modern serif) and text is **Onest**. Six pairings were compared side by side; Young Serif was ruled out because its figures sit below the line (APP-oo7). PIN box digits use Onest so they stay crisp and aligned.

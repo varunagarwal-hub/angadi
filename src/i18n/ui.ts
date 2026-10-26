@@ -53,9 +53,9 @@ export const UI = S({
     kn: "ಒಂದು ಪಿನ್ ಕೋಡ್, ಒಂದು ಅಂಗಡಿ.",
   },
   heroB: {
-    en: "Every applicant decided before lunch.",
-    hi: "हर आवेदक का फ़ैसला दोपहर से पहले।",
-    kn: "ಪ್ರತಿ ಅರ್ಜಿದಾರರ ನಿರ್ಧಾರ ಮಧ್ಯಾಹ್ನದೊಳಗೆ.",
+    en: "Every decision, with its reason.",
+    hi: "हर फ़ैसला, उसके कारण के साथ।",
+    kn: "ಪ್ರತಿ ನಿರ್ಧಾರ, ಅದರ ಕಾರಣದೊಂದಿಗೆ.",
   },
   bentoTitle: {
     en: "What happens to the sheet",
@@ -110,9 +110,9 @@ export const UI = S({
     kn: "ಫ್ರಾಂಚೈಸಿ ಅರ್ಜಿಗಳನ್ನು ನಿರ್ಧಾರಗೊಂಡ, ತೆರೆಯಲು ಸಿದ್ಧ ಅಂಗಡಿಗಳಾಗಿ ಬದಲಿಸಿ.",
   },
   heroBody: {
-    en: "Drop in this week's applications sheet as it is. The desk checks each applicant against the brand's rules, places stores across Bengaluru, Mysuru, Mangaluru and beyond, and writes down why. Your afternoon goes to calling partners, not reading rows.",
-    hi: "इस हफ़्ते की आवेदन शीट जैसी है वैसी डालें। डेस्क हर आवेदक को ब्रांड के नियमों पर जाँचता है, बेंगलुरु, मैसूरु, मंगलुरु और आगे स्टोर तय करता है, और हर फ़ैसले का कारण लिखता है। दोपहर पार्टनरों से बात करने में जाए, पंक्तियाँ पढ़ने में नहीं।",
-    kn: "ಈ ವಾರದ ಅರ್ಜಿ ಶೀಟ್ ಅನ್ನು ಇದ್ದಂತೆಯೇ ಹಾಕಿ. ಡೆಸ್ಕ್ ಪ್ರತಿ ಅರ್ಜಿದಾರರನ್ನು ಬ್ರ್ಯಾಂಡ್ ನಿಯಮಗಳ ಮೇಲೆ ಪರಿಶೀಲಿಸಿ, ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಗಳೂರು ಮತ್ತು ಇತರೆಡೆ ಅಂಗಡಿಗಳನ್ನು ಇರಿಸಿ, ಕಾರಣವನ್ನು ಬರೆಯುತ್ತದೆ. ಮಧ್ಯಾಹ್ನ ಪಾಲುದಾರರಿಗೆ ಕರೆ ಮಾಡಲು, ಸಾಲುಗಳನ್ನು ಓದಲು ಅಲ್ಲ.",
+    en: "Drop in this week's applications sheet as it is. The desk checks each applicant against the brand's rules, places stores across Bengaluru, Mysuru, Mangaluru and beyond, and writes down why. Your team spends its time talking to partners, not reading rows.",
+    hi: "इस हफ़्ते की आवेदन शीट जैसी है वैसी डालें। डेस्क हर आवेदक को ब्रांड के नियमों पर जाँचता है, बेंगलुरु, मैसूरु, मंगलुरु और आगे स्टोर तय करता है, और हर फ़ैसले का कारण लिखता है। आपकी टीम का समय पार्टनरों से बात करने में जाए, पंक्तियाँ पढ़ने में नहीं।",
+    kn: "ಈ ವಾರದ ಅರ್ಜಿ ಶೀಟ್ ಅನ್ನು ಇದ್ದಂತೆಯೇ ಹಾಕಿ. ಡೆಸ್ಕ್ ಪ್ರತಿ ಅರ್ಜಿದಾರರನ್ನು ಬ್ರ್ಯಾಂಡ್ ನಿಯಮಗಳ ಮೇಲೆ ಪರಿಶೀಲಿಸಿ, ಬೆಂಗಳೂರು, ಮೈಸೂರು, ಮಂಗಳೂರು ಮತ್ತು ಇತರೆಡೆ ಅಂಗಡಿಗಳನ್ನು ಇರಿಸಿ, ಕಾರಣವನ್ನು ಬರೆಯುತ್ತದೆ. ನಿಮ್ಮ ತಂಡದ ಸಮಯ ಪಾಲುದಾರರೊಂದಿಗೆ ಮಾತನಾಡಲು, ಸಾಲುಗಳನ್ನು ಓದಲು ಅಲ್ಲ.",
   },
   step1: { en: "Upload", hi: "अपलोड करें", kn: "ಅಪ್‌ಲೋಡ್ ಮಾಡಿ" },
   step1Body: {
