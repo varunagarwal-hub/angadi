@@ -213,3 +213,32 @@ details > summary::-webkit-details-marker { display: none; }
 /* Scroll areas anchor their absolutely positioned children (e.g. screen-reader-only labels), so those
    can't stretch the page beyond the screen and make the whole workspace jump when something scrolls into view. */
 .overflow-y-auto, .overflow-auto { position: relative; }
+
+/* Dark look across the workspace: hard-coded light colours get dark equivalents. */
+.theme-dark body { background: var(--paper); }
+.theme-dark .text-\[\#A12020\] { color: #f28b82; }
+.theme-dark .text-\[\#24603F\] { color: #6fd39c; }
+.theme-dark .text-\[\#8A5D00\] { color: #e8b44a; }
+.theme-dark .text-\[\#4C428F\] { color: #b9b2f5; }
+.theme-dark .text-\[\#8A95AB\], .theme-dark .placeholder\:text-\[\#8A95AB\]::placeholder { color: #6e7b92; }
+.theme-dark .bg-\[\#E7F3EC\] { background-color: #12261c; }
+.theme-dark .border-\[\#CFE5D8\] { border-color: #1f4030; }
+.theme-dark .bg-\[\#FBFCFB\], .theme-dark .bg-\[\#F7F9F8\] { background-color: #0d1524; }
+.theme-dark .ring-\[\#FBFCFB\] { --tw-ring-color: #0d1524; }
+.theme-dark .bg-\[\#1B2A4A0D\], .theme-dark .bg-\[\#1b2a4a0d\], .theme-dark .bg-\[\#1B2A4A0A\] { background-color: rgba(232, 237, 245, 0.07); }
+.theme-dark .bg-\[\#1B2A4A08\], .theme-dark .hover\:bg-\[\#1B2A4A05\]:hover { background-color: rgba(232, 237, 245, 0.05); }
+.theme-dark .bg-\[\#1B2A4A33\] { background-color: rgba(0, 0, 0, 0.55); }
+.theme-dark .border-\[\#B5C0BA\], .theme-dark .border-\[\#A9B2C4\] { border-color: #3a4a66; }
+.theme-dark .border-\[\#E3C6BF\] { border-color: #5a2e28; }
+.theme-dark .bg-\[\#C628281A\] { background-color: rgba(239, 83, 80, 0.16); }
+.theme-dark .bg-\[\#C98A0B1F\], .theme-dark .bg-\[\#C98A0B14\] { background-color: rgba(224, 169, 54, 0.16); }
+.theme-dark .bg-\[\#6A5FB014\], .theme-dark .bg-\[\#6A5FB00F\] { background-color: rgba(167, 159, 240, 0.14); }
+.theme-dark .btn-ghost:hover { background-color: rgba(232, 237, 245, 0.07); }
+.theme-dark .shadow-\[inset_3px_0_0_var\(--ink\)\] { box-shadow: inset 3px 0 0 var(--ink); }
+.theme-dark .leaflet-container { background: #1b1f27; }
+.theme-dark .leaflet-popup-content-wrapper, .theme-dark .leaflet-popup-tip { background: var(--surface); color: var(--ink); box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5); }
+.theme-dark .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+.theme-dark .leaflet-control-attribution { background: rgba(17, 26, 43, 0.8); color: var(--ink-2); }
+.theme-dark .leaflet-control-attribution a { color: #9fb6e0; }
+.theme-dark select, .theme-dark input[type="date"] { color-scheme: dark; }
+.theme-dark .bg-approved.text-white, .theme-dark .bg-postal.text-white { color: #0a0f1a; }

@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import AxeBuilder from "@axe-core/playwright";
 const base = process.argv[2] ?? "http://localhost:4173/";
 const b = await chromium.launch();
-const p = await (await b.newContext()).newPage();
+const p = await (await b.newContext(process.argv.includes("--dark") ? { colorScheme: "dark" } : {})).newPage();
 const report = async (name) => {
   const r = await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa"]).exclude(".leaflet-container").analyze();
   console.log(`\n## ${name}: ${r.violations.length} issue types`);

@@ -8,6 +8,7 @@ import { PinBox } from "./PinBox";
 import { STATUS_META, StatusChip } from "./StatusChip";
 import { useStatusLabel, useT } from "../i18n/ui";
 import { useReducedMotionPref } from "./ui";
+import { useTheme } from "../ui/theme";
 import type { EngineResult, Status } from "../engine/types";
 
 type LatLng = [number, number];
@@ -16,6 +17,11 @@ type LatLng = [number, number];
 const TILES = {
   primary: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
+    maxZoom: 16,
+  },
+  dark: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
     attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Locations are approximate pin-code centres.',
     maxZoom: 16,
   },
@@ -188,14 +194,16 @@ export function MapView() {
     playedIntro.current = true;
   }, []);
 
+  const dark = useTheme((s) => s.theme === "dark");
+  const layer = tiles === "primary" && dark ? "dark" : tiles;
   return (
     <div className="relative h-full isolate">
-      <MapContainer center={[13.5, 76.4]} zoom={7} className="h-full w-full" style={{ background: "#EEF2EF" }} zoomControl>
+      <MapContainer center={[13.5, 76.4]} zoom={7} className="h-full w-full" style={{ background: dark ? "#1B1F27" : "#EEF2EF" }} zoomControl>
         <TileLayer
-          key={tiles}
-          url={TILES[tiles].url}
-          attribution={TILES[tiles].attribution}
-          maxZoom={TILES[tiles].maxZoom}
+          key={layer}
+          url={TILES[layer].url}
+          attribution={TILES[layer].attribution}
+          maxZoom={TILES[layer].maxZoom}
           eventHandlers={{
             tileerror: () => {
               errors.current += 1;

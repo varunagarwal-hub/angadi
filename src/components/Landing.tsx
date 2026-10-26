@@ -26,8 +26,6 @@ export function Landing({
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
   const [trackerOpen, setTrackerOpen] = useState(false);
-  const theme = useTheme((s) => s.theme);
-  const dark = theme === "dark";
 
   // Entrance: the hero lines rise in, then the upload card, then the two floating notes drop onto it.
   const root = useGsap<HTMLDivElement>((_, q) => {
@@ -50,13 +48,13 @@ export function Landing({
   ];
 
   return (
-    <div ref={root} className={`landing min-h-screen flex flex-col bg-paper text-ink overflow-x-hidden transition-colors duration-300 ${dark ? "theme-dark" : ""}`}>
+    <div ref={root} className="landing min-h-screen flex flex-col bg-paper text-ink overflow-x-hidden transition-colors duration-300">
       {/* Hero */}
       <div className="relative isolate">
         <Backdrop />
         <header className="relative">
           <div className="mx-auto max-w-[1200px] px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
-            <Wordmark tone={dark ? "light" : "ink"} />
+            <Wordmark />
             <div className="flex items-center gap-2">
               <DeskPill onOpen={() => setTrackerOpen(true)} />
               <LangSwitch />
@@ -239,7 +237,7 @@ function Backdrop() {
   );
 }
 
-function ThemeButton() {
+export function ThemeButton() {
   const theme = useTheme((s) => s.theme);
   const toggle = useTheme((s) => s.toggle);
   const dark = theme === "dark";

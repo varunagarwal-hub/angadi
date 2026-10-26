@@ -14,6 +14,7 @@ import { Tour, tourSeen, useTour } from "./Tour";
 import type { Decision } from "../engine/types";
 import { useT } from "../i18n/ui";
 import { LangSwitch } from "./LangSwitch";
+import { ThemeButton } from "./Landing";
 
 export interface WorkspaceSlots {
   map: ReactNode;
@@ -90,7 +91,10 @@ export function Workspace(slots: WorkspaceSlots) {
       <Sheet open={helpOpen} onClose={() => setHelpOpen(false)} title={t("guide")}>
         <div className="px-5 pt-4 flex items-center justify-between gap-3">
           <span className="text-sm text-ink-2">{t("language")}</span>
-          <LangSwitch />
+          <span className="flex items-center gap-1.5">
+            <LangSwitch />
+            <ThemeButton />
+          </span>
         </div>
         <StatusLegend
           onTour={() => {

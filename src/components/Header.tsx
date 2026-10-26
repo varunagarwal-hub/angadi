@@ -9,6 +9,7 @@ import { STATUS_META, STATUS_ORDER } from "./StatusChip";
 import { Popover } from "./ui";
 import { Wordmark } from "./Wordmark";
 import { LangSwitch } from "./LangSwitch";
+import { ThemeButton } from "./Landing";
 import { Ticker } from "./Ticker";
 import { useStatusLabel, useT } from "../i18n/ui";
 import type { Status } from "../engine/types";
@@ -40,8 +41,9 @@ export function Header({ onSettings, onExport, onHelp }: { onSettings: () => voi
         </div>
         <SaveChip />
         <RulesBadge />
-        <span className="hidden md:inline-flex">
+        <span className="hidden md:inline-flex items-center gap-1.5">
           <LangSwitch />
+          <ThemeButton />
         </span>
         <nav className="flex items-center gap-0.5" aria-label="Workspace">
           <ReminderBell />

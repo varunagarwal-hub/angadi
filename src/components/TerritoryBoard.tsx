@@ -2,6 +2,7 @@ import { useStore } from "../state/store";
 import { PinBox } from "./PinBox";
 import { STATUS_META, StatusIcon } from "./StatusChip";
 import type { TerritoryResult } from "../engine/types";
+import { isConfirmReason, useDesk } from "../desk/desk";
 
 export function TerritoryBoard() {
   const result = useStore((s) => s.result)!;
@@ -11,6 +12,7 @@ export function TerritoryBoard() {
       <div className="px-4 lg:px-5 py-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-2 border-b border-rule bg-surface sticky top-0 z-10">
         <Legend />
       </div>
+      <Capacity territories={sorted} />
       <ul className="divide-y divide-[var(--rule)]">
         {sorted.map((t) => (
           <TerritoryRow key={t.id} t={t} />
@@ -151,5 +153,114 @@ function TerritoryRow({ t }: { t: TerritoryResult }) {
         </div>
       )}
     </li>
+  );
+}
+
+interface CapRow {
+  t: TerritoryResult;
+  file: number;
+  earlier: number;
+  confirmed: number;
+  approved: number;
+  left: number;
+  waiting: number;
+}
+
+/** What each territory can still take: the file's slots, minus partners confirmed earlier, minus this upload's placements. */
+function Capacity({ territories }: { territories: TerritoryResult[] }) {
+  const result = useStore((s) => s.result)!;
+  const counted = useDesk((s) => s.slotsAlreadyCounted);
+  const rows: CapRow[] = territories.map((t) => {
+    const note = result.desk?.slotNotes.find((n) => n.territoryId === t.id);
+    const earlier = note?.taken ?? 0;
+    const confirmed = t.placed.filter((id) => isConfirmReason(result.decisions[id]?.manager?.reason)).length;
+    return {
+      t,
+      file: note ? note.fileSlots : t.openSlots,
+      earlier,
+      confirmed,
+      approved: t.placed.length - confirmed,
+      left: Math.max(0, t.openSlots - t.placed.length),
+      waiting: t.waitlist.length,
+    };
+  });
+  const sum = (k: keyof Omit<CapRow, "t">) => rows.reduce((n, r) => n + r[k], 0);
+  return (
+    <section className="px-4 lg:px-5 py-4 border-b border-rule" aria-labelledby="cap-h">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h3 id="cap-h" className="font-sans text-sm font-semibold tracking-normal">
+          Capacity left
+        </h3>
+        <p className="text-xs text-ink-2">
+          {sum("left")} of {sum("file")} slots are still free across {rows.length} territories. {sum("waiting")} applicants are waiting for a slot.
+          {counted ? " Your file's slots already count partners confirmed earlier." : ""}
+        </p>
+      </div>
+      <div className="mt-3 overflow-x-auto" tabIndex={0} role="region" aria-label="Capacity by territory">
+        <table className="w-full text-sm min-w-[720px]">
+          <thead>
+            <tr className="text-left text-xs text-ink-2 border-b border-rule">
+              <th className="font-medium py-1.5 pr-2">Territory</th>
+              <th className="font-medium py-1.5 px-2 text-right">Slots in file</th>
+              <th className="font-medium py-1.5 px-2 text-right">Confirmed earlier</th>
+              <th className="font-medium py-1.5 px-2 text-right">Confirmed now</th>
+              <th className="font-medium py-1.5 px-2 text-right">Approved, not confirmed</th>
+              <th className="font-medium py-1.5 px-2 text-right">Left</th>
+              <th className="font-medium py-1.5 px-2 text-right">Waiting</th>
+              <th className="font-medium py-1.5 pl-2 w-[28%]">
+                <span className="sr-only">Chart</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.t.id} className="border-b border-rule last:border-b-0">
+                <td className="py-2 pr-2 whitespace-nowrap">
+                  <span className="font-medium">{r.t.id}</span> <span className="text-ink-2">{r.t.city ?? ""}</span>
+                </td>
+                <td className="py-2 px-2 text-right tabular">{r.file}</td>
+                <td className="py-2 px-2 text-right tabular">{r.earlier || ""}</td>
+                <td className="py-2 px-2 text-right tabular">{r.confirmed || ""}</td>
+                <td className="py-2 px-2 text-right tabular">{r.approved || ""}</td>
+                <td className={`py-2 px-2 text-right tabular font-semibold ${r.left === 0 ? "text-declined" : "text-ink"}`}>{r.left}</td>
+                <td className="py-2 px-2 text-right tabular text-ink-2">{r.waiting || ""}</td>
+                <td className="py-2 pl-2 min-w-[160px]">
+                  <CapBar r={r} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-2" aria-hidden="true">
+        <Key c="var(--waitlist)" label="Confirmed earlier" />
+        <Key c="#1F5E3F" label="Confirmed now" />
+        <Key c="var(--approved)" label="Approved, not confirmed" />
+        <Key c="transparent" dashed label="Left" />
+      </p>
+    </section>
+  );
+}
+
+function Key({ c, label, dashed }: { c: string; label: string; dashed?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="w-2.5 h-2.5 rounded-[2px]" style={{ background: c, border: dashed ? "1px dashed var(--ink-2)" : undefined }} /> {label}
+    </span>
+  );
+}
+
+function CapBar({ r }: { r: CapRow }) {
+  const total = Math.max(1, r.file);
+  const seg = (n: number, c: string, dashed = false) =>
+    n > 0 ? <span className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(n / total) * 100}%`, background: c, border: dashed ? "1px dashed var(--ink-2)" : undefined }} /> : null;
+  return (
+    <span className="flex h-2.5 w-full gap-[2px]" role="img" aria-label={`${r.t.id}: ${r.earlier} confirmed earlier, ${r.confirmed} confirmed now, ${r.approved} approved, ${r.left} left of ${r.file}`}>
+      {seg(r.earlier, "var(--waitlist)")}
+      {seg(r.confirmed, "#1F5E3F")}
+      {seg(r.approved, "var(--approved)")}
+      {seg(r.left, "transparent", true)}
+      {r.file === 0 && <span className="text-[11px] text-ink-2 leading-none">No slots</span>}
+    </span>
   );
 }

@@ -50,6 +50,51 @@ export interface ConfirmedPartner {
   log: LogEntry[];
   /** Who on the team looks after this partner. */
   assignee?: string;
+  /** Documents asked for and their state (older desks get the default list on first read). */
+  docs?: PartnerDoc[];
+  /** Expected monthly sales in ₹ lakh, from the decision's payback estimate. */
+  planMonthlyLakh?: number | null;
+  /** Actual monthly sales in ₹ lakh for months 1, 2 and 3 after opening. */
+  sales?: (number | null)[];
+}
+
+export type DocStatus = "Not requested" | "Requested" | "Received" | "Verified";
+export const DOC_STATUSES: DocStatus[] = ["Not requested", "Requested", "Received", "Verified"];
+
+export interface PartnerDoc {
+  key: string;
+  label: string;
+  status: DocStatus;
+  at?: string;
+}
+
+const DOCS: [string, string][] = [
+  ["pan", "PAN card"],
+  ["gst", "GST registration"],
+  ["bank", "Bank proof (cancelled cheque)"],
+  ["address", "Address proof"],
+  ["agreement", "Signed franchise agreement"],
+  ["site", "Rent agreement or property papers"],
+  ["trade", "Trade licence"],
+  ["shop", "Shop and establishment registration"],
+];
+
+export function docsOf(p: ConfirmedPartner): PartnerDoc[] {
+  return p.docs ?? DOCS.map(([key, label]) => ({ key, label, status: "Not requested" as DocStatus }));
+}
+
+export type HealthState = "Not open yet" | "Waiting for sales" | "Healthy" | "Watch" | "Needs help";
+
+/** How the store is doing against the expected monthly sales: 90% or more is healthy, 70–90% watch, under 70% needs help. */
+export function storeHealth(p: ConfirmedPartner): { state: HealthState; pct: number | null; months: number; advice: string } {
+  const opened = p.tasks.find((t) => t.id === "open")?.status === "Done";
+  const sales = (p.sales ?? []).filter((x): x is number => typeof x === "number");
+  if (!opened && !sales.length) return { state: "Not open yet", pct: null, months: 0, advice: "Sales tracking starts when the store opens." };
+  if (!sales.length || !p.planMonthlyLakh) return { state: "Waiting for sales", pct: null, months: sales.length, advice: "Add the first month's sales to see how the store is doing." };
+  const pct = Math.round((sales.reduce((a, b) => a + b, 0) / sales.length / p.planMonthlyLakh) * 100);
+  if (pct >= 90) return { state: "Healthy", pct, months: sales.length, advice: "On plan. Share what is working with nearby partners." };
+  if (pct >= 70) return { state: "Watch", pct, months: sales.length, advice: "Below plan. Check footfall, local marketing and stock mix with the partner this month." };
+  return { state: "Needs help", pct, months: sales.length, advice: "Well below plan. Schedule a visit from the area manager and a refresher on sales training." };
 }
 
 interface DeskState {
@@ -62,6 +107,8 @@ interface DeskState {
   me: string;
   setMe: (name: string) => void;
   setAssignee: (key: string, name: string) => void;
+  setDoc: (key: string, docKey: string, status: DocStatus) => void;
+  setSales: (key: string, month: number, lakh: number | null) => void;
   confirm: (p: Omit<ConfirmedPartner, "key" | "code" | "log" | "confirmedAt">, note?: string) => ConfirmedPartner;
   unconfirm: (key: string) => void;
   setTask: (key: string, taskId: string, patch: Partial<Pick<PartnerTask, "status" | "due" | "note">>) => void;
@@ -102,6 +149,32 @@ export const useDesk = create<DeskState>()(
             const n = name.trim().slice(0, 60);
             if (p.key !== key || (p.assignee ?? "") === n) return p;
             return { ...p, assignee: n || undefined, log: [...p.log, { at: now(), kind: "status", text: n ? `Assigned to ${n}` : "No one assigned" }] };
+          }),
+        })),
+      setDoc: (key, docKey, status) =>
+        set((s) => ({
+          updatedAt: now(),
+          partners: s.partners.map((p) => {
+            if (p.key !== key) return p;
+            const docs = docsOf(p);
+            const d = docs.find((x) => x.key === docKey);
+            if (!d || d.status === status) return p;
+            return {
+              ...p,
+              docs: docs.map((x) => (x.key === docKey ? { ...x, status, at: now().slice(0, 10) } : x)),
+              log: [...p.log, { at: now(), kind: "status", text: `${d.label}: ${status.toLowerCase()}` }],
+            };
+          }),
+        })),
+      setSales: (key, month, lakh) =>
+        set((s) => ({
+          updatedAt: now(),
+          partners: s.partners.map((p) => {
+            if (p.key !== key) return p;
+            const sales = [...(p.sales ?? [null, null, null])];
+            if (sales[month - 1] === lakh) return p;
+            sales[month - 1] = lakh;
+            return { ...p, sales, log: [...p.log, { at: now(), kind: "status", text: lakh === null ? `Month ${month} sales cleared` : `Month ${month} sales: ₹${lakh} lakh` }] };
           }),
         })),
       confirm: (p, note) => {

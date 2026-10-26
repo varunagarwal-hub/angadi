@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { runEngine, toEngineInput } from "../run";
 import { EMPTY_OVERRIDES, type EngineInput } from "../types";
-import { alreadyConfirmed, buildTasks, digestText, progress, reminders, withDesk, type ConfirmedPartner } from "../../desk/desk";
+import { alreadyConfirmed, buildTasks, digestText, docsOf, storeHealth, progress, reminders, withDesk, type ConfirmedPartner } from "../../desk/desk";
 import { buildTrackerWorkbook } from "../../export/exportTracker";
 import { nudgeText } from "../../i18n/email";
 import { stress } from "./helpers";
@@ -116,6 +116,23 @@ describe("reminders, assignment and the tracker export", () => {
 
   it("exports partners, tasks and the action log", () => {
     const wb = buildTrackerWorkbook([{ ...p, log: [{ at: "2026-10-25T10:00:00.000Z", kind: "note", text: "Called" }] }], TODAY);
-    expect(wb.SheetNames).toEqual(["Partners", "Tasks", "Action log"]);
+    expect(wb.SheetNames).toEqual(["Partners", "Documents", "Tasks", "Action log"]);
+  });
+});
+
+describe("documents and store health", () => {
+  const p = partner();
+  it("starts with the standard document list, none requested", () => {
+    expect(docsOf(p).length).toBe(8);
+    expect(docsOf(p).every((d) => d.status === "Not requested")).toBe(true);
+  });
+  it("rates the store against plan only once it is open or has sales", () => {
+    expect(storeHealth(p).state).toBe("Not open yet");
+    const open = { ...p, tasks: p.tasks.map((t) => (t.id === "open" ? { ...t, status: "Done" as const } : t)), planMonthlyLakh: 10 };
+    expect(storeHealth(open).state).toBe("Waiting for sales");
+    expect(storeHealth({ ...open, sales: [9.5, null, null] }).state).toBe("Healthy");
+    expect(storeHealth({ ...open, sales: [8, 7.5, null] }).state).toBe("Watch");
+    expect(storeHealth({ ...open, sales: [5, 6, 6] }).state).toBe("Needs help");
+    expect(storeHealth({ ...open, sales: [5, 6, 6] }).pct).toBe(57);
   });
 });
