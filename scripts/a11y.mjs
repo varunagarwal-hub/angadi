@@ -17,6 +17,13 @@ await report("Workspace (map)");
 await p.click('role=tab[name="Territories"]');
 await p.waitForTimeout(500); // let the tab's fade-in finish before measuring contrast
 await report("Territories");
+await p.click('role=tab[name="Acquisition"]');
+await p.waitForTimeout(500);
+await report("Acquisition");
+await p.click('[data-id="APP-005"]');
+await p.click('role=tab[name="Economics"]');
+await p.waitForTimeout(500);
+await report("Economics tab");
 await p.fill("#command-input", "Compare APP-024 and APP-025");
 await p.keyboard.press("Enter");
 await p.waitForTimeout(800);

@@ -4,10 +4,11 @@ import { addDays, fmtDate } from "../engine/dates";
 import { moduleTitle, LANG_OF } from "../i18n/templates";
 import type { EngineResult } from "../engine/types";
 import type { HistoryEntry } from "../state/store";
+import type { Acquisition } from "../engine/acquisition";
 
 const join = (xs: string[]) => xs.filter(Boolean).join("\n");
 
-export function buildWorkbook(result: EngineResult, history: HistoryEntry[], fileName: string | null): XLSX.WorkBook {
+export function buildWorkbook(result: EngineResult, history: HistoryEntry[], fileName: string | null, acq?: Acquisition): XLSX.WorkBook {
   const decisions: Record<string, string | number>[] = result.appOrder.map((id) => {
     const d = result.decisions[id];
     const a = result.applications[id];
@@ -90,13 +91,26 @@ export function buildWorkbook(result: EngineResult, history: HistoryEntry[], fil
   };
   add("Decisions", decisions, [12, 22, 16, 10, 12, 20, 10, 10, 9, 8, 60, 60, 50, 14, 60, 14, 10, 10, 10, 40, 10], "No applications.");
   add("Onboarding plans", plans, [12, 22, 12, 50, 10, 14, 14, 40], "Nobody has been placed yet, so there are no onboarding plans.");
+  if (acq) {
+    const stageRows = acq.stages.flatMap((st, i) => [
+      { Stage: `${i + 1}. ${st.label}`, Applicants: st.ids.length, "% of previous stage": st.pct === null ? "" : `${st.pct}%`, "Stopped here because": "", IDs: st.ids.join(", ") },
+      ...st.lost.map((l) => ({ Stage: "", Applicants: l.ids.length, "% of previous stage": "", "Stopped here because": l.label, IDs: l.ids.join(", ") })),
+    ]);
+    add("Acquisition", stageRows, [28, 11, 18, 48, 60], "No applications.");
+    add(
+      "Acquisition follow-ups",
+      acq.nudges.map((n) => ({ ID: n.appId, Name: n.name, "What is needed": n.text, "Days waiting": n.days, Owner: n.owner })),
+      [12, 22, 50, 13, 16],
+      "Nobody is waiting on the team.",
+    );
+  }
   add("Change log", log, [20, 50, 12, 70], "No changes yet.");
   wb.Props = { Title: `Namma Angadi decisions${fileName ? ` for ${fileName}` : ""}`, Author: "Namma Angadi" };
   return wb;
 }
 
-export function downloadWorkbook(result: EngineResult, history: HistoryEntry[], fileName: string | null) {
-  const wb = buildWorkbook(result, history, fileName);
+export function downloadWorkbook(result: EngineResult, history: HistoryEntry[], fileName: string | null, acq?: Acquisition) {
+  const wb = buildWorkbook(result, history, fileName, acq);
   const base = (fileName ?? "decisions").replace(/\.xlsx?$/i, "").replace(/[^\w-]+/g, "_");
   XLSX.writeFile(wb, `${base}_decisions_${result.today}.xlsx`);
 }

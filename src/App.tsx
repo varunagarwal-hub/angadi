@@ -14,6 +14,7 @@ import { onChecksChanged, pollChecks } from "./partner/checks";
 import { READINESS } from "./i18n/templates";
 import { ActionsTab } from "./components/ActionsTab";
 import { PipelineTab } from "./components/PipelineTab";
+import { acquisitionFrom } from "./components/AcquisitionTab";
 import { PartnerView } from "./pages/PartnerView";
 import { aiAvailable, checkHealth } from "./ai/client";
 import { enrich } from "./ai/bridge";
@@ -176,7 +177,7 @@ function WorkspaceScreen() {
       commandBar={<CommandBar />}
       onExport={() => {
         const s = useStore.getState();
-        if (s.result) void import("./export/exportXlsx").then((m) => m.downloadWorkbook(s.result!, s.history, s.fileName));
+        if (s.result) void import("./export/exportXlsx").then((m) => m.downloadWorkbook(s.result!, s.history, s.fileName, acquisitionFrom(s, useDesk.getState().partners)));
       }}
       settings={<Settings />}
       actions={<ActionsTab />}

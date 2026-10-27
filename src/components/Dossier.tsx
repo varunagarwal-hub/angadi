@@ -96,7 +96,7 @@ export function Dossier({ extraTabs }: { extraTabs?: Partial<Record<DossierTab, 
           <Tabs tabs={TABS.map((x) => ({ id: x.id, label: t(x.key) }))} value={tab} onChange={setTab} label="Dossier sections" size="sm" />
         </div>
       </div>
-      <div key={`${d.appId}-${tab}`} className="flex-1 min-h-0 overflow-y-auto px-5 py-5 bg-surface rise-in" role="tabpanel">
+      <div key={`${d.appId}-${tab}`} className="flex-1 min-h-0 overflow-y-auto px-5 py-5 bg-surface rise-in focus:outline-none focus-visible:ring-2 focus-visible:ring-ink/40" role="tabpanel" tabIndex={0} aria-label="Decision details">
         {tab === "why" && <WhyTab d={d} />}
         {tab === "next" && <NextTab d={d} />}
         {tab === "data" && <DataTab d={d} />}

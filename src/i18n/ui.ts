@@ -196,6 +196,7 @@ export const UI = S({
   map: { en: "Map", hi: "नक्शा", kn: "ನಕ್ಷೆ" },
   territoriesTab: { en: "Territories", hi: "क्षेत्र", kn: "ಪ್ರದೇಶಗಳು" },
   actions: { en: "Actions", hi: "काम", kn: "ಕೆಲಸಗಳು" },
+  acquisition: { en: "Acquisition", hi: "पार्टनर जोड़ना", kn: "ಪಾಲುದಾರ ಸೇರ್ಪಡೆ" },
   pipeline: { en: "Pipeline", hi: "पाइपलाइन", kn: "ಪೈಪ್‌ಲೈನ್" },
   search: { en: "Search name, ID, pin or territory", hi: "नाम, ID, पिन या क्षेत्र खोजें", kn: "ಹೆಸರು, ID, ಪಿನ್ ಅಥವಾ ಪ್ರದೇಶ ಹುಡುಕಿ" },
   shown: { en: "shown", hi: "दिख रहे हैं", kn: "ತೋರಿಸಲಾಗಿದೆ" },
