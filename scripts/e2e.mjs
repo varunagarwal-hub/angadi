@@ -243,6 +243,19 @@ await step("Confirm APP-002 and APP-005", async () => {
   }
   must(await page.locator("text=Confirmed CP-02").count(), "CP-02 chip");
 });
+await step("Acquisition: stages follow the confirms, a stage filters the queue", async () => {
+  await page.click('role=tab[name="Acquisition"]');
+  const stages = page.locator('section[aria-label="Acquisition stages"] ol > li');
+  must((await stages.count()) === 7, "seven stages");
+  const confirmed = await stages.nth(4).locator("button").first().innerText();
+  must(/Confirmed[\s\S]*\s2\s/.test(confirmed), `confirmed count: ${confirmed.replace(/\s+/g, " ")}`);
+  await stages.nth(4).locator("button").first().click();
+  const shown = await page.locator("[data-id]").count();
+  must(shown === 2, `queue shows ${shown}`);
+  await page.click('button:has-text("Clear")').catch(() => {});
+  must(await page.locator('section[aria-label="Who needs a push"] li').count(), "follow-ups");
+  return confirmed.replace(/\s+/g, " ").slice(0, 60);
+});
 await step("Onboarding: tasks, documents, sales, assign, notes", async () => {
   await page.click('role=tab[name=/Onboarding/]');
   await page.click("text=Set your name");
@@ -316,7 +329,7 @@ await step("Phone: tabs, decision sheet, command bar", async () => {
   const p = await fresh({ ...devices["Pixel 7"] });
   page = p;
   await openSample(p);
-  for (const t of ["Map", "Territories", "Actions", "Pipeline", "Onboarding", "Queue"]) await p.click(`nav[aria-label="Views"] >> text=${t}`);
+  for (const t of ["Map", "Acquisition", "Territories", "Actions", "Pipeline", "Onboarding", "Queue"]) await p.click(`nav[aria-label="Views"] >> text=${t}`);
   await p.click('[data-id="APP-007"]');
   must(await p.locator('[role=dialog][aria-label="Decision"]').count(), "sheet");
   await p.keyboard.press("Escape");

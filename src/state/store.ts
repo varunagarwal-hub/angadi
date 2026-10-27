@@ -8,8 +8,9 @@ import { EMPTY_OVERRIDES, ParseError, type AiSignal, type EngineInput, type Engi
 import { applyUpdates, diffResults, type StatusChange, type Update } from "../engine/updates";
 import { CONFIRM_REASON, alreadyConfirmed, buildTasks, fromOtherUploads, randomId, useDesk, withDesk, type ConfirmedPartner, type DeskContext } from "../desk/desk";
 
+export type ContactVia = "WhatsApp" | "Email" | "Copied message" | "Partner link";
 export type Phase = "landing" | "processing" | "workspace" | "error";
-export type CenterTab = "map" | "territories" | "actions" | "pipeline" | "onboarding";
+export type CenterTab = "map" | "acquisition" | "territories" | "actions" | "pipeline" | "onboarding";
 export type DossierTab = "why" | "next" | "money" | "plan" | "training" | "message" | "data";
 
 export interface HistoryEntry {
@@ -81,6 +82,9 @@ interface State {
   /** Partner link token per application, so the shared checklist stays in sync. */
   partnerLinks: Record<string, string>;
   setPartnerLink: (appId: string, token: string) => void;
+  /** First time the team reached out to each applicant from the app (WhatsApp, email, copied message or partner link). */
+  contacts: Record<string, { at: string; via: ContactVia }>;
+  recordContact: (appId: string, via: ContactVia) => void;
   /** Set the readiness ticks for one application (used when the partner's ticks arrive). */
   setReadiness: (appId: string, ticks: Record<string, boolean>) => void;
   /** Rows of this file that are partners confirmed earlier (not decided again). */
@@ -190,7 +194,11 @@ export const useStore = create<State>()(
       uploadId: null,
       carriedOut: [],
       partnerLinks: {},
+      contacts: {},
+      recordContact: (appId, via) =>
+        set((s) => (s.contacts[appId] || !s.result?.applications[appId] ? s : { contacts: { ...s.contacts, [appId]: { at: new Date().toISOString(), via } } })),
       setPartnerLink: (appId, token) => {
+        get().recordContact(appId, "Partner link");
         set((s) => ({ partnerLinks: { ...s.partnerLinks, [appId]: token } }));
         const s = get();
         const p = useDesk.getState().partners.find((x) => x.appId === appId && (x.uploadId === s.uploadId || (!!s.workspaceId && x.workspaceId === s.workspaceId)));
@@ -237,6 +245,7 @@ export const useStore = create<State>()(
             healthDismissed: false,
             idFilter: null,
             actionsDone: {},
+            contacts: {},
             readiness: {},
             quiz: {},
             workspaceId: null,
@@ -473,6 +482,7 @@ export const useStore = create<State>()(
             uploadedAt: null,
             uploadId: `w:${w.id}`,
             carriedOut: [],
+            contacts: {},
           });
         } catch (e) {
           console.error(e);
@@ -524,6 +534,7 @@ export const useStore = create<State>()(
         uploadId: s.uploadId,
         carriedOut: s.carriedOut,
         partnerLinks: s.partnerLinks,
+        contacts: s.contacts,
       }),
       onRehydrateStorage: () => (state) => {
         if (!state) return;

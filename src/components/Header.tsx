@@ -110,11 +110,11 @@ export function DecisionBar() {
                 onClick={() => toggle(s)}
                 aria-pressed={on}
                 style={{ borderLeftColor: M.color, background: on ? M.tint : undefined }}
-                className={`w-full text-left rounded-panel border border-rule border-l-4 bg-paper px-3 py-1.5 transition-colors hover:border-ink ${on ? "border-ink" : ""} ${filter.length && !on ? "opacity-55" : ""}`}
+                className={`w-full text-left rounded-panel border border-rule border-l-4 bg-paper px-2 sm:px-3 py-1.5 transition-colors hover:border-ink ${on ? "border-ink" : ""} ${filter.length && !on ? "opacity-55" : ""}`}
               >
-                <span className="flex items-center gap-1.5 text-xs sm:text-sm text-ink-2 truncate">
+                <span className="flex items-center gap-1.5 text-xs sm:text-sm text-ink-2 truncate" title={label(s)}>
                   <Icon size={14} color={M.color} aria-hidden="true" className="shrink-0" />
-                  {label(s)}
+                  <span className="sr-only sm:not-sr-only truncate">{label(s)}</span>
                 </span>
                 <Ticker value={counts[s]} className="block font-display text-2xl sm:text-[28px] leading-tight font-semibold text-ink" />
               </button>

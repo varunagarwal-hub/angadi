@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X, Rocket } from "lucide-react";
+import { List, Map as MapIcon, LayoutGrid, ListChecks, BarChart3, X, Rocket, Filter } from "lucide-react";
+import { AcquisitionTab } from "./AcquisitionTab";
 import { OnboardingBoard, useOnboardingFocus } from "./Onboarding";
 import { useDesk } from "../desk/desk";
 import { useStore, type CenterTab, type DossierTab } from "../state/store";
@@ -43,6 +44,7 @@ export function Workspace(slots: WorkspaceSlots) {
   const mobileTabs: ["queue" | CenterTab, string, typeof List][] = [
     ["queue", t("queue"), List],
     ["map", t("map"), MapIcon],
+    ["acquisition", t("acquisition"), Filter],
     ["territories", t("territoriesTab"), LayoutGrid],
     ...(slots.actions ? ([["actions", t("actions"), ListChecks]] as ["queue" | CenterTab, string, typeof List][]) : []),
     ...(slots.pipeline ? ([["pipeline", t("pipeline"), BarChart3]] as ["queue" | CenterTab, string, typeof List][]) : []),
@@ -65,13 +67,14 @@ export function Workspace(slots: WorkspaceSlots) {
 
   const centerTabs: { id: CenterTab; label: string; badge?: number }[] = [
     { id: "map", label: t("map") },
+    { id: "acquisition", label: t("acquisition") },
     { id: "territories", label: t("territoriesTab") },
     ...(slots.actions ? [{ id: "actions" as CenterTab, label: t("actions") }] : []),
     ...(slots.pipeline ? [{ id: "pipeline" as CenterTab, label: t("pipeline") }] : []),
     { id: "onboarding" as CenterTab, label: t("onboarding"), badge: deskCount || undefined },
   ];
   const center = (tab: CenterTab) =>
-    tab === "map" ? slots.map : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : tab === "onboarding" ? <OnboardingBoard key={focus ?? "all"} focus={focus} /> : <TerritoryBoard />;
+    tab === "map" ? slots.map : tab === "acquisition" ? <AcquisitionTab /> : tab === "actions" ? slots.actions : tab === "pipeline" ? slots.pipeline : tab === "onboarding" ? <OnboardingBoard key={focus ?? "all"} focus={focus} /> : <TerritoryBoard />;
 
   const header = <Header onSettings={() => setSettingsOpen(true)} onExport={slots.onExport} onHelp={() => setHelpOpen(true)} />;
   // First visit: start the tour once the processing moment is over.
@@ -121,10 +124,10 @@ export function Workspace(slots: WorkspaceSlots) {
               key={id}
               onClick={() => setMobileTab(id)}
               aria-current={mobileTab === id}
-              className={`h-14 flex flex-col items-center justify-center gap-0.5 text-xs ${mobileTab === id ? "text-ink font-semibold" : "text-ink-2"}`}
+              className={`h-14 min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] leading-tight ${mobileTab === id ? "text-ink font-semibold" : "text-ink-2"}`}
             >
               <Icon size={18} aria-hidden="true" />
-              {label}
+              <span className="max-w-full truncate px-0.5">{label}</span>
             </button>
           ))}
         </nav>
